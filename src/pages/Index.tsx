@@ -2,7 +2,6 @@ import { useState, useMemo } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import CompanyDialog from "@/components/CompanyDialog";
-import Filters from "@/components/Filters";
 import Footer from "@/components/Footer";
 import company1 from "@/assets/company-1.jpg";
 import company2 from "@/assets/company-2.jpg";
@@ -124,19 +123,19 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <Navbar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        selectedCity={selectedCity}
+        selectedSegment={selectedSegment}
+        onCityChange={setSelectedCity}
+        onSegmentChange={setSelectedSegment}
+        onClearFilters={handleClearFilters}
+        cities={cities}
+        segments={segments}
+      />
       
       <main className="container mx-auto px-4 py-12">
-        <Filters
-          selectedCity={selectedCity}
-          selectedSegment={selectedSegment}
-          onCityChange={setSelectedCity}
-          onSegmentChange={setSelectedSegment}
-          onClearFilters={handleClearFilters}
-          cities={cities}
-          segments={segments}
-        />
-
         {filteredCompanies.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-xl text-muted-foreground">
@@ -144,20 +143,25 @@ const Index = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCompanies.map((company, index) => {
-              const originalIndex = companies.findIndex((c) => c.title === company.title);
-              return (
-                <CompanyCard
-                  key={index}
-                  title={company.title}
-                  subtitle={company.subtitle}
-                  imageUrl={company.imageUrl}
-                  onClick={() => setSelectedCompany(originalIndex)}
-                />
-              );
-            })}
-          </div>
+          <>
+            <p className="text-sm text-muted-foreground mb-6">
+              {filteredCompanies.length} {filteredCompanies.length === 1 ? "empresa encontrada" : "empresas encontradas"}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredCompanies.map((company, index) => {
+                const originalIndex = companies.findIndex((c) => c.title === company.title);
+                return (
+                  <CompanyCard
+                    key={index}
+                    title={company.title}
+                    subtitle={company.subtitle}
+                    imageUrl={company.imageUrl}
+                    onClick={() => setSelectedCompany(originalIndex)}
+                  />
+                );
+              })}
+            </div>
+          </>
         )}
       </main>
 
