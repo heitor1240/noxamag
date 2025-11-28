@@ -28,9 +28,9 @@ const companies: Company[] = [
     subtitle: "Agência especializada em SEO",
     description: "A GV360 é uma agência digital com mais de 10 anos de experiência em otimização para mecanismos de busca. Nossa equipe de especialistas desenvolve estratégias personalizadas que aumentam a visibilidade online e geram resultados mensuráveis. Trabalhamos com empresas de todos os tamanhos, desde startups até grandes corporações, oferecendo soluções completas em SEO técnico, conteúdo otimizado e link building.",
     imageUrl: company1,
-    rating: 4.8,
-    whatsappNumber: "5511999999999",
-    city: "São Paulo",
+    rating: 5,
+    whatsappNumber: "5547992094044",
+    city: "Campo Mourão",
     segment: "Marketing Digital",
   },
   {

@@ -12,6 +12,8 @@ const Footer = () => {
             </a>
             <span>|</span>
             <span>© 2025 Revista Online. Todos os direitos reservados.</span>
+            <span>  Desenvolvido com ❤️ por Heitor Ferreira - GV360</span>
+            
           </div>
         </div>
       </div>
