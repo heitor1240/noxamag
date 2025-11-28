@@ -2,7 +2,12 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-const Navbar = () => {
+interface NavbarProps {
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+}
+
+const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
   return (
     <nav className="sticky top-0 z-50 bg-background border-b border-border">
       <div className="container mx-auto px-4 py-4">
@@ -12,6 +17,8 @@ const Navbar = () => {
             <Input
               type="search"
               placeholder="Pesquisar empresas..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
               className="pl-10 bg-secondary border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>

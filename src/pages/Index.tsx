@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import CompanyDialog from "@/components/CompanyDialog";
+import Filters from "@/components/Filters";
 import Footer from "@/components/Footer";
 import company1 from "@/assets/company-1.jpg";
 import company2 from "@/assets/company-2.jpg";
@@ -10,7 +11,18 @@ import company4 from "@/assets/company-4.jpg";
 import company5 from "@/assets/company-5.jpg";
 import company6 from "@/assets/company-6.jpg";
 
-const companies = [
+interface Company {
+  title: string;
+  subtitle: string;
+  description: string;
+  imageUrl: string;
+  rating: number;
+  whatsappNumber: string;
+  city: string;
+  segment: string;
+}
+
+const companies: Company[] = [
   {
     title: "GV360",
     subtitle: "Agência especializada em SEO",
@@ -18,6 +30,8 @@ const companies = [
     imageUrl: company1,
     rating: 4.8,
     whatsappNumber: "5511999999999",
+    city: "São Paulo",
+    segment: "Marketing Digital",
   },
   {
     title: "Studio Criativo",
@@ -26,6 +40,8 @@ const companies = [
     imageUrl: company2,
     rating: 4.9,
     whatsappNumber: "5511988888888",
+    city: "Rio de Janeiro",
+    segment: "Design",
   },
   {
     title: "Tech Solutions",
@@ -34,6 +50,8 @@ const companies = [
     imageUrl: company3,
     rating: 4.7,
     whatsappNumber: "5511977777777",
+    city: "São Paulo",
+    segment: "Tecnologia",
   },
   {
     title: "Consult Pro",
@@ -42,6 +60,8 @@ const companies = [
     imageUrl: company4,
     rating: 4.6,
     whatsappNumber: "5511966666666",
+    city: "Belo Horizonte",
+    segment: "Consultoria",
   },
   {
     title: "E-Commerce Plus",
@@ -50,6 +70,8 @@ const companies = [
     imageUrl: company5,
     rating: 4.8,
     whatsappNumber: "5511955555555",
+    city: "São Paulo",
+    segment: "E-commerce",
   },
   {
     title: "Startup Lab",
@@ -58,28 +80,85 @@ const companies = [
     imageUrl: company6,
     rating: 4.9,
     whatsappNumber: "5511944444444",
+    city: "Rio de Janeiro",
+    segment: "Inovação",
   },
 ];
 
 const Index = () => {
   const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCity, setSelectedCity] = useState("all");
+  const [selectedSegment, setSelectedSegment] = useState("all");
+
+  // Extrair cidades e segmentos únicos
+  const cities = useMemo(() => {
+    return Array.from(new Set(companies.map((c) => c.city))).sort();
+  }, []);
+
+  const segments = useMemo(() => {
+    return Array.from(new Set(companies.map((c) => c.segment))).sort();
+  }, []);
+
+  // Filtrar empresas
+  const filteredCompanies = useMemo(() => {
+    return companies.filter((company) => {
+      const matchesSearch =
+        searchQuery === "" ||
+        company.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        company.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        company.description.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesCity = selectedCity === "all" || company.city === selectedCity;
+      const matchesSegment = selectedSegment === "all" || company.segment === selectedSegment;
+
+      return matchesSearch && matchesCity && matchesSegment;
+    });
+  }, [searchQuery, selectedCity, selectedSegment]);
+
+  const handleClearFilters = () => {
+    setSelectedCity("all");
+    setSelectedSegment("all");
+    setSearchQuery("");
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
       <main className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {companies.map((company, index) => (
-            <CompanyCard
-              key={index}
-              title={company.title}
-              subtitle={company.subtitle}
-              imageUrl={company.imageUrl}
-              onClick={() => setSelectedCompany(index)}
-            />
-          ))}
-        </div>
+        <Filters
+          selectedCity={selectedCity}
+          selectedSegment={selectedSegment}
+          onCityChange={setSelectedCity}
+          onSegmentChange={setSelectedSegment}
+          onClearFilters={handleClearFilters}
+          cities={cities}
+          segments={segments}
+        />
+
+        {filteredCompanies.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-xl text-muted-foreground">
+              Nenhuma empresa encontrada com os filtros selecionados.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCompanies.map((company, index) => {
+              const originalIndex = companies.findIndex((c) => c.title === company.title);
+              return (
+                <CompanyCard
+                  key={index}
+                  title={company.title}
+                  subtitle={company.subtitle}
+                  imageUrl={company.imageUrl}
+                  onClick={() => setSelectedCompany(originalIndex)}
+                />
+              );
+            })}
+          </div>
+        )}
       </main>
 
       <Footer />
