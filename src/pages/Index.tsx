@@ -153,6 +153,9 @@ const Index = () => {
                   title={company.title}
                   subtitle={company.subtitle}
                   imageUrl={company.imageUrl}
+                  city={company.city}
+                  segment={company.segment}
+                  rating={company.rating}
                   onClick={() => setSelectedCompany(originalIndex)}
                 />
               );
