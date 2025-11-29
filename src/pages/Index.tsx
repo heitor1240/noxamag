@@ -33,7 +33,6 @@ const companies: Company[] = [
     whatsappNumber: "5547992094044",
     city: "Campo Mourão",
     segment: "Marketing Digital",
-    websiteUrl: "https://gv360.com.br", // ← adicionei um exemplo
   },
   {
     title: "RV Moveis Planejados",
