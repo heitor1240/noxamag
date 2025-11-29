@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Star, MessageCircle } from "lucide-react";
+import { Star, MessageCircle, ExternalLink } from "lucide-react";
 
 interface CompanyDialogProps {
   open: boolean;
@@ -11,6 +11,7 @@ interface CompanyDialogProps {
   imageUrl: string;
   rating: number;
   whatsappNumber: string;
+  websiteUrl: string; // ← NOVA PROP AQUI
 }
 
 const CompanyDialog = ({
@@ -22,6 +23,7 @@ const CompanyDialog = ({
   imageUrl,
   rating,
   whatsappNumber,
+  websiteUrl,
 }: CompanyDialogProps) => {
   const whatsappUrl = `https://wa.me/${whatsappNumber}`;
 
@@ -54,7 +56,7 @@ const CompanyDialog = ({
                   key={star}
                   className={`h-5 w-5 ${
                     star <= rating
-                      ? "fill-accent text-accent"
+                      ? "fill-yellow-500 text-yellow-500"
                       : "fill-muted text-muted"
                   }`}
                 />
@@ -71,15 +73,29 @@ const CompanyDialog = ({
             <p className="text-foreground/90 leading-relaxed">{description}</p>
           </div>
 
-          {/* Botão WhatsApp */}
-          <Button
-            onClick={() => window.open(whatsappUrl, "_blank")}
-            className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white"
-            size="lg"
-          >
-            <MessageCircle className="mr-2 h-5 w-5" />
-            Entrar em Contato via WhatsApp
-          </Button>
+          {/* Botões de Ação */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+            {/* Botão WhatsApp */}
+            <Button
+              onClick={() => window.open(whatsappUrl, "_blank")}
+              className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white font-medium"
+              size="lg"
+            >
+              <MessageCircle className="mr-2 h-5 w-5" />
+              Falar no WhatsApp
+            </Button>
+
+            {/* Botão Visitar Site */}
+            <Button
+              onClick={() => window.open(websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`, "_blank")}
+              variant="outline"
+              className="w-full border-primary/30 hover:bg-primary/5 font-medium"
+              size="lg"
+            >
+              <ExternalLink className="mr-2 h-5 w-5" />
+              Visitar Site
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

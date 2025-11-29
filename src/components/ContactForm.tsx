@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Send } from "lucide-react";
+import { Send, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -24,10 +24,10 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
-  name: z.string().min(2, "Nome deve ter no mínimo 2 caracteres").max(100),
-  email: z.string().email("Email inválido").max(255),
-  phone: z.string().min(10, "Telefone inválido").max(20),
-  message: z.string().min(10, "Mensagem deve ter no mínimo 10 caracteres").max(1000),
+  name: z.string().min(2, "Nome deve ter no mínimo 2 caracteres"),
+  email: z.string().email("E-mail inválido"),
+  phone: z.string().min(10, "Telefone inválido"),
+  message: z.string().min(10, "Mensagem muito curta").max(1000),
 });
 
 interface ContactFormProps {
@@ -49,128 +49,131 @@ const ContactForm = ({ open, onOpenChange }: ContactFormProps) => {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    console.log("Form submitted:", values);
-    
+
+    const text = `Nova mensagem do site!\n\n` +
+      `Nome: ${values.name}\n` +
+      `E-mail: ${values.email}\n` +
+      `Telefone: ${values.phone}\n\n` +
+      `Mensagem:\n${values.message}`;
+
+    const encodedText = encodeURIComponent(text);
+    const phoneNumber = "5547992094044";
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedText}`;
+
+    window.open(whatsappUrl, "_blank");
+
     toast({
-      title: "Mensagem enviada!",
-      description: "Entraremos em contato em breve.",
+      title: "Abrindo WhatsApp...",
+      description: "Sua mensagem está pronta para enviar!",
     });
-    
-    setIsSubmitting(false);
+
     form.reset();
+    setIsSubmitting(false);
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] bg-background border-border">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col p-0 gap-0 bg-background border-border">
+        {/* Cabeçalho fixo */}
+        <DialogHeader className="p-6 pb-4 flex-shrink-0">
           <DialogTitle className="text-2xl font-bold text-foreground">
             Impulsione seu projeto
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Conte-nos sobre sua empresa e como podemos ajudar a alcançar seus objetivos.
-            Vamos criar algo extraordinário juntos.
+            Preencha os dados abaixo e clique em enviar. Vamos conversar pelo WhatsApp!
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-foreground">Nome completo</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Seu nome"
-                      {...field}
-                      className="bg-secondary border-border text-foreground"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        {/* Área com rolagem */}
+        <div className="flex-1 overflow-y-auto px-6">
+          <Form {...form}>
+            <form className="space-y-5 pb-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome completo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Ex: João Silva" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-foreground">Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="seu@email.com"
-                      {...field}
-                      className="bg-secondary border-border text-foreground"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>E-mail</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="joao@exemplo.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-foreground">Telefone</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="(00) 00000-0000"
-                      {...field}
-                      className="bg-secondary border-border text-foreground"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Telefone / WhatsApp</FormLabel>
+                    <FormControl>
+                      <Input placeholder="(47) 99999-9999" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-foreground">Mensagem</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Conte-nos sobre seu projeto e objetivos..."
-                      {...field}
-                      className="bg-secondary border-border text-foreground min-h-[120px]"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Sua mensagem</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Fale sobre seu projeto, orçamento, prazo..."
+                        className="min-h-[120px] resize-none"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </form>
+          </Form>
+        </div>
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              {isSubmitting ? (
-                "Enviando..."
-              ) : (
-                <>
-                  <Send className="mr-2 h-4 w-4" />
-                  Enviar mensagem
-                </>
-              )}
-            </Button>
-          </form>
-        </Form>
+        {/* Botão fixo no final */}
+        <div className="p-6 pt-4 border-t border-border bg-background flex-shrink-0">
+          <Button
+            onClick={form.handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+            className="w-full h-12 text-base font-semibold bg-green-600 hover:bg-green-700 text-white"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Preparando...
+              </>
+            ) : (
+              <>
+                <Send className="mr-2 h-5 w-5" />
+                Enviar pelo WhatsApp
+              </>
+            )}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
