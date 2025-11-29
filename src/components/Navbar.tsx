@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import ContactForm from "@/components/ContactForm";
 
 interface NavbarProps {
   searchQuery: string;
@@ -8,6 +10,8 @@ interface NavbarProps {
 }
 
 const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
+  const [contactOpen, setContactOpen] = useState(false);
+
   return (
     <nav className="sticky top-0 z-50 bg-background border-b border-border">
       <div className="container mx-auto px-4 py-4">
@@ -24,12 +28,14 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
           </div>
           <Button
             variant="outline"
+            onClick={() => setContactOpen(true)}
             className="border-primary text-foreground hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
           >
             Contato
           </Button>
         </div>
       </div>
+      <ContactForm open={contactOpen} onOpenChange={setContactOpen} />
     </nav>
   );
 };
