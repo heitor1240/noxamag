@@ -82,7 +82,7 @@ const Footer = () => {
         <div className="border-t border-muted/20 pt-8 text-center text-sm text-muted-foreground space-y-2">
           <p>© {new Date().getFullYear()} NoxaMag. Todos os direitos reservados.</p>
           <p>
-            Desenvolvido com amor por{' '}
+            Desenvolvido com ❤️ por{' '}
             <a
               href="https://instagram.com/agenciagv360"
               target="_blank"
