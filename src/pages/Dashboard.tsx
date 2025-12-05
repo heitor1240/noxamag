@@ -25,7 +25,7 @@ const periodOptions = [
 
 const Dashboard = () => {
   const [selectedCompany, setSelectedCompany] = useState<string>("all");
-  const [selectedPeriod, setSelectedPeriod] = useState<string>("30");
+  const [selectedPeriod, setSelectedPeriod] = useState<string>("7");
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
