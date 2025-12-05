@@ -1,5 +1,6 @@
 import { MapPin, Star, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 
 interface CompanyCardProps {
   title: string;
@@ -12,9 +13,15 @@ interface CompanyCardProps {
 }
 
 const CompanyCard = ({ title, subtitle, imageUrl, city, segment, rating, onClick }: CompanyCardProps) => {
+  const handleClick = () => {
+    const companyId = generateCompanyId(title);
+    trackEvent(companyId, 'card_click');
+    onClick();
+  };
+
   return (
     <div 
-      onClick={onClick}
+      onClick={handleClick}
       className="group relative h-[320px] rounded-xl overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
     >
       {/* Background Image */}

@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Star, ExternalLink } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
+import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 
 interface CompanyDialogProps {
   open: boolean;
@@ -28,6 +29,20 @@ const CompanyDialog = ({
 }: CompanyDialogProps) => {
   const whatsappUrl = `https://wa.me/55${whatsappNumber.replace(/\D/g, "")}`;
   const hasWebsite = websiteUrl && websiteUrl.trim() !== "";
+  const companyId = generateCompanyId(title);
+
+  const handleWhatsAppClick = () => {
+    trackEvent(companyId, 'whatsapp_click');
+    window.open(whatsappUrl, "_blank");
+  };
+
+  const handleWebsiteClick = () => {
+    trackEvent(companyId, 'website_click');
+    window.open(
+      websiteUrl!.startsWith("http") ? websiteUrl! : `https://${websiteUrl!}`,
+      "_blank"
+    );
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -70,7 +85,7 @@ const CompanyDialog = ({
           <div className={hasWebsite ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "grid grid-cols-1 gap-4"}>
             {/* WhatsApp - SEM NENHUMA BORDA BRANCA */}
             <Button
-              onClick={() => window.open(whatsappUrl, "_blank")}
+              onClick={handleWhatsAppClick}
               className={`
                 w-full 
                 bg-[#25D366] 
@@ -97,12 +112,7 @@ const CompanyDialog = ({
             {/* Botão Site - só aparece se existir */}
             {hasWebsite && (
               <Button
-                onClick={() =>
-                  window.open(
-                    websiteUrl!.startsWith("http") ? websiteUrl! : `https://${websiteUrl!}`,
-                    "_blank"
-                  )
-                }
+                onClick={handleWebsiteClick}
                 variant="outline"
                 className="w-full border-primary/30 hover:bg-primary/5 font-medium"
                 size="lg"
