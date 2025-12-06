@@ -6,6 +6,7 @@ import { ArrowLeft, MousePointer, MessageCircle, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { fetchAnalytics, AnalyticsData, generateCompanyId } from "@/hooks/useAnalytics";
+import { FaWhatsapp } from "react-icons/fa";
 
 // Companies list (same as Index.tsx - could be refactored to shared file)
 const companies = [
@@ -107,7 +108,7 @@ const Dashboard = () => {
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Acessos WhatsApp
               </CardTitle>
-              <MessageCircle className="h-5 w-5 text-[#25D366]" />
+              <FaWhatsapp className="h-5 w-5 text-[#25D366]" />
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold">
