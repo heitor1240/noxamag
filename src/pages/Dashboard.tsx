@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MousePointer, MessageCircle, Globe } from "lucide-react";
+import { ArrowLeft, MousePointer, Globe, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { fetchAnalytics, AnalyticsData, generateCompanyId } from "@/hooks/useAnalytics";
@@ -88,7 +88,21 @@ const Dashboard = () => {
         </div>
 
         {/* Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="bg-card border-border">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Visualizações do Site
+              </CardTitle>
+              <Eye className="h-5 w-5 text-blue-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">
+                {loading ? "..." : analytics?.pageViews || 0}
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="bg-card border-border">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -172,6 +186,14 @@ const Dashboard = () => {
                     }}
                   />
                   <Legend />
+                  <Line 
+                    type="monotone" 
+                    dataKey="page_view" 
+                    name="Visualizações"
+                    stroke="#3B82F6" 
+                    strokeWidth={2}
+                    dot={false}
+                  />
                   <Line 
                     type="monotone" 
                     dataKey="card_click" 

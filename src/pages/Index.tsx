@@ -1,16 +1,16 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import CompanyDialog from "@/components/CompanyDialog";
 import Filters from "@/components/Filters";
 import Footer from "@/components/Footer";
+import { trackPageView } from "@/hooks/useAnalytics";
 import company1 from "@/assets/company-1.jpg";
 import company2 from "@/assets/company-2.jpg";
 import company3 from "@/assets/company-3.jpg";
 import company4 from "@/assets/company-4.jpg";
 import company5 from "@/assets/company-5.jpg";
 import company6 from "@/assets/company-6.jpg";
-
 interface Company {
   title: string;
   subtitle: string;
@@ -95,6 +95,11 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedSegment, setSelectedSegment] = useState("all");
+
+  // Track page view on mount
+  useEffect(() => {
+    trackPageView();
+  }, []);
 
   const cities = useMemo(() => {
     return Array.from(new Set(companies.map((c) => c.city))).sort();

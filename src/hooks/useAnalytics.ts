@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type EventType = 'card_click' | 'whatsapp_click' | 'website_click';
+export type EventType = 'card_click' | 'whatsapp_click' | 'website_click' | 'page_view';
 
 export const trackEvent = async (companyId: string, eventType: EventType) => {
   try {
@@ -16,12 +16,27 @@ export const trackEvent = async (companyId: string, eventType: EventType) => {
   }
 };
 
+export const trackPageView = async () => {
+  try {
+    const { error } = await supabase
+      .from('analytics_events')
+      .insert({ company_id: 'site', event_type: 'page_view' });
+    
+    if (error) {
+      console.error('Error tracking page view:', error);
+    }
+  } catch (err) {
+    console.error('Error tracking page view:', err);
+  }
+};
+
 export interface AnalyticsData {
   companyId: string;
   cardClicks: number;
   whatsappClicks: number;
   websiteClicks: number;
-  dailyData: { date: string; card_click: number; whatsapp_click: number; website_click: number }[];
+  pageViews: number;
+  dailyData: { date: string; card_click: number; whatsapp_click: number; website_click: number; page_view: number }[];
 }
 
 export const fetchAnalytics = async (
@@ -51,24 +66,25 @@ export const fetchAnalytics = async (
   const cardClicks = data?.filter(e => e.event_type === 'card_click').length || 0;
   const whatsappClicks = data?.filter(e => e.event_type === 'whatsapp_click').length || 0;
   const websiteClicks = data?.filter(e => e.event_type === 'website_click').length || 0;
+  const pageViews = data?.filter(e => e.event_type === 'page_view').length || 0;
 
   // Group by date for chart
-  const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number }>();
+  const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number; page_view: number }>();
   
   // Initialize all days in the range
   for (let i = 0; i < days; i++) {
     const date = new Date();
     date.setDate(date.getDate() - i);
     const dateStr = date.toISOString().split('T')[0];
-    dailyMap.set(dateStr, { card_click: 0, whatsapp_click: 0, website_click: 0 });
+    dailyMap.set(dateStr, { card_click: 0, whatsapp_click: 0, website_click: 0, page_view: 0 });
   }
 
   // Fill with actual data
   data?.forEach(event => {
     const dateStr = new Date(event.created_at).toISOString().split('T')[0];
     const existing = dailyMap.get(dateStr);
-    if (existing) {
-      existing[event.event_type as EventType]++;
+    if (existing && event.event_type in existing) {
+      (existing as Record<string, number>)[event.event_type]++;
     }
   });
 
@@ -81,6 +97,7 @@ export const fetchAnalytics = async (
     cardClicks,
     whatsappClicks,
     websiteClicks,
+    pageViews,
     dailyData,
   };
 };
