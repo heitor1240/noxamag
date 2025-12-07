@@ -5,18 +5,9 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, MousePointer, Globe, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { fetchAnalytics, AnalyticsData, generateCompanyId } from "@/hooks/useAnalytics";
+import { fetchAnalytics, AnalyticsData } from "@/hooks/useAnalytics";
 import { FaWhatsapp } from "react-icons/fa";
-
-// Companies list (same as Index.tsx - could be refactored to shared file)
-const companies = [
-  { id: "gv360", title: "GV360" },
-  { id: "rv-moveis-planejados", title: "RV Moveis Planejados" },
-  { id: "tech-solutions", title: "Tech Solutions" },
-  { id: "consult-pro", title: "Consult Pro" },
-  { id: "e-commerce-plus", title: "E-Commerce Plus" },
-  { id: "startup-lab", title: "Startup Lab" },
-];
+import { companies } from "@/data/companies";
 
 const periodOptions = [
   { value: "7", label: "Últimos 7 dias" },
