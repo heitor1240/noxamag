@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { useMemo, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Star, MessageCircle, Globe, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,6 @@ import { companies } from "@/data/companies";
 import { slugify } from "@/lib/slugify";
 import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 import Footer from "@/components/Footer";
-
 const CompanyPage = () => {
   const { companySlug, segmentSlug, citySlug } = useParams<{
     companySlug: string;
@@ -67,8 +67,37 @@ const CompanyPage = () => {
     );
   }
 
+  const pageTitle = `${company.title} - ${company.segment} em ${company.city}`;
+  const pageDescription = company.description.length > 155 
+    ? company.description.substring(0, 155) + "..." 
+    : company.description;
+  const pageUrl = `${window.location.origin}/${slugify(company.title)}/${slugify(company.segment)}/${slugify(company.city)}`;
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <meta name="robots" content="index, follow" />
+        
+        {/* Open Graph */}
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:image" content={company.imageUrl} />
+        <meta property="og:url" content={pageUrl} />
+        <meta property="og:type" content="business.business" />
+        <meta property="og:locale" content="pt_BR" />
+        
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content={company.imageUrl} />
+        
+        {/* Canonical URL */}
+        <link rel="canonical" href={pageUrl} />
+      </Helmet>
+
       {/* Header with back button */}
       <header className="container mx-auto px-4 py-6">
         <Link to="/">
