@@ -1,0 +1,153 @@
+import { useParams, Link } from "react-router-dom";
+import { useMemo, useEffect } from "react";
+import { ArrowLeft, Star, MessageCircle, Globe, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { companies } from "@/data/companies";
+import { slugify } from "@/lib/slugify";
+import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
+import Footer from "@/components/Footer";
+
+const CompanyPage = () => {
+  const { companySlug, segmentSlug, citySlug } = useParams<{
+    companySlug: string;
+    segmentSlug: string;
+    citySlug: string;
+  }>();
+
+  const company = useMemo(() => {
+    return companies.find(
+      (c) =>
+        slugify(c.title) === companySlug &&
+        slugify(c.segment) === segmentSlug &&
+        slugify(c.city) === citySlug
+    );
+  }, [companySlug, segmentSlug, citySlug]);
+
+  useEffect(() => {
+    if (company) {
+      const companyId = generateCompanyId(company.title);
+      trackEvent(companyId, "page_view");
+    }
+  }, [company]);
+
+  const handleWhatsAppClick = () => {
+    if (company) {
+      const companyId = generateCompanyId(company.title);
+      trackEvent(companyId, "whatsapp_click");
+      window.open(
+        `https://wa.me/${company.whatsappNumber}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
+        "_blank"
+      );
+    }
+  };
+
+  const handleWebsiteClick = () => {
+    if (company?.websiteUrl) {
+      const companyId = generateCompanyId(company.title);
+      trackEvent(companyId, "website_click");
+      window.open(company.websiteUrl, "_blank");
+    }
+  };
+
+  if (!company) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+        <h1 className="text-2xl font-bold text-foreground mb-4">Empresa não encontrada</h1>
+        <p className="text-muted-foreground mb-8">
+          A empresa que você procura não existe ou foi removida.
+        </p>
+        <Link to="/">
+          <Button variant="outline">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Voltar para a página inicial
+          </Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header with back button */}
+      <header className="container mx-auto px-4 py-6">
+        <Link to="/">
+          <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Voltar
+          </Button>
+        </Link>
+      </header>
+
+      <main className="container mx-auto px-4 pb-12">
+        <div className="max-w-4xl mx-auto">
+          {/* Hero Image */}
+          <div className="relative h-[300px] md:h-[400px] rounded-xl overflow-hidden mb-8">
+            <img
+              src={company.imageUrl}
+              alt={company.title}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6">
+              <Badge className="bg-primary/90 text-primary-foreground mb-3">
+                {company.segment}
+              </Badge>
+              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+                {company.title}
+              </h1>
+              <p className="text-white/90">{company.subtitle}</p>
+            </div>
+          </div>
+
+          {/* Info Section */}
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <MapPin className="h-5 w-5" />
+              <span>{company.city}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+              <span className="font-medium text-foreground">{company.rating.toFixed(1)}</span>
+              <span className="text-muted-foreground">/ 5.0</span>
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Badge variant="outline">{company.segment}</Badge>
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className="mb-8">
+            <h2 className="text-xl font-semibold text-foreground mb-4">Sobre a empresa</h2>
+            <p className="text-muted-foreground leading-relaxed">{company.description}</p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button
+              onClick={handleWhatsAppClick}
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+            >
+              <MessageCircle className="h-5 w-5 mr-2" />
+              Entrar em contato via WhatsApp
+            </Button>
+            {company.websiteUrl && (
+              <Button
+                onClick={handleWebsiteClick}
+                variant="outline"
+                className="flex-1"
+              >
+                <Globe className="h-5 w-5 mr-2" />
+                Visitar site
+              </Button>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default CompanyPage;

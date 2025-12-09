@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
 import { MapPin, Star, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
+import { generateCompanyUrl } from "@/lib/slugify";
 
 interface CompanyCardProps {
   title: string;
@@ -9,20 +11,21 @@ interface CompanyCardProps {
   city: string;
   segment: string;
   rating: number;
-  onClick: () => void;
 }
 
-const CompanyCard = ({ title, subtitle, imageUrl, city, segment, rating, onClick }: CompanyCardProps) => {
+const CompanyCard = ({ title, subtitle, imageUrl, city, segment, rating }: CompanyCardProps) => {
   const handleClick = () => {
     const companyId = generateCompanyId(title);
     trackEvent(companyId, 'card_click');
-    onClick();
   };
 
+  const companyUrl = generateCompanyUrl(title, segment, city);
+
   return (
-    <div 
+    <Link 
+      to={companyUrl}
       onClick={handleClick}
-      className="group relative h-[320px] rounded-xl overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
+      className="group relative h-[320px] rounded-xl overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.02] block"
     >
       {/* Background Image */}
       <div
@@ -62,7 +65,7 @@ const CompanyCard = ({ title, subtitle, imageUrl, city, segment, rating, onClick
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 

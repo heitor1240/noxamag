@@ -1,13 +1,12 @@
 import { useState, useMemo, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
-import CompanyDialog from "@/components/CompanyDialog";
 import Filters from "@/components/Filters";
 import Footer from "@/components/Footer";
 import { trackPageView } from "@/hooks/useAnalytics";
 import { companies } from "@/data/companies";
+
 const Index = () => {
-  const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedSegment, setSelectedSegment] = useState("all");
@@ -69,41 +68,22 @@ const Index = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCompanies.map((company, index) => {
-              const originalIndex = companies.findIndex((c) => c.title === company.title);
-              return (
-                <CompanyCard
-                  key={originalIndex}
-                  title={company.title}
-                  subtitle={company.subtitle}
-                  imageUrl={company.imageUrl}
-                  city={company.city}
-                  segment={company.segment}
-                  rating={company.rating}
-                  onClick={() => setSelectedCompany(originalIndex)}
-                />
-              );
-            })}
+            {filteredCompanies.map((company) => (
+              <CompanyCard
+                key={company.id}
+                title={company.title}
+                subtitle={company.subtitle}
+                imageUrl={company.imageUrl}
+                city={company.city}
+                segment={company.segment}
+                rating={company.rating}
+              />
+            ))}
           </div>
         )}
       </main>
 
       <Footer />
-
-      {/* Dialog da empresa selecionada */}
-      {selectedCompany !== null && (
-        <CompanyDialog
-          open={selectedCompany !== null}
-          onOpenChange={(open) => !open && setSelectedCompany(null)}
-          title={companies[selectedCompany].title}
-          subtitle={companies[selectedCompany].subtitle}
-          description={companies[selectedCompany].description}
-          imageUrl={companies[selectedCompany].imageUrl}
-          rating={companies[selectedCompany].rating}
-          whatsappNumber={companies[selectedCompany].whatsappNumber}
-          websiteUrl={companies[selectedCompany].websiteUrl} // ← passa só se existir
-        />
-      )}
     </div>
   );
 };
