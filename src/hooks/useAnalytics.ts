@@ -1,12 +1,21 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export type EventType = 'card_click' | 'whatsapp_click' | 'website_click' | 'page_view';
+export type DeviceType = 'mobile' | 'desktop';
+
+// Detect if user is on mobile device
+const getDeviceType = (): DeviceType => {
+  const userAgent = navigator.userAgent || navigator.vendor;
+  const isMobile = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+  return isMobile ? 'mobile' : 'desktop';
+};
 
 export const trackEvent = async (companyId: string, eventType: EventType) => {
   try {
+    const deviceType = getDeviceType();
     const { error } = await supabase
       .from('analytics_events')
-      .insert({ company_id: companyId, event_type: eventType });
+      .insert({ company_id: companyId, event_type: eventType, device_type: deviceType });
     
     if (error) {
       console.error('Error tracking event:', error);
@@ -18,9 +27,10 @@ export const trackEvent = async (companyId: string, eventType: EventType) => {
 
 export const trackPageView = async () => {
   try {
+    const deviceType = getDeviceType();
     const { error } = await supabase
       .from('analytics_events')
-      .insert({ company_id: 'site', event_type: 'page_view' });
+      .insert({ company_id: 'site', event_type: 'page_view', device_type: deviceType });
     
     if (error) {
       console.error('Error tracking page view:', error);
@@ -30,12 +40,18 @@ export const trackPageView = async () => {
   }
 };
 
+export interface DeviceData {
+  mobile: number;
+  desktop: number;
+}
+
 export interface AnalyticsData {
   companyId: string;
   cardClicks: number;
   whatsappClicks: number;
   websiteClicks: number;
   pageViews: number;
+  deviceData: DeviceData;
   dailyData: { date: string; card_click: number; whatsapp_click: number; website_click: number; page_view: number }[];
 }
 
@@ -68,6 +84,13 @@ export const fetchAnalytics = async (
   const websiteClicks = data?.filter(e => e.event_type === 'website_click').length || 0;
   const pageViews = data?.filter(e => e.event_type === 'page_view').length || 0;
 
+  // Calculate device data for page views
+  const pageViewEvents = data?.filter(e => e.event_type === 'page_view') || [];
+  const deviceData: DeviceData = {
+    mobile: pageViewEvents.filter(e => (e as any).device_type === 'mobile').length,
+    desktop: pageViewEvents.filter(e => (e as any).device_type === 'desktop' || !(e as any).device_type).length,
+  };
+
   // Group by date for chart
   const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number; page_view: number }>();
   
@@ -98,6 +121,7 @@ export const fetchAnalytics = async (
     whatsappClicks,
     websiteClicks,
     pageViews,
+    deviceData,
     dailyData,
   };
 };
