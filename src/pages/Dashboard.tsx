@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor } from "lucide-react";
+import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell } from "recharts";
-import { fetchAnalytics, AnalyticsData } from "@/hooks/useAnalytics";
+import { fetchAnalytics, AnalyticsData, fetchMonthlyReport, generateReportCSV } from "@/hooks/useAnalytics";
 import { FaWhatsapp } from "react-icons/fa";
 import { companies } from "@/data/companies";
+import { toast } from "sonner";
 const periodOptions = [
   { value: "7", label: "Últimos 7 dias" },
   { value: "30", label: "Últimos 30 dias" },
@@ -19,6 +20,7 @@ const Dashboard = () => {
   const [selectedPeriod, setSelectedPeriod] = useState<string>("7");
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloadingReport, setDownloadingReport] = useState(false);
 
   useEffect(() => {
     const loadAnalytics = async () => {
@@ -33,6 +35,42 @@ const Dashboard = () => {
 
     loadAnalytics();
   }, [selectedCompany, selectedPeriod]);
+
+  const handleDownloadReport = async () => {
+    setDownloadingReport(true);
+    try {
+      const companyName = selectedCompany === 'all' 
+        ? 'Todas as Empresas' 
+        : companies.find(c => c.id === selectedCompany)?.title || selectedCompany;
+      
+      const report = await fetchMonthlyReport(selectedCompany, companyName);
+      
+      if (!report) {
+        toast.error('Erro ao gerar relatório');
+        return;
+      }
+
+      const csvContent = generateReportCSV(report);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      const fileName = `relatorio-${selectedCompany === 'all' ? 'todas-empresas' : selectedCompany}-${new Date().toISOString().slice(0, 7)}.csv`;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      toast.success('Relatório baixado com sucesso!');
+    } catch (error) {
+      console.error('Error downloading report:', error);
+      toast.error('Erro ao baixar relatório');
+    } finally {
+      setDownloadingReport(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -75,6 +113,16 @@ const Dashboard = () => {
               ))}
             </SelectContent>
           </Select>
+
+          <Button 
+            onClick={handleDownloadReport} 
+            disabled={downloadingReport}
+            variant="outline"
+            className="gap-2"
+          >
+            <Download className="h-4 w-4" />
+            {downloadingReport ? 'Gerando...' : 'Relatório Mensal'}
+          </Button>
         </div>
 
         {/* Metrics Cards */}
