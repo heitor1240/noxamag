@@ -18,18 +18,21 @@ export type Database = {
         Row: {
           company_id: string
           created_at: string
+          device_type: string | null
           event_type: string
           id: string
         }
         Insert: {
           company_id: string
           created_at?: string
+          device_type?: string | null
           event_type: string
           id?: string
         }
         Update: {
           company_id?: string
           created_at?: string
+          device_type?: string | null
           event_type?: string
           id?: string
         }

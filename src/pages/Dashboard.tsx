@@ -2,13 +2,12 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MousePointer, Globe, Eye } from "lucide-react";
+import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor } from "lucide-react";
 import { Link } from "react-router-dom";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell } from "recharts";
 import { fetchAnalytics, AnalyticsData } from "@/hooks/useAnalytics";
 import { FaWhatsapp } from "react-icons/fa";
 import { companies } from "@/data/companies";
-
 const periodOptions = [
   { value: "7", label: "Últimos 7 dias" },
   { value: "30", label: "Últimos 30 dias" },
@@ -137,87 +136,167 @@ const Dashboard = () => {
           </Card>
         </div>
 
-        {/* Chart */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle>Performance ao Longo do Tempo</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="h-[400px] flex items-center justify-center text-muted-foreground">
-                Carregando...
-              </div>
-            ) : analytics?.dailyData && analytics.dailyData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={400}>
-                <LineChart data={analytics.dailyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="date" 
-                    stroke="hsl(var(--muted-foreground))"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                    tickFormatter={(value) => {
-                      const date = new Date(value);
-                      return `${date.getDate()}/${date.getMonth() + 1}`;
-                    }}
-                  />
-                  <YAxis 
-                    stroke="hsl(var(--muted-foreground))"
-                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                  />
-                  <Tooltip 
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px',
-                      color: 'hsl(var(--foreground))'
-                    }}
-                    labelFormatter={(value) => {
-                      const date = new Date(value);
-                      return date.toLocaleDateString('pt-BR');
-                    }}
-                  />
-                  <Legend />
-                  <Line 
-                    type="monotone" 
-                    dataKey="page_view" 
-                    name="Visualizações"
-                    stroke="#3B82F6" 
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="card_click" 
-                    name="Cliques no Card"
-                    stroke="hsl(var(--accent))" 
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="whatsapp_click" 
-                    name="WhatsApp"
-                    stroke="#25D366" 
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="website_click" 
-                    name="Site"
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-[400px] flex items-center justify-center text-muted-foreground">
-                Nenhum dado disponível para o período selecionado
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        {/* Charts Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Device Bar Chart */}
+          <Card className="bg-card border-border">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Smartphone className="h-5 w-5" />
+                Visualizações por Dispositivo
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+                  Carregando...
+                </div>
+              ) : analytics?.deviceData ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart 
+                    data={[
+                      { name: 'Mobile', value: analytics.deviceData.mobile, icon: 'mobile' },
+                      { name: 'Desktop', value: analytics.deviceData.desktop, icon: 'desktop' }
+                    ]}
+                    layout="vertical"
+                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis 
+                      type="number" 
+                      stroke="hsl(var(--muted-foreground))"
+                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    />
+                    <YAxis 
+                      type="category" 
+                      dataKey="name" 
+                      stroke="hsl(var(--muted-foreground))"
+                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                      width={80}
+                    />
+                    <Tooltip 
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
+                        color: 'hsl(var(--foreground))'
+                      }}
+                      formatter={(value: number) => [`${value} visualizações`, '']}
+                    />
+                    <Bar dataKey="value" radius={[0, 8, 8, 0]}>
+                      <Cell fill="#3B82F6" />
+                      <Cell fill="#8B5CF6" />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+                  Nenhum dado disponível
+                </div>
+              )}
+              
+              {/* Device Legend */}
+              {!loading && analytics?.deviceData && (
+                <div className="flex justify-center gap-8 mt-4">
+                  <div className="flex items-center gap-2">
+                    <Smartphone className="h-4 w-4 text-blue-500" />
+                    <span className="text-sm text-muted-foreground">
+                      Mobile: <strong className="text-foreground">{analytics.deviceData.mobile}</strong>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Monitor className="h-4 w-4 text-purple-500" />
+                    <span className="text-sm text-muted-foreground">
+                      Desktop: <strong className="text-foreground">{analytics.deviceData.desktop}</strong>
+                    </span>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Performance Line Chart */}
+          <Card className="bg-card border-border">
+            <CardHeader>
+              <CardTitle>Performance ao Longo do Tempo</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+                  Carregando...
+                </div>
+              ) : analytics?.dailyData && analytics.dailyData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={analytics.dailyData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis 
+                      dataKey="date" 
+                      stroke="hsl(var(--muted-foreground))"
+                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                      tickFormatter={(value) => {
+                        const date = new Date(value);
+                        return `${date.getDate()}/${date.getMonth() + 1}`;
+                      }}
+                    />
+                    <YAxis 
+                      stroke="hsl(var(--muted-foreground))"
+                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    />
+                    <Tooltip 
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
+                        color: 'hsl(var(--foreground))'
+                      }}
+                      labelFormatter={(value) => {
+                        const date = new Date(value);
+                        return date.toLocaleDateString('pt-BR');
+                      }}
+                    />
+                    <Legend />
+                    <Line 
+                      type="monotone" 
+                      dataKey="page_view" 
+                      name="Visualizações"
+                      stroke="#3B82F6" 
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="card_click" 
+                      name="Cliques no Card"
+                      stroke="hsl(var(--accent))" 
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="whatsapp_click" 
+                      name="WhatsApp"
+                      stroke="#25D366" 
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="website_click" 
+                      name="Site"
+                      stroke="hsl(var(--primary))" 
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+                  Nenhum dado disponível para o período selecionado
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
