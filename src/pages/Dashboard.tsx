@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor, Download } from "lucide-react";
+import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor, Download, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell } from "recharts";
 import { fetchAnalytics, AnalyticsData, fetchMonthlyReport, generateReportCSV } from "@/hooks/useAnalytics";
 import { FaWhatsapp } from "react-icons/fa";
 import { companies } from "@/data/companies";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 const periodOptions = [
   { value: "7", label: "Últimos 7 dias" },
   { value: "30", label: "Últimos 30 dias" },
@@ -16,6 +17,7 @@ const periodOptions = [
 ];
 
 const Dashboard = () => {
+  const { signOut } = useAuth();
   const [selectedCompany, setSelectedCompany] = useState<string>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("7");
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
@@ -76,13 +78,19 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <Link to="/">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <h1 className="text-3xl font-bold">Dashboard de Analytics</h1>
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <Link to="/">
+              <Button variant="ghost" size="icon">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </Link>
+            <h1 className="text-3xl font-bold">Dashboard de Analytics</h1>
+          </div>
+          <Button variant="outline" onClick={signOut} className="gap-2">
+            <LogOut className="h-4 w-4" />
+            Sair
+          </Button>
         </div>
 
         {/* Filters */}
