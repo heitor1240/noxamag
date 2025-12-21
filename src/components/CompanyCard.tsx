@@ -3,6 +3,7 @@ import { MapPin, Star, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 import { generateCompanyUrl } from "@/lib/slugify";
+import { FaWhatsapp } from "react-icons/fa";
 
 interface CompanyCardProps {
   title: string;
@@ -43,7 +44,7 @@ const CompanyCard = ({ title, subtitle, imageUrl, city, segment, rating }: Compa
           <Badge className="bg-primary/90 text-primary-foreground hover:bg-primary">
             {segment}
           </Badge>
-          <MessageCircle className="h-5 w-5 text-white/80" />
+          <FaWhatsapp className="h-5 w-5 text-white/80" />
         </div>
         
         {/* Bottom Section - Company Info */}

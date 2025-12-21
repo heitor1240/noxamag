@@ -8,6 +8,7 @@ import { useCompanies } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 import Footer from "@/components/Footer";
+import { FaWhatsapp } from "react-icons/fa";
 
 const CompanyPage = () => {
   const { companySlug, segmentSlug, citySlug } = useParams<{
@@ -166,7 +167,7 @@ const CompanyPage = () => {
               onClick={handleWhatsAppClick}
               className="flex-1 bg-green-600 hover:bg-green-700 text-white"
             >
-              <MessageCircle className="h-5 w-5 mr-2" />
+              <FaWhatsapp className="h-5 w-5 mr-2" />
               Entrar em contato via WhatsApp
             </Button>
             {company.website_url && (
