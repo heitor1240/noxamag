@@ -38,6 +38,54 @@ export type Database = {
         }
         Relationships: []
       }
+      companies: {
+        Row: {
+          city: string
+          created_at: string
+          description: string
+          id: string
+          image_url: string
+          rating: number
+          segment: string
+          slug: string
+          subtitle: string
+          title: string
+          updated_at: string
+          website_url: string | null
+          whatsapp_number: string
+        }
+        Insert: {
+          city: string
+          created_at?: string
+          description: string
+          id?: string
+          image_url: string
+          rating?: number
+          segment: string
+          slug: string
+          subtitle: string
+          title: string
+          updated_at?: string
+          website_url?: string | null
+          whatsapp_number: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string
+          rating?: number
+          segment?: string
+          slug?: string
+          subtitle?: string
+          title?: string
+          updated_at?: string
+          website_url?: string | null
+          whatsapp_number?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

@@ -1,13 +1,14 @@
 import { useParams, Link } from "react-router-dom";
-import { useMemo, useEffect } from "react";
+import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Star, MessageCircle, Globe, MapPin } from "lucide-react";
+import { ArrowLeft, Star, MessageCircle, Globe, MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { companies } from "@/data/companies";
+import { useCompanies } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 import Footer from "@/components/Footer";
+
 const CompanyPage = () => {
   const { companySlug, segmentSlug, citySlug } = useParams<{
     companySlug: string;
@@ -15,14 +16,14 @@ const CompanyPage = () => {
     citySlug: string;
   }>();
 
-  const company = useMemo(() => {
-    return companies.find(
-      (c) =>
-        slugify(c.title) === companySlug &&
-        slugify(c.segment) === segmentSlug &&
-        slugify(c.city) === citySlug
-    );
-  }, [companySlug, segmentSlug, citySlug]);
+  const { data: companies = [], isLoading } = useCompanies();
+
+  const company = companies.find(
+    (c) =>
+      slugify(c.title) === companySlug &&
+      slugify(c.segment) === segmentSlug &&
+      slugify(c.city) === citySlug
+  );
 
   useEffect(() => {
     if (company) {
@@ -36,19 +37,27 @@ const CompanyPage = () => {
       const companyId = generateCompanyId(company.title);
       trackEvent(companyId, "whatsapp_click");
       window.open(
-        `https://wa.me/${company.whatsappNumber}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
+        `https://wa.me/${company.whatsapp_number}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
         "_blank"
       );
     }
   };
 
   const handleWebsiteClick = () => {
-    if (company?.websiteUrl) {
+    if (company?.website_url) {
       const companyId = generateCompanyId(company.title);
       trackEvent(companyId, "website_click");
-      window.open(company.websiteUrl, "_blank");
+      window.open(company.website_url, "_blank");
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   if (!company) {
     return (
@@ -83,7 +92,7 @@ const CompanyPage = () => {
         {/* Open Graph */}
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
-        <meta property="og:image" content={company.imageUrl} />
+        <meta property="og:image" content={company.image_url} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="business.business" />
         <meta property="og:locale" content="pt_BR" />
@@ -92,7 +101,7 @@ const CompanyPage = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta name="twitter:image" content={company.imageUrl} />
+        <meta name="twitter:image" content={company.image_url} />
         
         {/* Canonical URL */}
         <link rel="canonical" href={pageUrl} />
@@ -113,7 +122,7 @@ const CompanyPage = () => {
           {/* Hero Image */}
           <div className="relative h-[300px] md:h-[400px] rounded-xl overflow-hidden mb-8">
             <img
-              src={company.imageUrl}
+              src={company.image_url}
               alt={company.title}
               className="w-full h-full object-cover"
             />
@@ -137,7 +146,7 @@ const CompanyPage = () => {
             </div>
             <div className="flex items-center gap-2">
               <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              <span className="font-medium text-foreground">{company.rating.toFixed(1)}</span>
+              <span className="font-medium text-foreground">{Number(company.rating).toFixed(1)}</span>
               <span className="text-muted-foreground">/ 5.0</span>
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
@@ -160,7 +169,7 @@ const CompanyPage = () => {
               <MessageCircle className="h-5 w-5 mr-2" />
               Entrar em contato via WhatsApp
             </Button>
-            {company.websiteUrl && (
+            {company.website_url && (
               <Button
                 onClick={handleWebsiteClick}
                 variant="outline"

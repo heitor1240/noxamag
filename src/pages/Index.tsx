@@ -4,9 +4,11 @@ import CompanyCard from "@/components/CompanyCard";
 import Filters from "@/components/Filters";
 import Footer from "@/components/Footer";
 import { trackPageView } from "@/hooks/useAnalytics";
-import { companies } from "@/data/companies";
+import { useCompanies } from "@/hooks/useCompanies";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Index = () => {
+  const { data: companies = [], isLoading } = useCompanies();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedSegment, setSelectedSegment] = useState("all");
@@ -18,11 +20,11 @@ const Index = () => {
 
   const cities = useMemo(() => {
     return Array.from(new Set(companies.map((c) => c.city))).sort();
-  }, []);
+  }, [companies]);
 
   const segments = useMemo(() => {
     return Array.from(new Set(companies.map((c) => c.segment))).sort();
-  }, []);
+  }, [companies]);
 
   const filteredCompanies = useMemo(() => {
     return companies.filter((company) => {
@@ -37,7 +39,7 @@ const Index = () => {
 
       return matchesSearch && matchesCity && matchesSegment;
     });
-  }, [searchQuery, selectedCity, selectedSegment]);
+  }, [companies, searchQuery, selectedCity, selectedSegment]);
 
   const handleClearFilters = () => {
     setSelectedCity("all");
@@ -60,7 +62,17 @@ const Index = () => {
           segments={segments}
         />
 
-        {filteredCompanies.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="space-y-4">
+                <Skeleton className="h-48 w-full rounded-lg" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ))}
+          </div>
+        ) : filteredCompanies.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-xl text-muted-foreground">
               Nenhuma empresa encontrada com os filtros selecionados.
@@ -73,7 +85,7 @@ const Index = () => {
                 key={company.id}
                 title={company.title}
                 subtitle={company.subtitle}
-                imageUrl={company.imageUrl}
+                imageUrl={company.image_url}
                 city={company.city}
                 segment={company.segment}
                 rating={company.rating}
