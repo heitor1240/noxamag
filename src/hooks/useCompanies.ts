@@ -28,7 +28,7 @@ export function useCompanies() {
       const { data, error } = await supabase
         .from("companies")
         .select("*")
-        .order("title");
+        .order("created_at", { ascending: true });
       
       if (error) throw error;
       return data as Company[];
