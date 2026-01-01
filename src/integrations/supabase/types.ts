@@ -44,6 +44,7 @@ export type Database = {
           created_at: string
           description: string
           display_order: number | null
+          google_review_url: string | null
           id: string
           image_url: string
           rating: number
@@ -60,6 +61,7 @@ export type Database = {
           created_at?: string
           description: string
           display_order?: number | null
+          google_review_url?: string | null
           id?: string
           image_url: string
           rating?: number
@@ -76,6 +78,7 @@ export type Database = {
           created_at?: string
           description?: string
           display_order?: number | null
+          google_review_url?: string | null
           id?: string
           image_url?: string
           rating?: number

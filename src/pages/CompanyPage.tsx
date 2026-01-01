@@ -1,14 +1,14 @@
 import { useParams, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Star, MessageCircle, Globe, MapPin, Loader2 } from "lucide-react";
+import { ArrowLeft, Star, Globe, MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCompanies } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
 import Footer from "@/components/Footer";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaGoogle } from "react-icons/fa";
 
 const CompanyPage = () => {
   const { companySlug, segmentSlug, citySlug } = useParams<{
@@ -46,6 +46,13 @@ const CompanyPage = () => {
     if (company?.website_url) {
       trackEvent(company.id, "website_click");
       window.open(company.website_url, "_blank");
+    }
+  };
+
+  const handleGoogleReviewClick = () => {
+    if (company?.google_review_url) {
+      trackEvent(company.id, "website_click");
+      window.open(company.google_review_url, "_blank");
     }
   };
 
@@ -159,22 +166,34 @@ const CompanyPage = () => {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Button
-              onClick={handleWhatsAppClick}
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-            >
-              <FaWhatsapp className="h-5 w-5 mr-2" />
-              Entrar em contato via WhatsApp
-            </Button>
-            {company.website_url && (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
               <Button
-                onClick={handleWebsiteClick}
-                variant="outline"
-                className="flex-1"
+                onClick={handleWhatsAppClick}
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white"
               >
-                <Globe className="h-5 w-5 mr-2" />
-                Visitar site
+                <FaWhatsapp className="h-5 w-5 mr-2" />
+                Entrar em contato via WhatsApp
+              </Button>
+              {company.website_url && (
+                <Button
+                  onClick={handleWebsiteClick}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <Globe className="h-5 w-5 mr-2" />
+                  Visitar site
+                </Button>
+              )}
+            </div>
+            {company.google_review_url && (
+              <Button
+                onClick={handleGoogleReviewClick}
+                variant="outline"
+                className="w-full border-blue-500 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <FaGoogle className="h-5 w-5 mr-2" />
+                Avaliar no Google
               </Button>
             )}
           </div>
