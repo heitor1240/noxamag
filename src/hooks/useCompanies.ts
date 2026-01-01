@@ -13,6 +13,7 @@ export interface Company {
   city: string;
   segment: string;
   website_url: string | null;
+  google_review_url: string | null;
   slug: string;
   display_order: number;
   created_at: string;

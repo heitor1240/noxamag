@@ -25,6 +25,7 @@ const companySchema = z.object({
   city: z.string().min(2, "Cidade é obrigatória").max(100),
   segment: z.string().min(2, "Segmento é obrigatório").max(100),
   website_url: z.string().url("URL inválida").optional().or(z.literal("")),
+  google_review_url: z.string().url("URL inválida").optional().or(z.literal("")),
   rating: z.number().min(1).max(5),
 });
 
@@ -65,6 +66,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
         city: company?.city || "",
         segment: company?.segment || "",
         website_url: company?.website_url || "",
+        google_review_url: company?.google_review_url || "",
         rating: company?.rating || 5,
       });
       setImagePreview(company?.image_url || null);
@@ -116,6 +118,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       image_url: imageUrl,
       slug,
       website_url: data.website_url || null,
+      google_review_url: data.google_review_url || null,
     });
 
     reset();
@@ -265,6 +268,19 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             />
             {errors.website_url && (
               <p className="text-xs text-destructive">{errors.website_url.message}</p>
+            )}
+          </div>
+
+          {/* Google Review */}
+          <div className="space-y-2">
+            <Label htmlFor="google_review_url">Link de Avaliação no Google (opcional)</Label>
+            <Input
+              id="google_review_url"
+              {...register("google_review_url")}
+              placeholder="https://g.page/r/..."
+            />
+            {errors.google_review_url && (
+              <p className="text-xs text-destructive">{errors.google_review_url.message}</p>
             )}
           </div>
 
