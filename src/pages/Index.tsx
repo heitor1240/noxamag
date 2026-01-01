@@ -83,6 +83,7 @@ const Index = () => {
             {filteredCompanies.map((company) => (
               <CompanyCard
                 key={company.id}
+                id={company.id}
                 title={company.title}
                 subtitle={company.subtitle}
                 imageUrl={company.image_url}

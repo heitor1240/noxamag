@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
-import { MapPin, Star, MessageCircle } from "lucide-react";
+import { MapPin, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
+import { trackEvent } from "@/hooks/useAnalytics";
 import { generateCompanyUrl } from "@/lib/slugify";
 import { FaWhatsapp } from "react-icons/fa";
 
 interface CompanyCardProps {
+  id: string;
   title: string;
   subtitle: string;
   imageUrl: string;
@@ -14,10 +15,9 @@ interface CompanyCardProps {
   rating: number;
 }
 
-const CompanyCard = ({ title, subtitle, imageUrl, city, segment, rating }: CompanyCardProps) => {
+const CompanyCard = ({ id, title, subtitle, imageUrl, city, segment, rating }: CompanyCardProps) => {
   const handleClick = () => {
-    const companyId = generateCompanyId(title);
-    trackEvent(companyId, 'card_click');
+    trackEvent(id, 'card_click');
   };
 
   const companyUrl = generateCompanyUrl(title, segment, city);

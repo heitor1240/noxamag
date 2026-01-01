@@ -28,15 +28,13 @@ const CompanyPage = () => {
 
   useEffect(() => {
     if (company) {
-      const companyId = generateCompanyId(company.title);
-      trackEvent(companyId, "page_view");
+      trackEvent(company.id, "page_view");
     }
   }, [company]);
 
   const handleWhatsAppClick = () => {
     if (company) {
-      const companyId = generateCompanyId(company.title);
-      trackEvent(companyId, "whatsapp_click");
+      trackEvent(company.id, "whatsapp_click");
       window.open(
         `https://wa.me/${company.whatsapp_number}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
         "_blank"
@@ -46,8 +44,7 @@ const CompanyPage = () => {
 
   const handleWebsiteClick = () => {
     if (company?.website_url) {
-      const companyId = generateCompanyId(company.title);
-      trackEvent(companyId, "website_click");
+      trackEvent(company.id, "website_click");
       window.open(company.website_url, "_blank");
     }
   };
@@ -158,7 +155,7 @@ const CompanyPage = () => {
           {/* Description */}
           <div className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">Sobre a empresa</h2>
-            <p className="text-muted-foreground leading-relaxed">{company.description}</p>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{company.description}</p>
           </div>
 
           {/* Action Buttons */}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,7 +40,7 @@ interface CompanyFormProps {
 
 export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }: CompanyFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(company?.image_url || null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const {
@@ -52,17 +52,25 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     reset,
   } = useForm<FormData>({
     resolver: zodResolver(companySchema),
-    defaultValues: {
-      title: company?.title || "",
-      subtitle: company?.subtitle || "",
-      description: company?.description || "",
-      whatsapp_number: company?.whatsapp_number || "",
-      city: company?.city || "",
-      segment: company?.segment || "",
-      website_url: company?.website_url || "",
-      rating: company?.rating || 5,
-    },
   });
+
+  // Reset form when company changes or dialog opens
+  useEffect(() => {
+    if (open) {
+      reset({
+        title: company?.title || "",
+        subtitle: company?.subtitle || "",
+        description: company?.description || "",
+        whatsapp_number: company?.whatsapp_number || "",
+        city: company?.city || "",
+        segment: company?.segment || "",
+        website_url: company?.website_url || "",
+        rating: company?.rating || 5,
+      });
+      setImagePreview(company?.image_url || null);
+      setImageFile(null);
+    }
+  }, [open, company, reset]);
 
   const rating = watch("rating");
 
