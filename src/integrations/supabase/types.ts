@@ -43,6 +43,7 @@ export type Database = {
           city: string
           created_at: string
           description: string
+          display_order: number | null
           id: string
           image_url: string
           rating: number
@@ -58,6 +59,7 @@ export type Database = {
           city: string
           created_at?: string
           description: string
+          display_order?: number | null
           id?: string
           image_url: string
           rating?: number
@@ -73,6 +75,7 @@ export type Database = {
           city?: string
           created_at?: string
           description?: string
+          display_order?: number | null
           id?: string
           image_url?: string
           rating?: number

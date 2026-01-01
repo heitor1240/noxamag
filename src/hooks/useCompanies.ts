@@ -14,11 +14,12 @@ export interface Company {
   segment: string;
   website_url: string | null;
   slug: string;
+  display_order: number;
   created_at: string;
   updated_at: string;
 }
 
-export type CompanyInsert = Omit<Company, "id" | "created_at" | "updated_at">;
+export type CompanyInsert = Omit<Company, "id" | "created_at" | "updated_at" | "display_order">;
 export type CompanyUpdate = Partial<CompanyInsert>;
 
 export function useCompanies() {
@@ -28,7 +29,7 @@ export function useCompanies() {
       const { data, error } = await supabase
         .from("companies")
         .select("*")
-        .order("created_at", { ascending: true });
+        .order("display_order", { ascending: true });
       
       if (error) throw error;
       return data as Company[];
@@ -129,6 +130,32 @@ export function useDeleteCompany() {
   });
 }
 
+export function useReorderCompanies() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (updates: { id: string; display_order: number }[]) => {
+      const promises = updates.map(({ id, display_order }) =>
+        supabase
+          .from("companies")
+          .update({ display_order })
+          .eq("id", id)
+      );
+      
+      const results = await Promise.all(promises);
+      const error = results.find(r => r.error)?.error;
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      toast.success("Ordem atualizada!");
+    },
+    onError: (error) => {
+      console.error("Error reordering companies:", error);
+      toast.error("Erro ao reordenar empresas");
+    },
+  });
+}
 export async function uploadCompanyImage(file: File): Promise<string> {
   const fileExt = file.name.split(".").pop();
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
