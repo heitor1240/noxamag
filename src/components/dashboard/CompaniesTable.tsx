@@ -1,5 +1,22 @@
 import { useState } from "react";
 import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
   Table,
   TableBody,
   TableCell,
@@ -18,21 +35,96 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Pencil, Trash2, Plus, Loader2 } from "lucide-react";
-import { Company, CompanyInsert, useCompanies, useCreateCompany, useUpdateCompany, useDeleteCompany } from "@/hooks/useCompanies";
+import { Pencil, Trash2, Plus, Loader2, GripVertical } from "lucide-react";
+import { Company, CompanyInsert, useCompanies, useCreateCompany, useUpdateCompany, useDeleteCompany, useReorderCompanies } from "@/hooks/useCompanies";
 import { CompanyForm } from "./CompanyForm";
 import { Skeleton } from "@/components/ui/skeleton";
+
+interface SortableRowProps {
+  company: Company;
+  onEdit: (company: Company) => void;
+  onDelete: (company: Company) => void;
+}
+
+function SortableRow({ company, onEdit, onDelete }: SortableRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: company.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <TableRow ref={setNodeRef} style={style} className={isDragging ? "bg-muted" : ""}>
+      <TableCell>
+        <button
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing p-1 hover:bg-muted rounded"
+        >
+          <GripVertical className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </TableCell>
+      <TableCell>
+        <img
+          src={company.image_url}
+          alt={company.title}
+          className="w-12 h-12 object-cover rounded-lg"
+        />
+      </TableCell>
+      <TableCell className="font-medium">{company.title}</TableCell>
+      <TableCell>{company.city}</TableCell>
+      <TableCell>{company.segment}</TableCell>
+      <TableCell>⭐ {company.rating}</TableCell>
+      <TableCell className="text-right">
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onEdit(company)}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onDelete(company)}
+            className="text-destructive hover:text-destructive"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export function CompaniesTable() {
   const { data: companies, isLoading } = useCompanies();
   const createCompany = useCreateCompany();
   const updateCompany = useUpdateCompany();
   const deleteCompany = useDeleteCompany();
+  const reorderCompanies = useReorderCompanies();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const handleCreate = () => {
     setEditingCompany(null);
@@ -65,6 +157,24 @@ export function CompaniesTable() {
     }
   };
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id && companies) {
+      const oldIndex = companies.findIndex((c) => c.id === active.id);
+      const newIndex = companies.findIndex((c) => c.id === over.id);
+
+      const reorderedCompanies = arrayMove(companies, oldIndex, newIndex);
+      
+      const updates = reorderedCompanies.map((company, index) => ({
+        id: company.id,
+        display_order: index + 1,
+      }));
+
+      reorderCompanies.mutate(updates);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -86,7 +196,10 @@ export function CompaniesTable() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Empresas Cadastradas</h2>
+        <div>
+          <h2 className="text-xl font-semibold">Empresas Cadastradas</h2>
+          <p className="text-sm text-muted-foreground">Arraste para reordenar</p>
+        </div>
         <Button onClick={handleCreate} className="gap-2">
           <Plus className="h-4 w-4" />
           Nova Empresa
@@ -94,62 +207,48 @@ export function CompaniesTable() {
       </div>
 
       <div className="border rounded-lg overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[80px]">Imagem</TableHead>
-              <TableHead>Nome</TableHead>
-              <TableHead>Cidade</TableHead>
-              <TableHead>Segmento</TableHead>
-              <TableHead>Avaliação</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {companies?.length === 0 ? (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                  Nenhuma empresa cadastrada
-                </TableCell>
+                <TableHead className="w-[50px]"></TableHead>
+                <TableHead className="w-[80px]">Imagem</TableHead>
+                <TableHead>Nome</TableHead>
+                <TableHead>Cidade</TableHead>
+                <TableHead>Segmento</TableHead>
+                <TableHead>Avaliação</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
               </TableRow>
-            ) : (
-              companies?.map((company) => (
-                <TableRow key={company.id}>
-                  <TableCell>
-                    <img
-                      src={company.image_url}
-                      alt={company.title}
-                      className="w-12 h-12 object-cover rounded-lg"
-                    />
-                  </TableCell>
-                  <TableCell className="font-medium">{company.title}</TableCell>
-                  <TableCell>{company.city}</TableCell>
-                  <TableCell>{company.segment}</TableCell>
-                  <TableCell>⭐ {company.rating}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleEdit(company)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteClick(company)}
-                        className="text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {companies?.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Nenhuma empresa cadastrada
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : (
+                <SortableContext
+                  items={companies?.map((c) => c.id) || []}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {companies?.map((company) => (
+                    <SortableRow
+                      key={company.id}
+                      company={company}
+                      onEdit={handleEdit}
+                      onDelete={handleDeleteClick}
+                    />
+                  ))}
+                </SortableContext>
+              )}
+            </TableBody>
+          </Table>
+        </DndContext>
       </div>
 
       {/* Form Dialog */}
