@@ -1,6 +1,19 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Json } from "@/integrations/supabase/types";
+
+export interface BusinessHours {
+  [key: string]: { open: string; close: string } | null;
+}
+
+export interface SocialMedia {
+  facebook?: string;
+  instagram?: string;
+  linkedin?: string;
+  youtube?: string;
+  tiktok?: string;
+}
 
 export interface Company {
   id: string;
@@ -12,8 +25,14 @@ export interface Company {
   whatsapp_number: string;
   city: string;
   segment: string;
+  subcategory: string | null;
   website_url: string | null;
   google_review_url: string | null;
+  address: string | null;
+  business_hours: BusinessHours;
+  social_media: SocialMedia;
+  is_active: boolean;
+  keywords: string[];
   slug: string;
   display_order: number;
   created_at: string;
@@ -23,17 +42,31 @@ export interface Company {
 export type CompanyInsert = Omit<Company, "id" | "created_at" | "updated_at" | "display_order">;
 export type CompanyUpdate = Partial<CompanyInsert>;
 
-export function useCompanies() {
+const transformCompany = (data: any): Company => ({
+  ...data,
+  business_hours: (data.business_hours || {}) as BusinessHours,
+  social_media: (data.social_media || {}) as SocialMedia,
+  keywords: (data.keywords || []) as string[],
+  is_active: data.is_active ?? true,
+});
+
+export function useCompanies(includeInactive = false) {
   return useQuery({
-    queryKey: ["companies"],
+    queryKey: ["companies", includeInactive],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("companies")
         .select("*")
         .order("display_order", { ascending: true });
       
+      if (!includeInactive) {
+        query = query.eq("is_active", true);
+      }
+      
+      const { data, error } = await query;
+      
       if (error) throw error;
-      return data as Company[];
+      return (data || []).map(transformCompany);
     },
   });
 }
@@ -50,7 +83,7 @@ export function useCompany(slug: string | undefined) {
         .single();
       
       if (error) throw error;
-      return data as Company;
+      return transformCompany(data);
     },
     enabled: !!slug,
   });
@@ -61,14 +94,20 @@ export function useCreateCompany() {
   
   return useMutation({
     mutationFn: async (company: CompanyInsert) => {
+      const dbCompany = {
+        ...company,
+        business_hours: company.business_hours as unknown as Json,
+        social_media: company.social_media as unknown as Json,
+      };
+      
       const { data, error } = await supabase
         .from("companies")
-        .insert(company)
+        .insert(dbCompany)
         .select()
         .single();
       
       if (error) throw error;
-      return data as Company;
+      return transformCompany(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["companies"] });
@@ -86,15 +125,21 @@ export function useUpdateCompany() {
   
   return useMutation({
     mutationFn: async ({ id, ...updates }: CompanyUpdate & { id: string }) => {
+      const dbUpdates = {
+        ...updates,
+        business_hours: updates.business_hours as unknown as Json,
+        social_media: updates.social_media as unknown as Json,
+      };
+      
       const { data, error } = await supabase
         .from("companies")
-        .update(updates)
+        .update(dbUpdates)
         .eq("id", id)
         .select()
         .single();
       
       if (error) throw error;
-      return data as Company;
+      return transformCompany(data);
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["companies"] });
@@ -131,6 +176,32 @@ export function useDeleteCompany() {
   });
 }
 
+export function useToggleCompanyActive() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
+      const { data, error } = await supabase
+        .from("companies")
+        .update({ is_active })
+        .eq("id", id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return transformCompany(data);
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["companies"] });
+      toast.success(data.is_active ? "Empresa ativada!" : "Empresa suspensa!");
+    },
+    onError: (error) => {
+      console.error("Error toggling company:", error);
+      toast.error("Erro ao alterar status da empresa");
+    },
+  });
+}
+
 export function useReorderCompanies() {
   const queryClient = useQueryClient();
   
@@ -157,6 +228,7 @@ export function useReorderCompanies() {
     },
   });
 }
+
 export async function uploadCompanyImage(file: File): Promise<string> {
   const fileExt = file.name.split(".").pop();
   const fileName = `${crypto.randomUUID()}.${fileExt}`;

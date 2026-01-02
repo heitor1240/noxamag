@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type EventType = 'card_click' | 'whatsapp_click' | 'website_click' | 'page_view';
+export type EventType = 'card_click' | 'whatsapp_click' | 'website_click' | 'page_view' | 'google_review_click' | 'directions_click' | 'share_click';
 export type DeviceType = 'mobile' | 'desktop';
 
 // Detect if user is on mobile device

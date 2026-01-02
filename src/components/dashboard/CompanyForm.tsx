@@ -7,15 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Upload, Loader2 } from "lucide-react";
-import { Company, CompanyInsert, uploadCompanyImage } from "@/hooks/useCompanies";
+import { Upload, Loader2, Plus, X } from "lucide-react";
+import { Company, CompanyInsert, uploadCompanyImage, BusinessHours, SocialMedia } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
+import { Badge } from "@/components/ui/badge";
 
 const companySchema = z.object({
   title: z.string().min(3, "Nome deve ter no mínimo 3 caracteres").max(100),
@@ -24,9 +26,16 @@ const companySchema = z.object({
   whatsapp_number: z.string().min(10, "Número inválido").max(20),
   city: z.string().min(2, "Cidade é obrigatória").max(100),
   segment: z.string().min(2, "Segmento é obrigatório").max(100),
+  subcategory: z.string().max(100).optional().or(z.literal("")),
   website_url: z.string().url("URL inválida").optional().or(z.literal("")),
   google_review_url: z.string().url("URL inválida").optional().or(z.literal("")),
+  address: z.string().max(300).optional().or(z.literal("")),
   rating: z.number().min(1).max(5),
+  facebook: z.string().url("URL inválida").optional().or(z.literal("")),
+  instagram: z.string().url("URL inválida").optional().or(z.literal("")),
+  linkedin: z.string().url("URL inválida").optional().or(z.literal("")),
+  youtube: z.string().url("URL inválida").optional().or(z.literal("")),
+  tiktok: z.string().url("URL inválida").optional().or(z.literal("")),
 });
 
 type FormData = z.infer<typeof companySchema>;
@@ -39,10 +48,33 @@ interface CompanyFormProps {
   isLoading: boolean;
 }
 
+const defaultBusinessHours: BusinessHours = {
+  monday: { open: "08:00", close: "18:00" },
+  tuesday: { open: "08:00", close: "18:00" },
+  wednesday: { open: "08:00", close: "18:00" },
+  thursday: { open: "08:00", close: "18:00" },
+  friday: { open: "08:00", close: "18:00" },
+  saturday: null,
+  sunday: null,
+};
+
+const dayNames: Record<string, string> = {
+  monday: "Segunda",
+  tuesday: "Terça",
+  wednesday: "Quarta",
+  thursday: "Quinta",
+  friday: "Sexta",
+  saturday: "Sábado",
+  sunday: "Domingo",
+};
+
 export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }: CompanyFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [businessHours, setBusinessHours] = useState<BusinessHours>({});
+  const [keywords, setKeywords] = useState<string[]>([]);
+  const [newKeyword, setNewKeyword] = useState("");
 
   const {
     register,
@@ -65,12 +97,21 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
         whatsapp_number: company?.whatsapp_number || "",
         city: company?.city || "",
         segment: company?.segment || "",
+        subcategory: company?.subcategory || "",
         website_url: company?.website_url || "",
         google_review_url: company?.google_review_url || "",
+        address: company?.address || "",
         rating: company?.rating || 5,
+        facebook: company?.social_media?.facebook || "",
+        instagram: company?.social_media?.instagram || "",
+        linkedin: company?.social_media?.linkedin || "",
+        youtube: company?.social_media?.youtube || "",
+        tiktok: company?.social_media?.tiktok || "",
       });
       setImagePreview(company?.image_url || null);
       setImageFile(null);
+      setBusinessHours(company?.business_hours || {});
+      setKeywords(company?.keywords || []);
     }
   }, [open, company, reset]);
 
@@ -84,6 +125,31 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       reader.onload = () => setImagePreview(reader.result as string);
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleAddKeyword = () => {
+    if (newKeyword.trim() && !keywords.includes(newKeyword.trim())) {
+      setKeywords([...keywords, newKeyword.trim()]);
+      setNewKeyword("");
+    }
+  };
+
+  const handleRemoveKeyword = (keyword: string) => {
+    setKeywords(keywords.filter((k) => k !== keyword));
+  };
+
+  const handleBusinessHourChange = (day: string, field: "open" | "close", value: string) => {
+    setBusinessHours((prev) => ({
+      ...prev,
+      [day]: prev[day] ? { ...prev[day]!, [field]: value } : { open: "08:00", close: "18:00", [field]: value },
+    }));
+  };
+
+  const handleDayToggle = (day: string, enabled: boolean) => {
+    setBusinessHours((prev) => ({
+      ...prev,
+      [day]: enabled ? { open: "08:00", close: "18:00" } : null,
+    }));
   };
 
   const handleFormSubmit = async (data: FormData) => {
@@ -107,6 +173,13 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
 
     const slug = company?.slug || slugify(data.title);
     
+    const socialMedia: SocialMedia = {};
+    if (data.facebook) socialMedia.facebook = data.facebook;
+    if (data.instagram) socialMedia.instagram = data.instagram;
+    if (data.linkedin) socialMedia.linkedin = data.linkedin;
+    if (data.youtube) socialMedia.youtube = data.youtube;
+    if (data.tiktok) socialMedia.tiktok = data.tiktok;
+    
     await onSubmit({
       title: data.title,
       subtitle: data.subtitle,
@@ -114,16 +187,24 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       whatsapp_number: data.whatsapp_number,
       city: data.city,
       segment: data.segment,
+      subcategory: data.subcategory || null,
       rating: data.rating,
       image_url: imageUrl,
       slug,
       website_url: data.website_url || null,
       google_review_url: data.google_review_url || null,
+      address: data.address || null,
+      business_hours: businessHours,
+      social_media: socialMedia,
+      is_active: company?.is_active ?? true,
+      keywords,
     });
 
     reset();
     setImageFile(null);
     setImagePreview(null);
+    setBusinessHours({});
+    setKeywords([]);
     onOpenChange(false);
   };
 
@@ -131,6 +212,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     reset();
     setImageFile(null);
     setImagePreview(company?.image_url || null);
+    setBusinessHours({});
+    setKeywords([]);
     onOpenChange(false);
   };
 
@@ -245,6 +328,19 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             </div>
           </div>
 
+          {/* Subcategory */}
+          <div className="space-y-2">
+            <Label htmlFor="subcategory">Subcategoria (opcional)</Label>
+            <Input
+              id="subcategory"
+              {...register("subcategory")}
+              placeholder="Ex: Pet Shop, Clínica Veterinária"
+            />
+            {errors.subcategory && (
+              <p className="text-xs text-destructive">{errors.subcategory.message}</p>
+            )}
+          </div>
+
           {/* WhatsApp */}
           <div className="space-y-2">
             <Label htmlFor="whatsapp_number">WhatsApp</Label>
@@ -255,6 +351,19 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             />
             {errors.whatsapp_number && (
               <p className="text-xs text-destructive">{errors.whatsapp_number.message}</p>
+            )}
+          </div>
+
+          {/* Address */}
+          <div className="space-y-2">
+            <Label htmlFor="address">Endereço (para "Como Chegar")</Label>
+            <Input
+              id="address"
+              {...register("address")}
+              placeholder="Ex: Rua das Flores, 123 - Centro, São Paulo"
+            />
+            {errors.address && (
+              <p className="text-xs text-destructive">{errors.address.message}</p>
             )}
           </div>
 
@@ -281,6 +390,125 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             />
             {errors.google_review_url && (
               <p className="text-xs text-destructive">{errors.google_review_url.message}</p>
+            )}
+          </div>
+
+          {/* Social Media */}
+          <div className="space-y-4">
+            <Label>Redes Sociais (opcional)</Label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="facebook" className="text-sm text-muted-foreground">Facebook</Label>
+                <Input
+                  id="facebook"
+                  {...register("facebook")}
+                  placeholder="https://facebook.com/..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="instagram" className="text-sm text-muted-foreground">Instagram</Label>
+                <Input
+                  id="instagram"
+                  {...register("instagram")}
+                  placeholder="https://instagram.com/..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="linkedin" className="text-sm text-muted-foreground">LinkedIn</Label>
+                <Input
+                  id="linkedin"
+                  {...register("linkedin")}
+                  placeholder="https://linkedin.com/..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="youtube" className="text-sm text-muted-foreground">YouTube</Label>
+                <Input
+                  id="youtube"
+                  {...register("youtube")}
+                  placeholder="https://youtube.com/..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="tiktok" className="text-sm text-muted-foreground">TikTok</Label>
+                <Input
+                  id="tiktok"
+                  {...register("tiktok")}
+                  placeholder="https://tiktok.com/..."
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Business Hours */}
+          <div className="space-y-4">
+            <Label>Horário de Funcionamento</Label>
+            <div className="space-y-3">
+              {Object.entries(dayNames).map(([day, name]) => (
+                <div key={day} className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 w-28">
+                    <Switch
+                      checked={businessHours[day] !== null && businessHours[day] !== undefined}
+                      onCheckedChange={(checked) => handleDayToggle(day, checked)}
+                    />
+                    <span className="text-sm">{name}</span>
+                  </div>
+                  {businessHours[day] && (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="time"
+                        value={businessHours[day]?.open || "08:00"}
+                        onChange={(e) => handleBusinessHourChange(day, "open", e.target.value)}
+                        className="w-28"
+                      />
+                      <span className="text-muted-foreground">às</span>
+                      <Input
+                        type="time"
+                        value={businessHours[day]?.close || "18:00"}
+                        onChange={(e) => handleBusinessHourChange(day, "close", e.target.value)}
+                        className="w-28"
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Keywords */}
+          <div className="space-y-2">
+            <Label>Palavras-chave (SEO)</Label>
+            <div className="flex gap-2">
+              <Input
+                value={newKeyword}
+                onChange={(e) => setNewKeyword(e.target.value)}
+                placeholder="Ex: desentupidora 24h"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddKeyword();
+                  }
+                }}
+              />
+              <Button type="button" variant="outline" onClick={handleAddKeyword}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+            {keywords.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {keywords.map((keyword) => (
+                  <Badge key={keyword} variant="secondary" className="gap-1">
+                    {keyword}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveKeyword(keyword)}
+                      className="hover:text-destructive"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
             )}
           </div>
 
