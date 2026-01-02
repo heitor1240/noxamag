@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,17 +37,20 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Pencil, Trash2, Plus, Loader2, GripVertical } from "lucide-react";
-import { Company, CompanyInsert, useCompanies, useCreateCompany, useUpdateCompany, useDeleteCompany, useReorderCompanies } from "@/hooks/useCompanies";
+import { Company, CompanyInsert, useCompanies, useCreateCompany, useUpdateCompany, useDeleteCompany, useReorderCompanies, useToggleCompanyActive } from "@/hooks/useCompanies";
 import { CompanyForm } from "./CompanyForm";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 
 interface SortableRowProps {
   company: Company;
   onEdit: (company: Company) => void;
   onDelete: (company: Company) => void;
+  onToggleActive: (company: Company) => void;
+  isTogglingActive: boolean;
 }
 
-function SortableRow({ company, onEdit, onDelete }: SortableRowProps) {
+function SortableRow({ company, onEdit, onDelete, onToggleActive, isTogglingActive }: SortableRowProps) {
   const {
     attributes,
     listeners,
@@ -63,7 +67,7 @@ function SortableRow({ company, onEdit, onDelete }: SortableRowProps) {
   };
 
   return (
-    <TableRow ref={setNodeRef} style={style} className={isDragging ? "bg-muted" : ""}>
+    <TableRow ref={setNodeRef} style={style} className={`${isDragging ? "bg-muted" : ""} ${!company.is_active ? "opacity-60" : ""}`}>
       <TableCell>
         <button
           {...attributes}
@@ -80,10 +84,24 @@ function SortableRow({ company, onEdit, onDelete }: SortableRowProps) {
           className="w-12 h-12 object-cover rounded-lg"
         />
       </TableCell>
-      <TableCell className="font-medium">{company.title}</TableCell>
+      <TableCell className="font-medium">
+        <div className="flex items-center gap-2">
+          {company.title}
+          {!company.is_active && (
+            <Badge variant="secondary" className="text-xs">Suspenso</Badge>
+          )}
+        </div>
+      </TableCell>
       <TableCell>{company.city}</TableCell>
       <TableCell>{company.segment}</TableCell>
       <TableCell>⭐ {company.rating}</TableCell>
+      <TableCell>
+        <Switch
+          checked={company.is_active}
+          onCheckedChange={() => onToggleActive(company)}
+          disabled={isTogglingActive}
+        />
+      </TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
           <Button
@@ -108,11 +126,12 @@ function SortableRow({ company, onEdit, onDelete }: SortableRowProps) {
 }
 
 export function CompaniesTable() {
-  const { data: companies, isLoading } = useCompanies();
+  const { data: companies, isLoading } = useCompanies(true); // Include inactive companies in dashboard
   const createCompany = useCreateCompany();
   const updateCompany = useUpdateCompany();
   const deleteCompany = useDeleteCompany();
   const reorderCompanies = useReorderCompanies();
+  const toggleActive = useToggleCompanyActive();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
@@ -155,6 +174,10 @@ export function CompaniesTable() {
     } else {
       await createCompany.mutateAsync(data);
     }
+  };
+
+  const handleToggleActive = async (company: Company) => {
+    await toggleActive.mutateAsync({ id: company.id, is_active: !company.is_active });
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -221,13 +244,14 @@ export function CompaniesTable() {
                 <TableHead>Cidade</TableHead>
                 <TableHead>Segmento</TableHead>
                 <TableHead>Avaliação</TableHead>
+                <TableHead className="w-[80px]">Ativo</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {companies?.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                     Nenhuma empresa cadastrada
                   </TableCell>
                 </TableRow>
@@ -242,6 +266,8 @@ export function CompaniesTable() {
                       company={company}
                       onEdit={handleEdit}
                       onDelete={handleDeleteClick}
+                      onToggleActive={handleToggleActive}
+                      isTogglingActive={toggleActive.isPending}
                     />
                   ))}
                 </SortableContext>

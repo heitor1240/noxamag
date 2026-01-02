@@ -1,14 +1,17 @@
 import { useParams, Link } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Star, Globe, MapPin, Loader2 } from "lucide-react";
+import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCompanies } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
-import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
+import { trackEvent } from "@/hooks/useAnalytics";
 import Footer from "@/components/Footer";
 import { FaWhatsapp, FaGoogle } from "react-icons/fa";
+import { BusinessHoursModal } from "@/components/BusinessHoursModal";
+import { SocialMediaIcons } from "@/components/SocialMediaIcons";
+import { toast } from "sonner";
 
 const CompanyPage = () => {
   const { companySlug, segmentSlug, citySlug } = useParams<{
@@ -51,8 +54,39 @@ const CompanyPage = () => {
 
   const handleGoogleReviewClick = () => {
     if (company?.google_review_url) {
-      trackEvent(company.id, "website_click");
+      trackEvent(company.id, "google_review_click");
       window.open(company.google_review_url, "_blank");
+    }
+  };
+
+  const handleDirectionsClick = () => {
+    if (company?.address) {
+      trackEvent(company.id, "directions_click");
+      const encodedAddress = encodeURIComponent(company.address);
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodedAddress}`, "_blank");
+    }
+  };
+
+  const handleShare = async () => {
+    if (company) {
+      trackEvent(company.id, "share_click");
+      const shareUrl = window.location.href;
+      
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: company.title,
+            text: company.subtitle,
+            url: shareUrl,
+          });
+        } catch (error) {
+          // User cancelled or error
+          console.log("Share cancelled");
+        }
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("Link copiado para a área de transferência!");
+      }
     }
   };
 
@@ -86,6 +120,7 @@ const CompanyPage = () => {
     ? company.description.substring(0, 155) + "..." 
     : company.description;
   const pageUrl = `${window.location.origin}/${slugify(company.title)}/${slugify(company.segment)}/${slugify(company.city)}`;
+  const keywords = company.keywords?.join(", ") || "";
 
   return (
     <div className="min-h-screen bg-background">
@@ -93,6 +128,7 @@ const CompanyPage = () => {
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
         <meta name="robots" content="index, follow" />
+        {keywords && <meta name="keywords" content={keywords} />}
         
         {/* Open Graph */}
         <meta property="og:title" content={pageTitle} />
@@ -133,9 +169,16 @@ const CompanyPage = () => {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6">
-              <Badge className="bg-primary/90 text-primary-foreground mb-3">
-                {company.segment}
-              </Badge>
+              <div className="flex flex-wrap gap-2 mb-3">
+                <Badge className="bg-primary/90 text-primary-foreground">
+                  {company.segment}
+                </Badge>
+                {company.subcategory && (
+                  <Badge variant="outline" className="bg-black/30 text-white border-white/30">
+                    {company.subcategory}
+                  </Badge>
+                )}
+              </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
                 {company.title}
               </h1>
@@ -149,15 +192,34 @@ const CompanyPage = () => {
               <MapPin className="h-5 w-5" />
               <span>{company.city}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              <span className="font-medium text-foreground">{Number(company.rating).toFixed(1)}</span>
-              <span className="text-muted-foreground">/ 5.0</span>
+            <div className="flex items-center justify-between md:justify-start gap-4">
+              <div className="flex items-center gap-2">
+                <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                <span className="font-medium text-foreground">{Number(company.rating).toFixed(1)}</span>
+                <span className="text-muted-foreground">/ 5.0</span>
+              </div>
+              <SocialMediaIcons socialMedia={company.social_media || {}} />
             </div>
-            <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-2">
               <Badge variant="outline">{company.segment}</Badge>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleShare}
+                className="ml-auto"
+                title="Compartilhar"
+              >
+                <Share2 className="h-5 w-5" />
+              </Button>
             </div>
           </div>
+
+          {/* Business Hours */}
+          {company.business_hours && Object.keys(company.business_hours).length > 0 && (
+            <div className="mb-8">
+              <BusinessHoursModal businessHours={company.business_hours} />
+            </div>
+          )}
 
           {/* Description */}
           <div className="mb-8">
@@ -194,6 +256,16 @@ const CompanyPage = () => {
               >
                 <FaGoogle className="h-5 w-5 mr-2" />
                 Avaliar no Google
+              </Button>
+            )}
+            {company.address && (
+              <Button
+                onClick={handleDirectionsClick}
+                variant="outline"
+                className="w-full"
+              >
+                <Navigation className="h-5 w-5 mr-2" />
+                Como Chegar
               </Button>
             )}
           </div>

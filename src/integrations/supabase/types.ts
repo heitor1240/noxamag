@@ -40,6 +40,8 @@ export type Database = {
       }
       companies: {
         Row: {
+          address: string | null
+          business_hours: Json | null
           city: string
           created_at: string
           description: string
@@ -47,9 +49,13 @@ export type Database = {
           google_review_url: string | null
           id: string
           image_url: string
+          is_active: boolean | null
+          keywords: string[] | null
           rating: number
           segment: string
           slug: string
+          social_media: Json | null
+          subcategory: string | null
           subtitle: string
           title: string
           updated_at: string
@@ -57,6 +63,8 @@ export type Database = {
           whatsapp_number: string
         }
         Insert: {
+          address?: string | null
+          business_hours?: Json | null
           city: string
           created_at?: string
           description: string
@@ -64,9 +72,13 @@ export type Database = {
           google_review_url?: string | null
           id?: string
           image_url: string
+          is_active?: boolean | null
+          keywords?: string[] | null
           rating?: number
           segment: string
           slug: string
+          social_media?: Json | null
+          subcategory?: string | null
           subtitle: string
           title: string
           updated_at?: string
@@ -74,6 +86,8 @@ export type Database = {
           whatsapp_number: string
         }
         Update: {
+          address?: string | null
+          business_hours?: Json | null
           city?: string
           created_at?: string
           description?: string
@@ -81,9 +95,13 @@ export type Database = {
           google_review_url?: string | null
           id?: string
           image_url?: string
+          is_active?: boolean | null
+          keywords?: string[] | null
           rating?: number
           segment?: string
           slug?: string
+          social_media?: Json | null
+          subcategory?: string | null
           subtitle?: string
           title?: string
           updated_at?: string
