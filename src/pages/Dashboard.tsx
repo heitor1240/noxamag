@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor, Download, LogOut, Building2, BarChart3 } from "lucide-react";
+import { ArrowLeft, MousePointer, Globe, Eye, Smartphone, Monitor, Download, LogOut, Building2, BarChart3, Star, MapPin, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell } from "recharts";
 import { fetchAnalytics, AnalyticsData, fetchMonthlyReport, generateReportCSV } from "@/hooks/useAnalytics";
@@ -207,6 +207,48 @@ const Dashboard = () => {
                 <CardContent>
                   <div className="text-3xl font-bold">
                     {loading ? "..." : analytics?.websiteClicks || 0}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card border-border">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Avaliação Google
+                  </CardTitle>
+                  <Star className="h-5 w-5 text-yellow-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">
+                    {loading ? "..." : analytics?.googleReviewClicks || 0}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card border-border">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Como Chegar
+                  </CardTitle>
+                  <MapPin className="h-5 w-5 text-red-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">
+                    {loading ? "..." : analytics?.directionsClicks || 0}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card border-border">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Compartilhamentos
+                  </CardTitle>
+                  <Share2 className="h-5 w-5 text-purple-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">
+                    {loading ? "..." : analytics?.shareClicks || 0}
                   </div>
                 </CardContent>
               </Card>
