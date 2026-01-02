@@ -51,8 +51,11 @@ export interface AnalyticsData {
   whatsappClicks: number;
   websiteClicks: number;
   pageViews: number;
+  googleReviewClicks: number;
+  directionsClicks: number;
+  shareClicks: number;
   deviceData: DeviceData;
-  dailyData: { date: string; card_click: number; whatsapp_click: number; website_click: number; page_view: number }[];
+  dailyData: { date: string; card_click: number; whatsapp_click: number; website_click: number; page_view: number; google_review_click: number; directions_click: number; share_click: number }[];
 }
 
 export const fetchAnalytics = async (
@@ -83,6 +86,9 @@ export const fetchAnalytics = async (
   const whatsappClicks = data?.filter(e => e.event_type === 'whatsapp_click').length || 0;
   const websiteClicks = data?.filter(e => e.event_type === 'website_click').length || 0;
   const pageViews = data?.filter(e => e.event_type === 'page_view').length || 0;
+  const googleReviewClicks = data?.filter(e => e.event_type === 'google_review_click').length || 0;
+  const directionsClicks = data?.filter(e => e.event_type === 'directions_click').length || 0;
+  const shareClicks = data?.filter(e => e.event_type === 'share_click').length || 0;
 
   // Calculate device data for page views
   const pageViewEvents = data?.filter(e => e.event_type === 'page_view') || [];
@@ -92,14 +98,14 @@ export const fetchAnalytics = async (
   };
 
   // Group by date for chart
-  const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number; page_view: number }>();
+  const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number; page_view: number; google_review_click: number; directions_click: number; share_click: number }>();
   
   // Initialize all days in the range
   for (let i = 0; i < days; i++) {
     const date = new Date();
     date.setDate(date.getDate() - i);
     const dateStr = date.toISOString().split('T')[0];
-    dailyMap.set(dateStr, { card_click: 0, whatsapp_click: 0, website_click: 0, page_view: 0 });
+    dailyMap.set(dateStr, { card_click: 0, whatsapp_click: 0, website_click: 0, page_view: 0, google_review_click: 0, directions_click: 0, share_click: 0 });
   }
 
   // Fill with actual data
@@ -121,6 +127,9 @@ export const fetchAnalytics = async (
     whatsappClicks,
     websiteClicks,
     pageViews,
+    googleReviewClicks,
+    directionsClicks,
+    shareClicks,
     deviceData,
     dailyData,
   };
