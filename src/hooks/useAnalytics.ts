@@ -168,6 +168,9 @@ export const fetchMonthlyReport = async (companyId: string, companyName: string)
   const whatsappClicks = data?.filter(e => e.event_type === 'whatsapp_click').length || 0;
   const websiteClicks = data?.filter(e => e.event_type === 'website_click').length || 0;
   const pageViews = data?.filter(e => e.event_type === 'page_view').length || 0;
+  const googleReviewClicks = data?.filter(e => e.event_type === 'google_review_click').length || 0;
+  const directionsClicks = data?.filter(e => e.event_type === 'directions_click').length || 0;
+  const shareClicks = data?.filter(e => e.event_type === 'share_click').length || 0;
   
   // Device breakdown
   const pageViewEvents = data?.filter(e => e.event_type === 'page_view') || [];
@@ -175,12 +178,12 @@ export const fetchMonthlyReport = async (companyId: string, companyName: string)
   const desktopViews = pageViewEvents.filter(e => (e as any).device_type === 'desktop' || !(e as any).device_type).length;
 
   // Group by day
-  const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number; page_view: number }>();
+  const dailyMap = new Map<string, { card_click: number; whatsapp_click: number; website_click: number; page_view: number; google_review_click: number; directions_click: number; share_click: number }>();
   
   data?.forEach(event => {
     const dateStr = new Date(event.created_at).toISOString().split('T')[0];
     if (!dailyMap.has(dateStr)) {
-      dailyMap.set(dateStr, { card_click: 0, whatsapp_click: 0, website_click: 0, page_view: 0 });
+      dailyMap.set(dateStr, { card_click: 0, whatsapp_click: 0, website_click: 0, page_view: 0, google_review_click: 0, directions_click: 0, share_click: 0 });
     }
     const existing = dailyMap.get(dateStr)!;
     if (event.event_type in existing) {
@@ -204,6 +207,9 @@ export const fetchMonthlyReport = async (companyId: string, companyName: string)
       cardClicks,
       whatsappClicks,
       websiteClicks,
+      googleReviewClicks,
+      directionsClicks,
+      shareClicks,
     },
     devices: {
       mobile: mobileViews,
@@ -231,6 +237,9 @@ export const generateReportCSV = (report: Awaited<ReturnType<typeof fetchMonthly
   lines.push(`Cliques no Card,${report.totals.cardClicks}`);
   lines.push(`Cliques WhatsApp,${report.totals.whatsappClicks}`);
   lines.push(`Cliques no Site,${report.totals.websiteClicks}`);
+  lines.push(`Avaliação Google,${report.totals.googleReviewClicks}`);
+  lines.push(`Como Chegar,${report.totals.directionsClicks}`);
+  lines.push(`Compartilhamentos,${report.totals.shareClicks}`);
   lines.push('');
   
   // Device breakdown
@@ -242,10 +251,10 @@ export const generateReportCSV = (report: Awaited<ReturnType<typeof fetchMonthly
   
   // Daily data
   lines.push('DADOS DIÁRIOS');
-  lines.push('Data,Visualizações,Cliques Card,WhatsApp,Site');
+  lines.push('Data,Visualizações,Cliques Card,WhatsApp,Site,Avaliação Google,Como Chegar,Compartilhamentos');
   report.dailyData.forEach(day => {
     const formattedDate = new Date(day.date).toLocaleDateString('pt-BR');
-    lines.push(`${formattedDate},${day.page_view},${day.card_click},${day.whatsapp_click},${day.website_click}`);
+    lines.push(`${formattedDate},${day.page_view},${day.card_click},${day.whatsapp_click},${day.website_click},${day.google_review_click},${day.directions_click},${day.share_click}`);
   });
 
   return lines.join('\n');

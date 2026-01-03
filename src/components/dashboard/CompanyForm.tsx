@@ -36,6 +36,7 @@ const companySchema = z.object({
   linkedin: z.string().url("URL inválida").optional().or(z.literal("")),
   youtube: z.string().url("URL inválida").optional().or(z.literal("")),
   tiktok: z.string().url("URL inválida").optional().or(z.literal("")),
+  pinterest: z.string().url("URL inválida").optional().or(z.literal("")),
 });
 
 type FormData = z.infer<typeof companySchema>;
@@ -75,6 +76,11 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const [businessHours, setBusinessHours] = useState<BusinessHours>({});
   const [keywords, setKeywords] = useState<string[]>([]);
   const [newKeyword, setNewKeyword] = useState("");
+  const [cities, setCities] = useState<string[]>([]);
+  const [newCity, setNewCity] = useState("");
+  const [subcategories, setSubcategories] = useState<string[]>([]);
+  const [newSubcategory, setNewSubcategory] = useState("");
+  const [is24h, setIs24h] = useState(false);
 
   const {
     register,
@@ -107,11 +113,15 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
         linkedin: company?.social_media?.linkedin || "",
         youtube: company?.social_media?.youtube || "",
         tiktok: company?.social_media?.tiktok || "",
+        pinterest: company?.social_media?.pinterest || "",
       });
       setImagePreview(company?.image_url || null);
       setImageFile(null);
       setBusinessHours(company?.business_hours || {});
       setKeywords(company?.keywords || []);
+      setCities(company?.cities || []);
+      setSubcategories(company?.subcategories || []);
+      setIs24h(company?.is_24h || false);
     }
   }, [open, company, reset]);
 
@@ -136,6 +146,28 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
 
   const handleRemoveKeyword = (keyword: string) => {
     setKeywords(keywords.filter((k) => k !== keyword));
+  };
+
+  const handleAddCity = () => {
+    if (newCity.trim() && !cities.includes(newCity.trim())) {
+      setCities([...cities, newCity.trim()]);
+      setNewCity("");
+    }
+  };
+
+  const handleRemoveCity = (city: string) => {
+    setCities(cities.filter((c) => c !== city));
+  };
+
+  const handleAddSubcategory = () => {
+    if (newSubcategory.trim() && !subcategories.includes(newSubcategory.trim())) {
+      setSubcategories([...subcategories, newSubcategory.trim()]);
+      setNewSubcategory("");
+    }
+  };
+
+  const handleRemoveSubcategory = (subcategory: string) => {
+    setSubcategories(subcategories.filter((s) => s !== subcategory));
   };
 
   const handleBusinessHourChange = (day: string, field: "open" | "close", value: string) => {
@@ -179,6 +211,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     if (data.linkedin) socialMedia.linkedin = data.linkedin;
     if (data.youtube) socialMedia.youtube = data.youtube;
     if (data.tiktok) socialMedia.tiktok = data.tiktok;
+    if (data.pinterest) socialMedia.pinterest = data.pinterest;
     
     await onSubmit({
       title: data.title,
@@ -186,8 +219,10 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       description: data.description,
       whatsapp_number: data.whatsapp_number,
       city: data.city,
+      cities: cities.length > 0 ? cities : (data.city ? [data.city] : []),
       segment: data.segment,
       subcategory: data.subcategory || null,
+      subcategories,
       rating: data.rating,
       image_url: imageUrl,
       slug,
@@ -197,6 +232,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       business_hours: businessHours,
       social_media: socialMedia,
       is_active: company?.is_active ?? true,
+      is_24h: is24h,
       keywords,
     });
 
@@ -205,6 +241,9 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setImagePreview(null);
     setBusinessHours({});
     setKeywords([]);
+    setCities([]);
+    setSubcategories([]);
+    setIs24h(false);
     onOpenChange(false);
   };
 
@@ -214,6 +253,9 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setImagePreview(company?.image_url || null);
     setBusinessHours({});
     setKeywords([]);
+    setCities([]);
+    setSubcategories([]);
+    setIs24h(false);
     onOpenChange(false);
   };
 
@@ -303,7 +345,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* City */}
             <div className="space-y-2">
-              <Label htmlFor="city">Cidade</Label>
+              <Label htmlFor="city">Cidade Principal</Label>
               <Input
                 id="city"
                 {...register("city")}
@@ -328,16 +370,90 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             </div>
           </div>
 
+          {/* Additional Cities */}
+          <div className="space-y-2">
+            <Label>Cidades de Atuação (múltiplas)</Label>
+            <div className="flex gap-2">
+              <Input
+                value={newCity}
+                onChange={(e) => setNewCity(e.target.value)}
+                placeholder="Ex: Guarulhos"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddCity();
+                  }
+                }}
+              />
+              <Button type="button" variant="outline" onClick={handleAddCity}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+            {cities.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {cities.map((city) => (
+                  <Badge key={city} variant="secondary" className="gap-1">
+                    {city}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCity(city)}
+                      className="hover:text-destructive"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Subcategory */}
           <div className="space-y-2">
-            <Label htmlFor="subcategory">Subcategoria (opcional)</Label>
+            <Label htmlFor="subcategory">Subcategoria Principal (opcional)</Label>
             <Input
               id="subcategory"
               {...register("subcategory")}
-              placeholder="Ex: Pet Shop, Clínica Veterinária"
+              placeholder="Ex: Pet Shop"
             />
             {errors.subcategory && (
               <p className="text-xs text-destructive">{errors.subcategory.message}</p>
+            )}
+          </div>
+
+          {/* Additional Subcategories */}
+          <div className="space-y-2">
+            <Label>Subcategorias Adicionais</Label>
+            <div className="flex gap-2">
+              <Input
+                value={newSubcategory}
+                onChange={(e) => setNewSubcategory(e.target.value)}
+                placeholder="Ex: Banho e Tosa, Clínica Veterinária"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddSubcategory();
+                  }
+                }}
+              />
+              <Button type="button" variant="outline" onClick={handleAddSubcategory}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+            {subcategories.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {subcategories.map((sub) => (
+                  <Badge key={sub} variant="secondary" className="gap-1">
+                    {sub}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSubcategory(sub)}
+                      className="hover:text-destructive"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
             )}
           </div>
 
@@ -437,7 +553,26 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                   placeholder="https://tiktok.com/..."
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="pinterest" className="text-sm text-muted-foreground">Pinterest</Label>
+                <Input
+                  id="pinterest"
+                  {...register("pinterest")}
+                  placeholder="https://pinterest.com/..."
+                />
+              </div>
             </div>
+          </div>
+
+          {/* 24h Option */}
+          <div className="flex items-center gap-3">
+            <Switch
+              checked={is24h}
+              onCheckedChange={setIs24h}
+            />
+            <Label className="cursor-pointer" onClick={() => setIs24h(!is24h)}>
+              Funciona 24 horas
+            </Label>
           </div>
 
           {/* Business Hours */}

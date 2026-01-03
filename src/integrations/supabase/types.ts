@@ -42,6 +42,7 @@ export type Database = {
         Row: {
           address: string | null
           business_hours: Json | null
+          cities: string[] | null
           city: string
           created_at: string
           description: string
@@ -49,12 +50,14 @@ export type Database = {
           google_review_url: string | null
           id: string
           image_url: string
+          is_24h: boolean | null
           is_active: boolean | null
           keywords: string[] | null
           rating: number
           segment: string
           slug: string
           social_media: Json | null
+          subcategories: string[] | null
           subcategory: string | null
           subtitle: string
           title: string
@@ -65,6 +68,7 @@ export type Database = {
         Insert: {
           address?: string | null
           business_hours?: Json | null
+          cities?: string[] | null
           city: string
           created_at?: string
           description: string
@@ -72,12 +76,14 @@ export type Database = {
           google_review_url?: string | null
           id?: string
           image_url: string
+          is_24h?: boolean | null
           is_active?: boolean | null
           keywords?: string[] | null
           rating?: number
           segment: string
           slug: string
           social_media?: Json | null
+          subcategories?: string[] | null
           subcategory?: string | null
           subtitle: string
           title: string
@@ -88,6 +94,7 @@ export type Database = {
         Update: {
           address?: string | null
           business_hours?: Json | null
+          cities?: string[] | null
           city?: string
           created_at?: string
           description?: string
@@ -95,12 +102,14 @@ export type Database = {
           google_review_url?: string | null
           id?: string
           image_url?: string
+          is_24h?: boolean | null
           is_active?: boolean | null
           keywords?: string[] | null
           rating?: number
           segment?: string
           slug?: string
           social_media?: Json | null
+          subcategories?: string[] | null
           subcategory?: string | null
           subtitle?: string
           title?: string
