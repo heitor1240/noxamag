@@ -178,6 +178,11 @@ const CompanyPage = () => {
                     {company.subcategory}
                   </Badge>
                 )}
+                {company.subcategories?.map((sub) => (
+                  <Badge key={sub} variant="outline" className="bg-black/30 text-white border-white/30">
+                    {sub}
+                  </Badge>
+                ))}
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
                 {company.title}
@@ -188,9 +193,13 @@ const CompanyPage = () => {
 
           {/* Info Section */}
           <div className="grid md:grid-cols-3 gap-6 mb-8">
-            <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
               <MapPin className="h-5 w-5" />
-              <span>{company.city}</span>
+              <span>
+                {company.cities?.length > 0 
+                  ? company.cities.join(", ") 
+                  : company.city}
+              </span>
             </div>
             <div className="flex items-center justify-between md:justify-start gap-4">
               <div className="flex items-center gap-2">
@@ -215,9 +224,9 @@ const CompanyPage = () => {
           </div>
 
           {/* Business Hours */}
-          {company.business_hours && Object.keys(company.business_hours).length > 0 && (
+          {(company.is_24h || (company.business_hours && Object.keys(company.business_hours).length > 0)) && (
             <div className="mb-8">
-              <BusinessHoursModal businessHours={company.business_hours} />
+              <BusinessHoursModal businessHours={company.business_hours} is24h={company.is_24h} />
             </div>
           )}
 

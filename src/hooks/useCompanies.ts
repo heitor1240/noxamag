@@ -13,6 +13,7 @@ export interface SocialMedia {
   linkedin?: string;
   youtube?: string;
   tiktok?: string;
+  pinterest?: string;
 }
 
 export interface Company {
@@ -24,14 +25,17 @@ export interface Company {
   rating: number;
   whatsapp_number: string;
   city: string;
+  cities: string[];
   segment: string;
   subcategory: string | null;
+  subcategories: string[];
   website_url: string | null;
   google_review_url: string | null;
   address: string | null;
   business_hours: BusinessHours;
   social_media: SocialMedia;
   is_active: boolean;
+  is_24h: boolean;
   keywords: string[];
   slug: string;
   display_order: number;
@@ -47,7 +51,10 @@ const transformCompany = (data: any): Company => ({
   business_hours: (data.business_hours || {}) as BusinessHours,
   social_media: (data.social_media || {}) as SocialMedia,
   keywords: (data.keywords || []) as string[],
+  cities: (data.cities || []) as string[],
+  subcategories: (data.subcategories || []) as string[],
   is_active: data.is_active ?? true,
+  is_24h: data.is_24h ?? false,
 });
 
 export function useCompanies(includeInactive = false) {

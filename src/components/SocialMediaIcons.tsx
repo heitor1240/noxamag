@@ -1,4 +1,4 @@
-import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube, FaTiktok } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube, FaTiktok, FaPinterest } from "react-icons/fa";
 import { SocialMedia } from "@/hooks/useCompanies";
 
 interface SocialMediaIconsProps {
@@ -13,6 +13,7 @@ export function SocialMediaIcons({ socialMedia, className = "" }: SocialMediaIco
     { key: "linkedin", url: socialMedia.linkedin, Icon: FaLinkedin, label: "LinkedIn" },
     { key: "youtube", url: socialMedia.youtube, Icon: FaYoutube, label: "YouTube" },
     { key: "tiktok", url: socialMedia.tiktok, Icon: FaTiktok, label: "TikTok" },
+    { key: "pinterest", url: socialMedia.pinterest, Icon: FaPinterest, label: "Pinterest" },
   ].filter((link) => link.url);
 
   if (socialLinks.length === 0) return null;

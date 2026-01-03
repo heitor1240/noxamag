@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import ContactForm from "@/components/ContactForm";
+import { Link } from "react-router-dom";
+
 
 interface NavbarProps {
   searchQuery: string;
@@ -10,8 +10,6 @@ interface NavbarProps {
 }
 
 const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
-  const [contactOpen, setContactOpen] = useState(false);
-
   return (
     <nav className="sticky top-0 z-50 bg-background border-b border-border">
       <div className="container mx-auto px-4 py-4">
@@ -19,10 +17,11 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
 
           {/* LOGO — vai para cima só no mobile */}
           <div className="flex items-baseline gap-1 order-1 sm:order-none">
-            <a href="/">
-            <h1 className="text-3xl font-bold tracking-tighter text-foreground">
-              noxa
-            </h1></a>
+            <Link to="/">
+              <h1 className="text-3xl font-bold tracking-tighter text-foreground">
+                noxa
+              </h1>
+            </Link>
             <span className="text-xs font-medium text-muted-foreground -translate-y-1">
               mag
             </span>
@@ -41,19 +40,18 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
               />
             </div>
 
-            <Button
-              variant="outline"
-              onClick={() => setContactOpen(true)}
-              className="border-primary text-foreground hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
-            >
-              Contato
-            </Button>
+            <Link to="/contato">
+              <Button
+                variant="outline"
+                className="border-primary text-foreground hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
+              >
+                Contato
+              </Button>
+            </Link>
           </div>
 
         </div>
       </div>
-
-      <ContactForm open={contactOpen} onOpenChange={setContactOpen} />
     </nav>
   );
 };
