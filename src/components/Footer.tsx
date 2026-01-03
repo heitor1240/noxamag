@@ -38,7 +38,7 @@ const Footer = () => {
               >
                 <Instagram className="w-5 h-5" />
               </a>
-              <a
+              {/*<a
                 href="#"
                 aria-label="Twitter"
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -51,7 +51,7 @@ const Footer = () => {
                 className="text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Youtube className="w-5 h-5" />
-              </a>
+              </a>*/}
             </div>
           </div>
 
@@ -60,10 +60,8 @@ const Footer = () => {
             <h4 className="font-medium text-foreground mb-4">Explore</h4>
             <ul className="space-y-2 text-muted-foreground">
               <li><a href="/" className="hover:text-foreground transition-colors">Início</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Notícias</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Cultura</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Entretenimento</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Contato</a></li>
+              <li><a href="/Sobre" className="hover:text-foreground transition-colors">Sobre Nós</a></li>
+              <li><a href="/contact" className="hover:text-foreground transition-colors">Contato</a></li>
             </ul>
           </div>
 

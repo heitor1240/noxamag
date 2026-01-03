@@ -11,6 +11,7 @@ import CompanyPage from "./pages/CompanyPage";
 import Auth from "./pages/Auth";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import About from "./pages/About";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/contato" element={<Contact />} />
+            <Route path="/sobre" element={<About />} />
             <Route 
               path="/dashboard" 
               element={
