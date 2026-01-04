@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Upload, Loader2, Plus, X } from "lucide-react";
-import { Company, CompanyInsert, uploadCompanyImage, BusinessHours, SocialMedia } from "@/hooks/useCompanies";
+import { Company, CompanyInsert, uploadCompanyImage, BusinessHours, SocialMedia, DayHours } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { Badge } from "@/components/ui/badge";
 
@@ -49,16 +49,6 @@ interface CompanyFormProps {
   isLoading: boolean;
 }
 
-const defaultBusinessHours: BusinessHours = {
-  monday: { open: "08:00", close: "18:00" },
-  tuesday: { open: "08:00", close: "18:00" },
-  wednesday: { open: "08:00", close: "18:00" },
-  thursday: { open: "08:00", close: "18:00" },
-  friday: { open: "08:00", close: "18:00" },
-  saturday: null,
-  sunday: null,
-};
-
 const dayNames: Record<string, string> = {
   monday: "Segunda",
   tuesday: "Terça",
@@ -80,7 +70,6 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const [newCity, setNewCity] = useState("");
   const [subcategories, setSubcategories] = useState<string[]>([]);
   const [newSubcategory, setNewSubcategory] = useState("");
-  const [is24h, setIs24h] = useState(false);
 
   const {
     register,
@@ -121,7 +110,6 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       setKeywords(company?.keywords || []);
       setCities(company?.cities || []);
       setSubcategories(company?.subcategories || []);
-      setIs24h(company?.is_24h || false);
     }
   }, [open, company, reset]);
 
@@ -171,10 +159,13 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   };
 
   const handleBusinessHourChange = (day: string, field: "open" | "close", value: string) => {
-    setBusinessHours((prev) => ({
-      ...prev,
-      [day]: prev[day] ? { ...prev[day]!, [field]: value } : { open: "08:00", close: "18:00", [field]: value },
-    }));
+    setBusinessHours((prev) => {
+      const currentDay = prev[day] || { open: "08:00", close: "18:00" };
+      return {
+        ...prev,
+        [day]: { ...currentDay, [field]: value, is24h: false },
+      };
+    });
   };
 
   const handleDayToggle = (day: string, enabled: boolean) => {
@@ -182,6 +173,16 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       ...prev,
       [day]: enabled ? { open: "08:00", close: "18:00" } : null,
     }));
+  };
+
+  const handleDay24hToggle = (day: string, is24h: boolean) => {
+    setBusinessHours((prev) => {
+      const currentDay = prev[day] || { open: "08:00", close: "18:00" };
+      return {
+        ...prev,
+        [day]: { ...currentDay, is24h },
+      };
+    });
   };
 
   const handleFormSubmit = async (data: FormData) => {
@@ -232,7 +233,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       business_hours: businessHours,
       social_media: socialMedia,
       is_active: company?.is_active ?? true,
-      is_24h: is24h,
+      is_24h: false, // Deprecated - now per day
       keywords,
     });
 
@@ -243,7 +244,6 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setKeywords([]);
     setCities([]);
     setSubcategories([]);
-    setIs24h(false);
     onOpenChange(false);
   };
 
@@ -255,7 +255,6 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setKeywords([]);
     setCities([]);
     setSubcategories([]);
-    setIs24h(false);
     onOpenChange(false);
   };
 
@@ -422,7 +421,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
 
           {/* Additional Subcategories */}
           <div className="space-y-2">
-            <Label>Subcategorias Adicionais</Label>
+            <Label>Subcategorias Adicionais (para SEO)</Label>
             <div className="flex gap-2">
               <Input
                 value={newSubcategory}
@@ -439,11 +438,19 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
+            <p className="text-xs text-muted-foreground">
+              Apenas 3 serão exibidas, mas todas ajudam no SEO
+            </p>
             {subcategories.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
-                {subcategories.map((sub) => (
-                  <Badge key={sub} variant="secondary" className="gap-1">
+                {subcategories.map((sub, idx) => (
+                  <Badge 
+                    key={sub} 
+                    variant={idx < 3 ? "secondary" : "outline"} 
+                    className="gap-1"
+                  >
                     {sub}
+                    {idx >= 3 && <span className="text-xs">(oculta)</span>}
                     <button
                       type="button"
                       onClick={() => handleRemoveSubcategory(sub)}
@@ -564,49 +571,55 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             </div>
           </div>
 
-          {/* 24h Option */}
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={is24h}
-              onCheckedChange={setIs24h}
-            />
-            <Label className="cursor-pointer" onClick={() => setIs24h(!is24h)}>
-              Funciona 24 horas
-            </Label>
-          </div>
-
           {/* Business Hours */}
           <div className="space-y-4">
             <Label>Horário de Funcionamento</Label>
             <div className="space-y-3">
-              {Object.entries(dayNames).map(([day, name]) => (
-                <div key={day} className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 w-28">
-                    <Switch
-                      checked={businessHours[day] !== null && businessHours[day] !== undefined}
-                      onCheckedChange={(checked) => handleDayToggle(day, checked)}
-                    />
-                    <span className="text-sm">{name}</span>
-                  </div>
-                  {businessHours[day] && (
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="time"
-                        value={businessHours[day]?.open || "08:00"}
-                        onChange={(e) => handleBusinessHourChange(day, "open", e.target.value)}
-                        className="w-28"
-                      />
-                      <span className="text-muted-foreground">às</span>
-                      <Input
-                        type="time"
-                        value={businessHours[day]?.close || "18:00"}
-                        onChange={(e) => handleBusinessHourChange(day, "close", e.target.value)}
-                        className="w-28"
-                      />
+              {Object.entries(dayNames).map(([day, name]) => {
+                const dayHours = businessHours[day];
+                const isEnabled = dayHours !== null && dayHours !== undefined;
+                const is24h = dayHours?.is24h || false;
+                
+                return (
+                  <div key={day} className="space-y-2 p-3 border rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={isEnabled}
+                          onCheckedChange={(checked) => handleDayToggle(day, checked)}
+                        />
+                        <span className="font-medium">{name}</span>
+                      </div>
+                      {isEnabled && (
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={is24h}
+                            onCheckedChange={(checked) => handleDay24hToggle(day, checked)}
+                          />
+                          <span className="text-sm text-muted-foreground">24h</span>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                    {isEnabled && !is24h && (
+                      <div className="flex items-center gap-2 pl-10">
+                        <Input
+                          type="time"
+                          value={dayHours?.open || "08:00"}
+                          onChange={(e) => handleBusinessHourChange(day, "open", e.target.value)}
+                          className="w-28"
+                        />
+                        <span className="text-muted-foreground">às</span>
+                        <Input
+                          type="time"
+                          value={dayHours?.close || "18:00"}
+                          onChange={(e) => handleBusinessHourChange(day, "close", e.target.value)}
+                          className="w-28"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
