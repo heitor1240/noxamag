@@ -73,7 +73,7 @@ const CompanyPage = () => {
     if (company) {
       await trackEvent(company.id, "share_click");
       const shareUrl = window.location.href;
-      
+
       if (navigator.share) {
         try {
           await navigator.share({
@@ -126,11 +126,11 @@ const CompanyPage = () => {
   const hiddenCount = uniqueSubcategories.length - MAX_VISIBLE_SUBCATEGORIES;
 
   const pageTitle = `${company.title} - ${company.segment} em ${company.city}`;
-  const pageDescription = company.description.length > 155 
-    ? company.description.substring(0, 155) + "..." 
+  const pageDescription = company.description.length > 155
+    ? company.description.substring(0, 155) + "..."
     : company.description;
   const pageUrl = `${window.location.origin}/${slugify(company.title)}/${slugify(company.segment)}/${slugify(company.city)}`;
-  
+
   // Use all subcategories for SEO, even hidden ones
   const allKeywords = [...(company.keywords || []), ...uniqueSubcategories];
   const keywords = allKeywords.join(", ");
@@ -142,7 +142,7 @@ const CompanyPage = () => {
         <meta name="description" content={pageDescription} />
         <meta name="robots" content="index, follow" />
         {keywords && <meta name="keywords" content={keywords} />}
-        
+
         {/* Open Graph */}
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
@@ -150,26 +150,43 @@ const CompanyPage = () => {
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="business.business" />
         <meta property="og:locale" content="pt_BR" />
-        
+
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         <meta name="twitter:image" content={company.image_url} />
-        
+
         {/* Canonical URL */}
         <link rel="canonical" href={pageUrl} />
       </Helmet>
 
-      {/* Header with back button */}
-      <header className="container mx-auto px-4 py-6">
+      {/* Header */}
+      <header className="container mx-auto px-4 py-6 flex items-center relative">
+        {/* Botão à esquerda */}
         <Link to="/">
-          <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
+          <Button
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground"
+          >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Voltar
           </Button>
         </Link>
+
+        {/* Logo centralizada */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-baseline gap-1">
+          <Link to="/">
+            <h1 className="text-3xl font-bold tracking-tighter text-foreground">
+              noxa
+            </h1>
+          </Link>
+          <span className="text-xs font-medium text-muted-foreground -translate-y-1">
+            mag
+          </span>
+        </div>
       </header>
+
 
       <main className="container mx-auto px-4 pb-12">
         <div className="max-w-4xl mx-auto">
@@ -209,8 +226,8 @@ const CompanyPage = () => {
             <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
               <MapPin className="h-5 w-5" />
               <span>
-                {company.cities?.length > 0 
-                  ? company.cities.join(", ") 
+                {company.cities?.length > 0
+                  ? company.cities.join(", ")
                   : company.city}
               </span>
             </div>
@@ -274,7 +291,7 @@ const CompanyPage = () => {
               <Button
                 onClick={handleGoogleReviewClick}
                 variant="outline"
-                className="w-full border-blue-500 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                className="w-full border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700"
               >
                 <FaGoogle className="h-5 w-5 mr-2" />
                 Avaliar no Google

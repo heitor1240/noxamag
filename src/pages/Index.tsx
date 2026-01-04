@@ -108,15 +108,6 @@ const Index = () => {
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
       <main className="container mx-auto px-4 py-12">
-        {/* Noxa Logo */}
-        <div className="flex justify-center mb-8">
-          <img 
-            src="/noxa-logo.svg" 
-            alt="Noxa" 
-            className="h-16 w-auto"
-          />
-        </div>
-
         <Filters
           selectedCity={selectedCity}
           selectedSegment={selectedSegment}
