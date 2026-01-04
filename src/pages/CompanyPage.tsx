@@ -13,6 +13,8 @@ import { BusinessHoursModal } from "@/components/BusinessHoursModal";
 import { SocialMediaIcons } from "@/components/SocialMediaIcons";
 import { toast } from "sonner";
 
+const MAX_VISIBLE_SUBCATEGORIES = 3;
+
 const CompanyPage = () => {
   const { companySlug, segmentSlug, citySlug } = useParams<{
     companySlug: string;
@@ -35,9 +37,9 @@ const CompanyPage = () => {
     }
   }, [company]);
 
-  const handleWhatsAppClick = () => {
+  const handleWhatsAppClick = async () => {
     if (company) {
-      trackEvent(company.id, "whatsapp_click");
+      await trackEvent(company.id, "whatsapp_click");
       window.open(
         `https://wa.me/${company.whatsapp_number}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
         "_blank"
@@ -45,23 +47,23 @@ const CompanyPage = () => {
     }
   };
 
-  const handleWebsiteClick = () => {
+  const handleWebsiteClick = async () => {
     if (company?.website_url) {
-      trackEvent(company.id, "website_click");
+      await trackEvent(company.id, "website_click");
       window.open(company.website_url, "_blank");
     }
   };
 
-  const handleGoogleReviewClick = () => {
+  const handleGoogleReviewClick = async () => {
     if (company?.google_review_url) {
-      trackEvent(company.id, "google_review_click");
+      await trackEvent(company.id, "google_review_click");
       window.open(company.google_review_url, "_blank");
     }
   };
 
-  const handleDirectionsClick = () => {
+  const handleDirectionsClick = async () => {
     if (company?.address) {
-      trackEvent(company.id, "directions_click");
+      await trackEvent(company.id, "directions_click");
       const encodedAddress = encodeURIComponent(company.address);
       window.open(`https://www.google.com/maps/search/?api=1&query=${encodedAddress}`, "_blank");
     }
@@ -69,7 +71,7 @@ const CompanyPage = () => {
 
   const handleShare = async () => {
     if (company) {
-      trackEvent(company.id, "share_click");
+      await trackEvent(company.id, "share_click");
       const shareUrl = window.location.href;
       
       if (navigator.share) {
@@ -115,12 +117,23 @@ const CompanyPage = () => {
     );
   }
 
+  // Combine subcategory and subcategories for display
+  const allSubcategories: string[] = [];
+  if (company.subcategory) allSubcategories.push(company.subcategory);
+  if (company.subcategories) allSubcategories.push(...company.subcategories);
+  const uniqueSubcategories = [...new Set(allSubcategories)];
+  const visibleSubcategories = uniqueSubcategories.slice(0, MAX_VISIBLE_SUBCATEGORIES);
+  const hiddenCount = uniqueSubcategories.length - MAX_VISIBLE_SUBCATEGORIES;
+
   const pageTitle = `${company.title} - ${company.segment} em ${company.city}`;
   const pageDescription = company.description.length > 155 
     ? company.description.substring(0, 155) + "..." 
     : company.description;
   const pageUrl = `${window.location.origin}/${slugify(company.title)}/${slugify(company.segment)}/${slugify(company.city)}`;
-  const keywords = company.keywords?.join(", ") || "";
+  
+  // Use all subcategories for SEO, even hidden ones
+  const allKeywords = [...(company.keywords || []), ...uniqueSubcategories];
+  const keywords = allKeywords.join(", ");
 
   return (
     <div className="min-h-screen bg-background">
@@ -173,16 +186,16 @@ const CompanyPage = () => {
                 <Badge className="bg-primary/90 text-primary-foreground">
                   {company.segment}
                 </Badge>
-                {company.subcategory && (
-                  <Badge variant="outline" className="bg-black/30 text-white border-white/30">
-                    {company.subcategory}
-                  </Badge>
-                )}
-                {company.subcategories?.map((sub) => (
+                {visibleSubcategories.map((sub) => (
                   <Badge key={sub} variant="outline" className="bg-black/30 text-white border-white/30">
                     {sub}
                   </Badge>
                 ))}
+                {hiddenCount > 0 && (
+                  <Badge variant="outline" className="bg-black/30 text-white border-white/30">
+                    +{hiddenCount}
+                  </Badge>
+                )}
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
                 {company.title}
@@ -224,9 +237,9 @@ const CompanyPage = () => {
           </div>
 
           {/* Business Hours */}
-          {(company.is_24h || (company.business_hours && Object.keys(company.business_hours).length > 0)) && (
+          {company.business_hours && Object.keys(company.business_hours).length > 0 && (
             <div className="mb-8">
-              <BusinessHoursModal businessHours={company.business_hours} is24h={company.is_24h} />
+              <BusinessHoursModal businessHours={company.business_hours} />
             </div>
           )}
 
