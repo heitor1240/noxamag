@@ -405,6 +405,30 @@ const Dashboard = () => {
                           strokeWidth={2}
                           dot={false}
                         />
+                        <Line 
+                          type="monotone" 
+                          dataKey="google_review_click" 
+                          name="Google Review"
+                          stroke="#EAB308" 
+                          strokeWidth={2}
+                          dot={false}
+                        />
+                        <Line 
+                          type="monotone" 
+                          dataKey="directions_click" 
+                          name="Como Chegar"
+                          stroke="#EF4444" 
+                          strokeWidth={2}
+                          dot={false}
+                        />
+                        <Line 
+                          type="monotone" 
+                          dataKey="share_click" 
+                          name="Compartilhar"
+                          stroke="#A855F7" 
+                          strokeWidth={2}
+                          dot={false}
+                        />
                       </LineChart>
                     </ResponsiveContainer>
                   ) : (
