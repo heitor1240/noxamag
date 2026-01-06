@@ -12,6 +12,7 @@ import Auth from "./pages/Auth";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
+import PrivacyPolicyPopup from "./pages/PrivacyPolicyPopup";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
+        <PrivacyPolicyPopup />
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>

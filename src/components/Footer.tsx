@@ -21,7 +21,7 @@ const Footer = () => {
               </a>
             </div>
 
-           
+
 
             <p className="text-muted-foreground max-w-xs mx-auto md:mx-0 mb-8">
               Notícias, cultura e entretenimento com qualidade e credibilidade.
@@ -61,7 +61,7 @@ const Footer = () => {
             <ul className="space-y-2 text-muted-foreground">
               <li><a href="/" className="hover:text-foreground transition-colors">Início</a></li>
               <li><a href="/Sobre" className="hover:text-foreground transition-colors">Sobre Nós</a></li>
-              <li><a href="/contact" className="hover:text-foreground transition-colors">Contato</a></li>
+              <li><a href="/contato" className="hover:text-foreground transition-colors">Contato</a></li>
             </ul>
           </div>
 
@@ -69,9 +69,33 @@ const Footer = () => {
           <div className="text-center md:text-right">
             <h4 className="font-medium text-foreground mb-4">Legal</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Termos de Serviço</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Política de Privacidade</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Política de Cookies</a></li>
+              <li>
+  <button
+    type="button"
+    onClick={() => {
+      localStorage.removeItem("terms_of_service_consent");
+      window.location.reload();
+    }}
+    className="hover:text-foreground transition-colors"
+  >
+    Termos de Serviço
+  </button>
+</li>
+
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("privacy_policy_consent");
+                    window.location.reload();
+                  }}
+                  className="hover:text-foreground transition-colors"
+                >
+                  Política de Privacidade
+                </button>
+              </li>
+
+              {/*<li><a href="#" className="hover:text-foreground transition-colors">Política de Cookies</a></li>*/}
             </ul>
           </div>
         </div>
