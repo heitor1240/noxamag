@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   DndContext,
   closestCenter,
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,11 +37,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Pencil, Trash2, Plus, Loader2, GripVertical } from "lucide-react";
+import { Pencil, Trash2, Plus, Loader2, GripVertical, Search } from "lucide-react";
 import { Company, CompanyInsert, useCompanies, useCreateCompany, useUpdateCompany, useDeleteCompany, useReorderCompanies, useToggleCompanyActive } from "@/hooks/useCompanies";
 import { CompanyForm } from "./CompanyForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { ProfileQualityBadge } from "./ProfileQualityBadge";
 
 interface SortableRowProps {
   company: Company;
@@ -94,7 +96,7 @@ function SortableRow({ company, onEdit, onDelete, onToggleActive, isTogglingActi
       </TableCell>
       <TableCell>{company.city}</TableCell>
       <TableCell>{company.segment}</TableCell>
-      <TableCell>⭐ {company.rating}</TableCell>
+      <TableCell><ProfileQualityBadge company={company} /></TableCell>
       <TableCell>
         <Switch
           checked={company.is_active}
@@ -137,6 +139,7 @@ export function CompaniesTable() {
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -144,6 +147,19 @@ export function CompaniesTable() {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  // Filter companies based on search query
+  const filteredCompanies = useMemo(() => {
+    if (!companies) return [];
+    if (!searchQuery.trim()) return companies;
+    
+    const query = searchQuery.toLowerCase();
+    return companies.filter(company => 
+      company.title.toLowerCase().includes(query) ||
+      company.city.toLowerCase().includes(query) ||
+      company.segment.toLowerCase().includes(query)
+    );
+  }, [companies, searchQuery]);
 
   const handleCreate = () => {
     setEditingCompany(null);
@@ -218,15 +234,26 @@ export function CompaniesTable() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-xl font-semibold">Empresas Cadastradas</h2>
           <p className="text-sm text-muted-foreground">Arraste para reordenar</p>
         </div>
-        <Button onClick={handleCreate} className="gap-2">
-          <Plus className="h-4 w-4" />
-          Nova Empresa
-        </Button>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar empresa..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Button onClick={handleCreate} className="gap-2 whitespace-nowrap">
+            <Plus className="h-4 w-4" />
+            Nova Empresa
+          </Button>
+        </div>
       </div>
 
       <div className="border rounded-lg overflow-hidden">
@@ -243,24 +270,24 @@ export function CompaniesTable() {
                 <TableHead>Nome</TableHead>
                 <TableHead>Cidade</TableHead>
                 <TableHead>Segmento</TableHead>
-                <TableHead>Avaliação</TableHead>
+                <TableHead>Qualidade</TableHead>
                 <TableHead className="w-[80px]">Ativo</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {companies?.length === 0 ? (
+              {filteredCompanies.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                    Nenhuma empresa cadastrada
+                    {searchQuery ? "Nenhuma empresa encontrada" : "Nenhuma empresa cadastrada"}
                   </TableCell>
                 </TableRow>
               ) : (
                 <SortableContext
-                  items={companies?.map((c) => c.id) || []}
+                  items={filteredCompanies.map((c) => c.id)}
                   strategy={verticalListSortingStrategy}
                 >
-                  {companies?.map((company) => (
+                  {filteredCompanies.map((company) => (
                     <SortableRow
                       key={company.id}
                       company={company}
