@@ -1,8 +1,7 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import Filters from "@/components/Filters";
-import Footer from "@/components/Footer";
 import { trackPageView } from "@/hooks/useAnalytics";
 import { useCompanies } from "@/hooks/useCompanies";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +13,10 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { Helmet } from "react-helmet-async";
+
+// Lazy load Footer para melhorar performance inicial
+const Footer = lazy(() => import("@/components/Footer"));
 
 const CARDS_PER_PAGE = 30;
 
@@ -103,8 +106,21 @@ const Index = () => {
     return pages;
   };
 
+  // Generate dynamic SEO keywords from companies
+  const seoKeywords = useMemo(() => {
+    const cities = [...new Set(companies.map(c => c.city))];
+    const segments = [...new Set(companies.map(c => c.segment))];
+    return [...segments.slice(0, 10), ...cities.slice(0, 5)].join(', ');
+  }, [companies]);
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>NoxaMag - Guia de Empresas e Serviços | Encontre as Melhores Empresas</title>
+        <meta name="description" content={`Encontre ${filteredCompanies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`} />
+        <meta name="keywords" content={seoKeywords} />
+      </Helmet>
+
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
       <main className="container mx-auto px-4 py-12">
@@ -153,13 +169,14 @@ const Index = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="mt-12">
+              <nav className="mt-12" aria-label="Paginação de empresas">
                 <Pagination>
                   <PaginationContent>
                     <PaginationItem>
                       <PaginationPrevious
                         onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
                         className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        aria-disabled={currentPage === 1}
                       />
                     </PaginationItem>
                     
@@ -172,6 +189,8 @@ const Index = () => {
                             onClick={() => handlePageChange(page as number)}
                             isActive={currentPage === page}
                             className="cursor-pointer"
+                            aria-label={`Página ${page}`}
+                            aria-current={currentPage === page ? "page" : undefined}
                           >
                             {page}
                           </PaginationLink>
@@ -183,6 +202,7 @@ const Index = () => {
                       <PaginationNext
                         onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
                         className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        aria-disabled={currentPage === totalPages}
                       />
                     </PaginationItem>
                   </PaginationContent>
@@ -191,13 +211,15 @@ const Index = () => {
                 <p className="text-center text-sm text-muted-foreground mt-4">
                   Mostrando {startIndex + 1} - {Math.min(startIndex + CARDS_PER_PAGE, filteredCompanies.length)} de {filteredCompanies.length} empresas
                 </p>
-              </div>
+              </nav>
             )}
           </>
         )}
       </main>
 
-      <Footer />
+      <Suspense fallback={<div className="h-32" />}>
+        <Footer />
+      </Suspense>
     </div>
   );
 };
