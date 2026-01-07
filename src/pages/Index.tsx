@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import Filters from "@/components/Filters";
+import ScrollToTop from "@/components/ScrollToTop";
 import { trackPageView } from "@/hooks/useAnalytics";
 import { useCompanies } from "@/hooks/useCompanies";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +15,8 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Helmet } from "react-helmet-async";
+import { Building2, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 // Lazy load Footer para melhorar performance inicial
 const Footer = lazy(() => import("@/components/Footer"));
@@ -47,11 +50,16 @@ const Index = () => {
 
   const filteredCompanies = useMemo(() => {
     return companies.filter((company) => {
+      const searchLower = searchQuery.toLowerCase();
       const matchesSearch =
         searchQuery === "" ||
-        company.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        company.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        company.description.toLowerCase().includes(searchQuery.toLowerCase());
+        company.title.toLowerCase().includes(searchLower) ||
+        company.subtitle.toLowerCase().includes(searchLower) ||
+        company.description.toLowerCase().includes(searchLower) ||
+        company.segment.toLowerCase().includes(searchLower) ||
+        company.city.toLowerCase().includes(searchLower) ||
+        (company.keywords || []).some(k => k.toLowerCase().includes(searchLower)) ||
+        (company.subcategories || []).some(s => s.toLowerCase().includes(searchLower));
 
       const matchesCity = selectedCity === "all" || company.city === selectedCity;
       const matchesSegment = selectedSegment === "all" || company.segment === selectedSegment;
@@ -113,17 +121,36 @@ const Index = () => {
     return [...segments.slice(0, 10), ...cities.slice(0, 5)].join(', ');
   }, [companies]);
 
+  const hasActiveFilters = selectedCity !== "all" || selectedSegment !== "all" || searchQuery !== "";
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>NoxaMag - Guia de Empresas e Serviços | Encontre as Melhores Empresas</title>
-        <meta name="description" content={`Encontre ${filteredCompanies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`} />
+        <meta name="description" content={`Encontre ${companies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`} />
         <meta name="keywords" content={seoKeywords} />
       </Helmet>
 
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
-      <main className="container mx-auto px-4 py-12">
+      {/* Hero Section */}
+      <section className="bg-gradient-to-b from-primary/5 to-background py-12 border-b border-border">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
+            Encontre as melhores empresas
+          </h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
+            Descubra serviços de qualidade com avaliações reais e contato direto via WhatsApp
+          </p>
+          <div className="flex items-center justify-center gap-2 text-sm">
+            <Building2 className="h-4 w-4 text-primary" />
+            <span className="font-medium">{companies.length}</span>
+            <span className="text-muted-foreground">empresas cadastradas</span>
+          </div>
+        </div>
+      </section>
+      
+      <main className="container mx-auto px-4 py-8">
         <Filters
           selectedCity={selectedCity}
           selectedSegment={selectedSegment}
@@ -137,21 +164,42 @@ const Index = () => {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="space-y-4">
-                <Skeleton className="h-48 w-full rounded-lg" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
+              <div key={i} className="relative h-[320px] rounded-xl overflow-hidden">
+                <Skeleton className="absolute inset-0" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3">
+                  <Skeleton className="h-6 w-1/3" />
+                  <Skeleton className="h-8 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                </div>
               </div>
             ))}
           </div>
         ) : filteredCompanies.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-xl text-muted-foreground">
-              Nenhuma empresa encontrada com os filtros selecionados.
+          <div className="text-center py-20">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-6">
+              <Search className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h2 className="text-xl font-semibold mb-2">Nenhuma empresa encontrada</h2>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              {hasActiveFilters
+                ? "Tente ajustar os filtros ou buscar por outro termo"
+                : "Ainda não há empresas cadastradas"}
             </p>
+            {hasActiveFilters && (
+              <Button variant="outline" onClick={handleClearFilters}>
+                Limpar filtros
+              </Button>
+            )}
           </div>
         ) : (
           <>
+            {/* Results count when filtered */}
+            {hasActiveFilters && (
+              <p className="text-sm text-muted-foreground mb-4">
+                {filteredCompanies.length} {filteredCompanies.length === 1 ? "resultado encontrado" : "resultados encontrados"}
+              </p>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginatedCompanies.map((company) => (
                 <CompanyCard
@@ -216,6 +264,8 @@ const Index = () => {
           </>
         )}
       </main>
+
+      <ScrollToTop />
 
       <Suspense fallback={<div className="h-32" />}>
         <Footer />
