@@ -1,87 +1,83 @@
-import { Instagram, Facebook, Youtube } from "lucide-react";
+import { Instagram } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-muted mt-16 bg-background">
-      <div className="container mx-auto px-4 py-12">
-        {/* Parte superior */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12 text-sm">
-
-          {/* Sobre + Logo + Redes */}
-          <div className="text-center md:text-left">
-            {/* Logo centralizada no mobile, à esquerda no desktop */}
-            <div className="flex justify-center md:justify-start items-baseline gap-1 mb-5">
-              <a href="/" className="flex items-baseline gap-1">
-                <h1 className="text-3xl font-bold tracking-tighter text-foreground">
-                  noxa
-                </h1>
-                <span className="text-xs font-medium text-muted-foreground -translate-y-1">
-                  mag
-                </span>
-              </a>
-            </div>
-
-
-
-            <p className="text-muted-foreground max-w-xs mx-auto md:mx-0 mb-8">
-              Notícias, cultura e entretenimento com qualidade e credibilidade.
+    <footer className="relative mt-20 border-t border-border/50 bg-gradient-to-b from-background to-black/50">
+      {/* Glow effect */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      
+      <div className="container mx-auto px-4 py-16">
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+          
+          {/* Brand Section */}
+          <div className="md:col-span-2 text-center md:text-left">
+            <Link to="/" className="inline-flex items-baseline gap-1 mb-6">
+              <h2 className="text-4xl font-bold tracking-tighter text-gradient">
+                noxa
+              </h2>
+              <span className="text-sm font-semibold text-primary -translate-y-1">
+                mag
+              </span>
+            </Link>
+            
+            <p className="text-muted-foreground max-w-sm mx-auto md:mx-0 mb-8 leading-relaxed">
+              Conectando pessoas às melhores empresas. Qualidade, credibilidade e resultados.
             </p>
 
-            {/* Redes sociais - centralizadas no mobile */}
-            <div className="flex gap-6 justify-center md:justify-start">
+            {/* Social Links */}
+            <div className="flex gap-4 justify-center md:justify-start">
               <a
                 href="https://instagram.com/noxamag/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="p-3 rounded-xl bg-secondary/50 border border-border/50 text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
               >
                 <Instagram className="w-5 h-5" />
               </a>
-              {/*<a
-                href="#"
-                aria-label="Twitter"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                aria-label="YouTube"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <Youtube className="w-5 h-5" />
-              </a>*/}
             </div>
           </div>
 
           {/* Explore */}
-          <div className="text-center md:text-center">
-            <h4 className="font-medium text-foreground mb-4">Explore</h4>
-            <ul className="space-y-2 text-muted-foreground">
-              <li><a href="/" className="hover:text-foreground transition-colors">Início</a></li>
-              <li><a href="/Sobre" className="hover:text-foreground transition-colors">Sobre Nós</a></li>
-              <li><a href="/contato" className="hover:text-foreground transition-colors">Contato</a></li>
+          <div className="text-center md:text-left">
+            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Explore</h4>
+            <ul className="space-y-3">
+              <li>
+                <Link to="/" className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                  Início
+                </Link>
+              </li>
+              <li>
+                <Link to="/sobre" className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                  Sobre Nós
+                </Link>
+              </li>
+              <li>
+                <Link to="/contato" className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                  Contato
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Legal */}
-          <div className="text-center md:text-right">
-            <h4 className="font-medium text-foreground mb-4">Legal</h4>
-            <ul className="space-y-2 text-muted-foreground">
+          <div className="text-center md:text-left">
+            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Legal</h4>
+            <ul className="space-y-3">
               <li>
-  <button
-    type="button"
-    onClick={() => {
-      localStorage.removeItem("terms_of_service_consent");
-      window.location.reload();
-    }}
-    className="hover:text-foreground transition-colors"
-  >
-    Termos de Serviço
-  </button>
-</li>
-
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("terms_of_service_consent");
+                    window.location.reload();
+                  }}
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Termos de Serviço
+                </button>
+              </li>
               <li>
                 <button
                   type="button"
@@ -89,31 +85,31 @@ const Footer = () => {
                     localStorage.removeItem("privacy_policy_consent");
                     window.location.reload();
                   }}
-                  className="hover:text-foreground transition-colors"
+                  className="text-muted-foreground hover:text-primary transition-colors"
                 >
                   Política de Privacidade
                 </button>
               </li>
-
-              {/*<li><a href="#" className="hover:text-foreground transition-colors">Política de Cookies</a></li>*/}
             </ul>
           </div>
         </div>
 
-        {/* Linha inferior */}
-        <div className="border-t border-muted/20 pt-8 text-center text-sm text-muted-foreground space-y-2">
-          <p>© {new Date().getFullYear()} NoxaMag. Todos os direitos reservados.</p>
-          <p>
-            Desenvolvido com ❤️ por{' '}
-            <a
-              href="https://instagram.com/agenciagv360"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-foreground hover:underline"
-            >
-              Heitor Ferreira - GV360
-            </a>
-          </p>
+        {/* Bottom Bar */}
+        <div className="pt-8 border-t border-border/30">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+            <p>© {new Date().getFullYear()} NoxaMag. Todos os direitos reservados.</p>
+            <p className="flex items-center gap-1">
+              Desenvolvido com <span className="text-primary">♥</span> por{' '}
+              <a
+                href="https://instagram.com/agenciagv360"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground hover:text-primary transition-colors ml-1"
+              >
+                GV360
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
