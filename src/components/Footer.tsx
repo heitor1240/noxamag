@@ -14,10 +14,10 @@ const Footer = () => {
           {/* Brand Section */}
           <div className="md:col-span-2 text-center md:text-left">
             <Link to="/" className="inline-flex items-baseline gap-1 mb-6">
-              <h2 className="text-4xl font-bold tracking-tighter text-gradient">
+              <h2 className="text-4xl font-bold tracking-tighter text-foreground">
                 noxa
               </h2>
-              <span className="text-sm font-semibold text-primary -translate-y-1">
+              <span className="text-sm font-semibold text-muted-foreground -translate-y-1">
                 mag
               </span>
             </Link>
@@ -98,15 +98,15 @@ const Footer = () => {
         <div className="pt-8 border-t border-border/30">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <p>© {new Date().getFullYear()} NoxaMag. Todos os direitos reservados.</p>
-            <p className="flex items-center gap-1">
-              Desenvolvido com <span className="text-primary">♥</span> por{' '}
+            <p>
+              Desenvolvido com ❤️ por{' '}
               <a
                 href="https://instagram.com/agenciagv360"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-foreground hover:text-primary transition-colors ml-1"
+                className="font-medium text-foreground hover:text-primary transition-colors"
               >
-                GV360
+                Heitor Ferreira - GV360
               </a>
             </p>
           </div>

@@ -16,10 +16,10 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
 
           {/* LOGO */}
           <Link to="/" className="flex items-baseline gap-1 group">
-            <h1 className="text-3xl font-bold tracking-tighter text-gradient">
+            <h1 className="text-3xl font-bold tracking-tighter text-foreground">
               noxa
             </h1>
-            <span className="text-xs font-semibold text-primary -translate-y-1">
+            <span className="text-xs font-semibold text-muted-foreground -translate-y-1">
               mag
             </span>
           </Link>
