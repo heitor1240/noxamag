@@ -6,7 +6,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { X, MapPin, Briefcase } from "lucide-react";
 
 interface FiltersProps {
   selectedCity: string;
@@ -30,13 +30,16 @@ const Filters = ({
   const hasFilters = selectedCity !== "all" || selectedSegment !== "all";
 
   return (
-    <div className="flex flex-wrap items-center gap-4 mb-8">
+    <div className="flex flex-wrap items-center gap-3 mb-8 p-4 bg-secondary/30 rounded-2xl border border-border/50 backdrop-blur-sm">
       <div className="flex-1 min-w-[200px]">
         <Select value={selectedCity} onValueChange={onCityChange}>
-          <SelectTrigger className="bg-secondary border-border">
-            <SelectValue placeholder="Todas as Cidades" />
+          <SelectTrigger className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <SelectValue placeholder="Todas as Cidades" />
+            </div>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="rounded-xl">
             <SelectItem value="all">Todas as Cidades</SelectItem>
             {cities.map((city) => (
               <SelectItem key={city} value={city}>
@@ -49,10 +52,13 @@ const Filters = ({
 
       <div className="flex-1 min-w-[200px]">
         <Select value={selectedSegment} onValueChange={onSegmentChange}>
-          <SelectTrigger className="bg-secondary border-border">
-            <SelectValue placeholder="Todos os Segmentos" />
+          <SelectTrigger className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-muted-foreground" />
+              <SelectValue placeholder="Todos os Segmentos" />
+            </div>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="rounded-xl">
             <SelectItem value="all">Todos os Segmentos</SelectItem>
             {segments.map((segment) => (
               <SelectItem key={segment} value={segment}>
@@ -65,13 +71,13 @@ const Filters = ({
 
       {hasFilters && (
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={onClearFilters}
-          className="border-border hover:bg-secondary"
+          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
         >
           <X className="h-4 w-4 mr-2" />
-          Limpar Filtros
+          Limpar
         </Button>
       )}
     </div>
