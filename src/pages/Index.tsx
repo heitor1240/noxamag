@@ -41,7 +41,12 @@ const Index = () => {
   }, [searchQuery, selectedCity, selectedSegment]);
 
   const cities = useMemo(() => {
-    return Array.from(new Set(companies.map((c) => c.city))).sort();
+    const allCities = new Set<string>();
+    companies.forEach(c => {
+      allCities.add(c.city);
+      if (c.cities) c.cities.forEach(city => allCities.add(city));
+    });
+    return Array.from(allCities).sort();
   }, [companies]);
 
   const segments = useMemo(() => {
@@ -61,7 +66,8 @@ const Index = () => {
         (company.keywords || []).some(k => k.toLowerCase().includes(searchLower)) ||
         (company.subcategories || []).some(s => s.toLowerCase().includes(searchLower));
 
-      const matchesCity = selectedCity === "all" || company.city === selectedCity;
+      const matchesCity = selectedCity === "all" || company.city === selectedCity || 
+        (company.cities && company.cities.includes(selectedCity));
       const matchesSegment = selectedSegment === "all" || company.segment === selectedSegment;
 
       return matchesSearch && matchesCity && matchesSegment;
@@ -129,6 +135,15 @@ const Index = () => {
         <title>NoxaMag - Guia de Empresas e Serviços | Encontre as Melhores Empresas</title>
         <meta name="description" content={`Encontre ${companies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`} />
         <meta name="keywords" content={seoKeywords} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta property="og:title" content="NoxaMag - Guia de Empresas e Serviços" />
+        <meta property="og:description" content={`Encontre ${companies.length}+ empresas verificadas com avaliações reais e contato direto via WhatsApp.`} />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="pt_BR" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="NoxaMag - Guia de Empresas e Serviços" />
       </Helmet>
 
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
@@ -238,6 +253,7 @@ const Index = () => {
                   subtitle={company.subtitle}
                   imageUrl={company.image_url}
                   city={company.city}
+                  cities={company.cities}
                   segment={company.segment}
                   rating={company.rating}
                 />
