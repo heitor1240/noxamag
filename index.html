@@ -17,9 +17,11 @@
     <meta name="geo.region" content="BR" />
     <link rel="canonical" href="https://www.noxamag.com.br/" />
 
-    <!-- Performance hints -->
+    <!-- Performance hints - Critical -->
     <link rel="dns-prefetch" href="https://zvjfujcpgdqdyzzrhpph.supabase.co" />
     <link rel="preconnect" href="https://zvjfujcpgdqdyzzrhpph.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
     
     <!-- Fontes com display swap para performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -51,6 +53,12 @@
     <link rel="icon" type="image/svg+xml" href="/noxa-logo.svg" />
     <link rel="apple-touch-icon" href="/noxa-logo.svg" />
     <meta name="theme-color" content="#000000" />
+    
+    <!-- Mobile App Meta -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NoxaMag" />
 
     <!-- Schema.org WebSite + Organization + LocalBusiness Directory -->
     <script type="application/ld+json">
@@ -61,6 +69,7 @@
           "@type": "WebSite",
           "@id": "https://www.noxamag.com.br/#website",
           "name": "NoxaMag",
+          "alternateName": "Noxa Mag",
           "url": "https://www.noxamag.com.br/",
           "description": "Guia completo das melhores empresas e serviços do Brasil",
           "inLanguage": "pt-BR",
@@ -80,11 +89,18 @@
           "url": "https://www.noxamag.com.br/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://www.noxamag.com.br/noxa-logo.svg"
+            "url": "https://www.noxamag.com.br/noxa-logo.svg",
+            "width": "512",
+            "height": "512"
           },
           "sameAs": [
             "https://instagram.com/noxamag"
-          ]
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "availableLanguage": "Portuguese"
+          }
         },
         {
           "@type": "ItemList",
@@ -92,6 +108,18 @@
           "name": "Diretório de Empresas NoxaMag",
           "description": "Lista das melhores empresas e serviços do Brasil",
           "itemListElement": []
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://www.noxamag.com.br/#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://www.noxamag.com.br/"
+            }
+          ]
         }
       ]
     }
