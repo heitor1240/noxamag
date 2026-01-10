@@ -43,8 +43,8 @@ const Index = () => {
   const cities = useMemo(() => {
     const allCities = new Set<string>();
     companies.forEach(c => {
-      allCities.add(c.city);
-      if (c.cities) c.cities.forEach(city => allCities.add(city));
+      // Parse cities from comma-separated string
+      c.city.split(',').forEach(city => allCities.add(city.trim()));
     });
     return Array.from(allCities).sort();
   }, [companies]);
@@ -66,8 +66,9 @@ const Index = () => {
         (company.keywords || []).some(k => k.toLowerCase().includes(searchLower)) ||
         (company.subcategories || []).some(s => s.toLowerCase().includes(searchLower));
 
-      const matchesCity = selectedCity === "all" || company.city === selectedCity || 
-        (company.cities && company.cities.includes(selectedCity));
+      // Check if selected city matches any city in comma-separated list
+      const companyCities = company.city.split(',').map(c => c.trim());
+      const matchesCity = selectedCity === "all" || companyCities.includes(selectedCity);
       const matchesSegment = selectedSegment === "all" || company.segment === selectedSegment;
 
       return matchesSearch && matchesCity && matchesSegment;
@@ -253,7 +254,6 @@ const Index = () => {
                   subtitle={company.subtitle}
                   imageUrl={company.image_url}
                   city={company.city}
-                  cities={company.cities}
                   segment={company.segment}
                   rating={company.rating}
                 />

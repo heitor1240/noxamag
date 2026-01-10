@@ -13,22 +13,20 @@ interface CompanyCardProps {
   subtitle: string;
   imageUrl: string;
   city: string;
-  cities?: string[];
   segment: string;
   rating: number;
 }
 
-const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], segment, rating }: CompanyCardProps) => {
+const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, segment, rating }: CompanyCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   
   const handleClick = useCallback(() => {
     trackEvent(id, 'card_click');
   }, [id]);
 
-  const companyUrl = generateCompanyUrl(title, segment, city);
-  
-  // Get all unique cities
-  const allCities = cities.filter(c => c !== city);
+  // Get primary city for URL (first one before comma)
+  const primaryCity = city.split(',')[0].trim();
+  const companyUrl = generateCompanyUrl(title, segment, primaryCity);
 
   return (
     <Link 
@@ -83,7 +81,7 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
           
           {/* Location and Rating */}
           <div className="flex items-center justify-between pt-3 border-t border-white/10">
-            <CitiesModal cities={allCities} primaryCity={city} />
+            <CitiesModal city={city} />
             
             <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded-full">
               <Star className="h-3.5 w-3.5 fill-primary text-primary" />
