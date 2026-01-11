@@ -8,18 +8,13 @@ import {
 } from "@/components/ui/dialog";
 
 interface CitiesModalProps {
-  city: string; // Cities separated by comma
+  primaryCity: string;
+  secondaryCities?: string[];
 }
 
-export function CitiesModal({ city }: CitiesModalProps) {
-  // Parse cities from comma-separated string
-  const allCities = city
-    .split(',')
-    .map(c => c.trim())
-    .filter(c => c.length > 0);
-  
-  const primaryCity = allCities[0] || city;
-  const additionalCities = allCities.slice(1);
+export function CitiesModal({ primaryCity, secondaryCities = [] }: CitiesModalProps) {
+  // Filter out empty strings and duplicates
+  const additionalCities = secondaryCities.filter(c => c && c.trim() !== '' && c !== primaryCity);
   
   if (additionalCities.length === 0) {
     return (
@@ -29,6 +24,8 @@ export function CitiesModal({ city }: CitiesModalProps) {
       </div>
     );
   }
+
+  const allCities = [primaryCity, ...additionalCities];
 
   return (
     <Dialog>
