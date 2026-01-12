@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import Filters from "@/components/Filters";
@@ -15,7 +15,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Helmet } from "react-helmet-async";
-import { Search, Sparkles } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // Lazy load Footer para melhorar performance inicial
@@ -29,10 +29,20 @@ const Index = () => {
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedSegment, setSelectedSegment] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [showHero, setShowHero] = useState(() => {
+    // Check localStorage to persist hero visibility
+    const saved = localStorage.getItem('hideHero');
+    return saved !== 'true';
+  });
 
   // Track page view on mount
   useEffect(() => {
     trackPageView();
+  }, []);
+
+  const handleCloseHero = useCallback(() => {
+    setShowHero(false);
+    localStorage.setItem('hideHero', 'true');
   }, []);
 
   // Reset to page 1 when filters change
@@ -150,51 +160,62 @@ const Index = () => {
 
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
-      {/* Hero Section - Premium */}
-      <section className="relative py-20 overflow-hidden">
-        {/* Background effects */}
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
-        <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute top-40 right-1/4 w-72 h-72 bg-primary/5 rounded-full blur-3xl animate-pulse delay-1000" />
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8">
-              <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-sm font-medium text-primary">Guia #1 de empresas</span>
-            </div>
-            
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-              Encontre as{' '}
-              <span className="text-gradient">melhores empresas</span>
-            </h1>
-            
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-              Descubra serviços de qualidade com avaliações reais e contato direto via WhatsApp. 
-              Sua próxima escolha certa está aqui.
-            </p>
-            
-            {/* Stats */}
-            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12">
-              <div className="text-center">
-                <p className="text-3xl md:text-4xl font-bold text-gradient">{companies.length}+</p>
-                <p className="text-sm text-muted-foreground mt-1">Empresas</p>
+      {/* Hero Section - Premium (Dismissable) */}
+      {showHero && (
+        <section className="relative py-16 md:py-20 overflow-hidden">
+          {/* Close Button */}
+          <button
+            onClick={handleCloseHero}
+            className="absolute top-4 right-4 md:top-6 md:right-6 z-20 p-2 rounded-full bg-muted/50 hover:bg-muted border border-border/50 transition-all duration-200 hover:scale-110 group"
+            aria-label="Fechar introdução"
+          >
+            <X className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+          </button>
+
+          {/* Background effects */}
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+          <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+          <div className="absolute top-40 right-1/4 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
+          
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="max-w-3xl mx-auto text-center">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6 md:mb-8">
+                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-sm font-medium text-primary">Guia #1 de empresas</span>
               </div>
-              <div className="w-px h-12 bg-border hidden md:block" />
-              <div className="text-center">
-                <p className="text-3xl md:text-4xl font-bold text-gradient">{cities.length}</p>
-                <p className="text-sm text-muted-foreground mt-1">Cidades</p>
-              </div>
-              <div className="w-px h-12 bg-border hidden md:block" />
-              <div className="text-center">
-                <p className="text-3xl md:text-4xl font-bold text-gradient">{segments.length}</p>
-                <p className="text-sm text-muted-foreground mt-1">Categorias</p>
+              
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 md:mb-6">
+                Encontre as{' '}
+                <span className="text-gradient">melhores empresas</span>
+              </h1>
+              
+              <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 md:mb-10 leading-relaxed">
+                Descubra serviços de qualidade com avaliações reais e contato direto via WhatsApp. 
+                Sua próxima escolha certa está aqui.
+              </p>
+              
+              {/* Stats */}
+              <div className="flex flex-wrap items-center justify-center gap-6 md:gap-12">
+                <div className="text-center">
+                  <p className="text-2xl md:text-4xl font-bold text-gradient">{companies.length}+</p>
+                  <p className="text-xs md:text-sm text-muted-foreground mt-1">Empresas</p>
+                </div>
+                <div className="w-px h-10 md:h-12 bg-border" />
+                <div className="text-center">
+                  <p className="text-2xl md:text-4xl font-bold text-gradient">{cities.length}</p>
+                  <p className="text-xs md:text-sm text-muted-foreground mt-1">Cidades</p>
+                </div>
+                <div className="w-px h-10 md:h-12 bg-border" />
+                <div className="text-center">
+                  <p className="text-2xl md:text-4xl font-bold text-gradient">{segments.length}</p>
+                  <p className="text-xs md:text-sm text-muted-foreground mt-1">Categorias</p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       
       <main className="container mx-auto px-4 py-8">
         <Filters

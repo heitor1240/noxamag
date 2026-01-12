@@ -31,7 +31,7 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
     <Link 
       to={companyUrl}
       onClick={handleClick}
-      className="group relative h-[340px] rounded-2xl overflow-hidden cursor-pointer block card-premium"
+      className="group relative h-[340px] rounded-2xl overflow-hidden cursor-pointer block card-premium content-auto"
     >
       {/* Placeholder while loading */}
       {!imageLoaded && (
