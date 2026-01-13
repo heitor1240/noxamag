@@ -114,7 +114,7 @@ const Footer = () => {
             </button>
             
             <p>
-              Desenvolvido com ❤️ por{' '}
+              Desenvolvido com <span className="text-primary">❤️</span> por{' '}
               <a
                 href="https://instagram.com/agenciagv360"
                 target="_blank"
