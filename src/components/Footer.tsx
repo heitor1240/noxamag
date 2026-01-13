@@ -99,7 +99,7 @@ const Footer = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <p>© {new Date().getFullYear()} NoxaMag. Todos os direitos reservados.</p>
             <p>
-              Desenvolvido com ❤️ por{' '}
+              Desenvolvido com <span className="text-primary">❤️</span> por{' '}
               <a
                 href="https://instagram.com/agenciagv360"
                 target="_blank"
