@@ -4,7 +4,8 @@ import CompanyCard from "@/components/CompanyCard";
 import Filters from "@/components/Filters";
 import ScrollToTop from "@/components/ScrollToTop";
 import { trackPageView } from "@/hooks/useAnalytics";
-import { useCompanies } from "@/hooks/useCompanies";
+import { useCompanies, Company } from "@/hooks/useCompanies";
+import { useGeolocation } from "@/hooks/useGeolocation";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Pagination,
@@ -15,8 +16,9 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Helmet } from "react-helmet-async";
-import { Search, X } from "lucide-react";
+import { Search, X, MapPin, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 // Lazy load Footer para melhorar performance inicial
 const Footer = lazy(() => import("@/components/Footer"));
@@ -25,10 +27,21 @@ const CARDS_PER_PAGE = 30;
 
 const Index = () => {
   const { data: companies = [], isLoading } = useCompanies();
+  const { 
+    latitude, 
+    longitude, 
+    loading: geoLoading, 
+    error: geoError,
+    permissionDenied,
+    requestPermission,
+    calculateDistance 
+  } = useGeolocation();
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedSegment, setSelectedSegment] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortByDistance, setSortByDistance] = useState(false);
   const [showHero, setShowHero] = useState(() => {
     // Check localStorage to persist hero visibility
     const saved = localStorage.getItem('hideHero');
@@ -40,10 +53,35 @@ const Index = () => {
     trackPageView();
   }, []);
 
+  // Request geolocation on mount (if not already granted)
+  useEffect(() => {
+    const hasAskedBefore = localStorage.getItem('geoAsked');
+    if (!hasAskedBefore && !latitude) {
+      // Delay to not overwhelm user immediately
+      const timer = setTimeout(() => {
+        requestPermission();
+        localStorage.setItem('geoAsked', 'true');
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [latitude, requestPermission]);
+
+  // Enable sort by distance when location is available
+  useEffect(() => {
+    if (latitude && longitude) {
+      setSortByDistance(true);
+    }
+  }, [latitude, longitude]);
+
   const handleCloseHero = useCallback(() => {
     setShowHero(false);
     localStorage.setItem('hideHero', 'true');
   }, []);
+
+  const handleEnableLocation = useCallback(() => {
+    requestPermission();
+    toast.info("Solicitando permissão de localização...");
+  }, [requestPermission]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -64,7 +102,7 @@ const Index = () => {
   }, [companies]);
 
   const filteredCompanies = useMemo(() => {
-    return companies.filter((company) => {
+    let filtered = companies.filter((company) => {
       const searchLower = searchQuery.toLowerCase();
       const matchesSearch =
         searchQuery === "" ||
@@ -84,7 +122,28 @@ const Index = () => {
 
       return matchesSearch && matchesCity && matchesSegment;
     });
-  }, [companies, searchQuery, selectedCity, selectedSegment]);
+
+    // Sort by distance if location is available
+    if (sortByDistance && latitude && longitude) {
+      filtered = filtered.map(company => {
+        const distance = company.latitude && company.longitude
+          ? calculateDistance(company.latitude, company.longitude)
+          : null;
+        return { ...company, distance };
+      }).sort((a, b) => {
+        // Companies with coordinates come first, sorted by distance
+        if (a.distance !== null && b.distance !== null) {
+          return a.distance - b.distance;
+        }
+        if (a.distance !== null) return -1;
+        if (b.distance !== null) return 1;
+        // Maintain original order for companies without coordinates
+        return 0;
+      }) as Company[];
+    }
+
+    return filtered;
+  }, [companies, searchQuery, selectedCity, selectedSegment, sortByDistance, latitude, longitude, calculateDistance]);
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredCompanies.length / CARDS_PER_PAGE);
@@ -218,15 +277,69 @@ const Index = () => {
       )}
       
       <main className="container mx-auto px-4 py-8">
-        <Filters
-          selectedCity={selectedCity}
-          selectedSegment={selectedSegment}
-          onCityChange={setSelectedCity}
-          onSegmentChange={setSelectedSegment}
-          onClearFilters={handleClearFilters}
-          cities={cities}
-          segments={segments}
-        />
+        {/* Location & Filters Section */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <Filters
+            selectedCity={selectedCity}
+            selectedSegment={selectedSegment}
+            onCityChange={setSelectedCity}
+            onSegmentChange={setSelectedSegment}
+            onClearFilters={handleClearFilters}
+            cities={cities}
+            segments={segments}
+          />
+          
+          {/* Geolocation Toggle */}
+          <div className="flex items-center gap-2">
+            {latitude && longitude ? (
+              <Button
+                variant={sortByDistance ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSortByDistance(!sortByDistance)}
+                className="gap-2"
+              >
+                <Navigation className={`h-4 w-4 ${sortByDistance ? 'animate-pulse' : ''}`} />
+                <span className="hidden sm:inline">
+                  {sortByDistance ? 'Ordenando por proximidade' : 'Ordenar por proximidade'}
+                </span>
+                <span className="sm:hidden">
+                  {sortByDistance ? 'Próximas' : 'Proximidade'}
+                </span>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleEnableLocation}
+                disabled={geoLoading}
+                className="gap-2"
+              >
+                {geoLoading ? (
+                  <>
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                    <span className="hidden sm:inline">Localizando...</span>
+                  </>
+                ) : (
+                  <>
+                    <MapPin className="h-4 w-4" />
+                    <span className="hidden sm:inline">
+                      {permissionDenied ? 'Localização bloqueada' : 'Usar minha localização'}
+                    </span>
+                    <span className="sm:hidden">Localizar</span>
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Location status indicator */}
+        {sortByDistance && latitude && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span>Mostrando empresas mais próximas de você</span>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
