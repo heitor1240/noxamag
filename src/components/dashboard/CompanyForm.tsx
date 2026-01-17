@@ -235,6 +235,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       is_active: company?.is_active ?? true,
       is_24h: false, // Deprecated - now per day
       keywords,
+      latitude: company?.latitude ?? null,
+      longitude: company?.longitude ?? null,
     });
 
     reset();

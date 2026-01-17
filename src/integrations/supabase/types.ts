@@ -53,6 +53,8 @@ export type Database = {
           is_24h: boolean | null
           is_active: boolean | null
           keywords: string[] | null
+          latitude: number | null
+          longitude: number | null
           rating: number
           segment: string
           slug: string
@@ -79,6 +81,8 @@ export type Database = {
           is_24h?: boolean | null
           is_active?: boolean | null
           keywords?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
           rating?: number
           segment: string
           slug: string
@@ -105,6 +109,8 @@ export type Database = {
           is_24h?: boolean | null
           is_active?: boolean | null
           keywords?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
           rating?: number
           segment?: string
           slug?: string

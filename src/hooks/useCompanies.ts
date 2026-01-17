@@ -45,6 +45,8 @@ export interface Company {
   keywords: string[];
   slug: string;
   display_order: number;
+  latitude: number | null;
+  longitude: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -61,6 +63,8 @@ const transformCompany = (data: any): Company => ({
   subcategories: (data.subcategories || []) as string[],
   is_active: data.is_active ?? true,
   is_24h: data.is_24h ?? false,
+  latitude: data.latitude ?? null,
+  longitude: data.longitude ?? null,
 });
 
 export function useCompanies(includeInactive = false) {
