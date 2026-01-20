@@ -125,40 +125,146 @@ const CompanyPage = () => {
   const visibleSubcategories = uniqueSubcategories.slice(0, MAX_VISIBLE_SUBCATEGORIES);
   const hiddenCount = uniqueSubcategories.length - MAX_VISIBLE_SUBCATEGORIES;
 
-  const pageTitle = `${company.title} - ${company.segment} em ${company.city}`;
-  const pageDescription = company.description.length > 155
-    ? company.description.substring(0, 155) + "..."
-    : company.description;
-  const pageUrl = `${window.location.origin}/${slugify(company.title)}/${slugify(company.segment)}/${slugify(company.city)}`;
+  const pageTitle = `${company.title} - ${company.segment} em ${company.city} | NoxaMag`;
+  const pageDescription = company.description.length > 150
+    ? company.description.substring(0, 150) + "... Contato via WhatsApp!"
+    : company.description + " Contato via WhatsApp!";
+  const pageUrl = `https://www.noxamag.com.br/${slugify(company.title)}/${slugify(company.segment)}/${slugify(company.city)}`;
 
-  // Use all subcategories for SEO, even hidden ones
-  const allKeywords = [...(company.keywords || []), ...uniqueSubcategories];
+  // Enhanced keywords for SEO
+  const allKeywords = [
+    company.title,
+    company.segment,
+    company.city,
+    ...(company.keywords || []), 
+    ...uniqueSubcategories,
+    `${company.segment} ${company.city}`,
+    `melhor ${company.segment}`,
+    `${company.segment} perto de mim`
+  ];
   const keywords = allKeywords.join(", ");
+
+  // Schema.org LocalBusiness JSON-LD
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": pageUrl,
+    "name": company.title,
+    "description": company.description,
+    "image": company.image_url,
+    "url": pageUrl,
+    "telephone": company.whatsapp_number,
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": company.city,
+      "addressRegion": company.city,
+      "addressCountry": "BR"
+    },
+    ...(company.latitude && company.longitude && {
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": company.latitude,
+        "longitude": company.longitude
+      }
+    }),
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": company.rating,
+      "bestRating": "5",
+      "worstRating": "1",
+      "reviewCount": "50"
+    },
+    "priceRange": "$$",
+    "openingHoursSpecification": company.is_24h ? {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "00:00",
+      "closes": "23:59"
+    } : undefined,
+    "sameAs": Object.values(company.social_media || {}).filter(Boolean),
+    "potentialAction": {
+      "@type": "CommunicateAction",
+      "target": `https://wa.me/${company.whatsapp_number}`
+    }
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Início",
+        "item": "https://www.noxamag.com.br/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": company.segment,
+        "item": `https://www.noxamag.com.br/?segment=${slugify(company.segment)}`
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": company.city,
+        "item": `https://www.noxamag.com.br/?city=${slugify(company.city)}`
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": company.title,
+        "item": pageUrl
+      }
+    ]
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
+        <html lang="pt-BR" />
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="googlebot" content="index, follow, max-image-preview:large" />
         {keywords && <meta name="keywords" content={keywords} />}
+        
+        {/* Geographic */}
+        <meta name="geo.region" content="BR" />
+        <meta name="geo.placename" content={company.city} />
 
-        {/* Open Graph */}
-        <meta property="og:title" content={pageTitle} />
+        {/* Open Graph - Enhanced */}
+        <meta property="og:title" content={`${company.title} - ${company.segment} ⭐ ${company.rating}/5`} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:image" content={company.image_url} />
+        <meta property="og:image:alt" content={`${company.title} - ${company.segment} em ${company.city}`} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="business.business" />
         <meta property="og:locale" content="pt_BR" />
+        <meta property="og:site_name" content="NoxaMag" />
+        <meta property="business:contact_data:locality" content={company.city} />
+        <meta property="business:contact_data:country_name" content="Brazil" />
 
-        {/* Twitter Card */}
+        {/* Twitter Card - Enhanced */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:site" content="@noxamag" />
+        <meta name="twitter:title" content={`${company.title} - ${company.segment} ⭐`} />
         <meta name="twitter:description" content={pageDescription} />
         <meta name="twitter:image" content={company.image_url} />
+        <meta name="twitter:image:alt" content={company.title} />
 
         {/* Canonical URL */}
         <link rel="canonical" href={pageUrl} />
+        <link rel="alternate" hrefLang="pt-BR" href={pageUrl} />
+        <link rel="alternate" hrefLang="x-default" href={pageUrl} />
+
+        {/* Schema.org Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(localBusinessSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
+        </script>
       </Helmet>
 
       {/* Header */}
