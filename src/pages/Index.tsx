@@ -19,6 +19,9 @@ import { Helmet } from "react-helmet-async";
 import { Search, X, MapPin, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import BannerAd from "@/components/ads/BannerAd";
+import InFeedAd from "@/components/ads/InFeedAd";
+import { AD_SLOTS } from "@/config/adsense";
 
 // Lazy load Footer para melhorar performance inicial
 const Footer = lazy(() => import("@/components/Footer"));
@@ -276,6 +279,11 @@ const Index = () => {
         </section>
       )}
       
+      {/* Top Banner Ad */}
+      <div className="container mx-auto px-4 pt-4">
+        <BannerAd adSlot={AD_SLOTS.HOME_TOP_BANNER} position="top" />
+      </div>
+      
       <main className="container mx-auto px-4 py-8">
         {/* Location & Filters Section */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -381,20 +389,29 @@ const Index = () => {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {paginatedCompanies.map((company) => (
-                <CompanyCard
-                  key={company.id}
-                  id={company.id}
-                  title={company.title}
-                  subtitle={company.subtitle}
-                  imageUrl={company.image_url}
-                  city={company.city}
-                  cities={company.cities}
-                  segment={company.segment}
-                  rating={company.rating}
-                />
+              {paginatedCompanies.map((company, index) => (
+                <>
+                  <CompanyCard
+                    key={company.id}
+                    id={company.id}
+                    title={company.title}
+                    subtitle={company.subtitle}
+                    imageUrl={company.image_url}
+                    city={company.city}
+                    cities={company.cities}
+                    segment={company.segment}
+                    rating={company.rating}
+                  />
+                  {/* In-Feed Ad after every 9 cards */}
+                  {(index + 1) % 9 === 0 && index !== paginatedCompanies.length - 1 && (
+                    <InFeedAd key={`ad-${index}`} adSlot={AD_SLOTS.HOME_IN_FEED} />
+                  )}
+                </>
               ))}
             </div>
+
+            {/* Bottom Banner Ad */}
+            <BannerAd adSlot={AD_SLOTS.HOME_BOTTOM_BANNER} position="bottom" className="mt-8" />
 
             {/* Pagination */}
             {totalPages > 1 && (
