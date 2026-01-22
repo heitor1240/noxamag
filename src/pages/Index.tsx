@@ -389,8 +389,8 @@ const Index = () => {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {paginatedCompanies.map((company, index) => (
-                <>
+              {paginatedCompanies.flatMap((company, index) => {
+                const elements = [
                   <CompanyCard
                     key={company.id}
                     id={company.id}
@@ -402,12 +402,17 @@ const Index = () => {
                     segment={company.segment}
                     rating={company.rating}
                   />
-                  {/* In-Feed Ad after every 9 cards */}
-                  {(index + 1) % 9 === 0 && index !== paginatedCompanies.length - 1 && (
-                    <InFeedAd key={`ad-${index}`} adSlot={AD_SLOTS.HOME_IN_FEED} />
-                  )}
-                </>
-              ))}
+                ];
+                
+                // In-Feed Ad after every 9 cards
+                if ((index + 1) % 9 === 0 && index !== paginatedCompanies.length - 1) {
+                  elements.push(
+                    <InFeedAd key={`ad-${company.id}`} adSlot={AD_SLOTS.HOME_IN_FEED} />
+                  );
+                }
+                
+                return elements;
+              })}
             </div>
 
             {/* Bottom Banner Ad */}
