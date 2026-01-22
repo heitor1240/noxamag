@@ -20,10 +20,20 @@ interface CompanyCardProps {
 
 const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], segment, rating }: CompanyCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
   
   const handleClick = useCallback(() => {
     trackEvent(id, 'card_click');
   }, [id]);
+
+  const handleImageLoad = useCallback(() => {
+    setImageLoaded(true);
+  }, []);
+
+  const handleImageError = useCallback(() => {
+    setImageError(true);
+    setImageLoaded(true);
+  }, []);
 
   const companyUrl = generateCompanyUrl(title, segment, city);
 
@@ -31,7 +41,8 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
     <Link 
       to={companyUrl}
       onClick={handleClick}
-      className="group relative h-[340px] rounded-2xl overflow-hidden cursor-pointer block card-premium content-auto"
+      className="group relative h-[340px] rounded-2xl overflow-hidden cursor-pointer block card-premium"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 340px' }}
     >
       {/* Placeholder while loading */}
       {!imageLoaded && (
@@ -39,16 +50,28 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
       )}
       
       {/* Background Image with lazy loading */}
-      <img
-        src={imageUrl}
-        alt={title}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setImageLoaded(true)}
-        className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-110 ${
-          imageLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {!imageError && (
+        <img
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
+          onLoad={handleImageLoad}
+          onError={handleImageError}
+          className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
+            imageLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{ willChange: 'transform' }}
+        />
+      )}
+      
+      {/* Fallback for broken images */}
+      {imageError && (
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-muted flex items-center justify-center">
+          <span className="text-4xl font-bold text-primary/30">{title.charAt(0)}</span>
+        </div>
+      )}
       
       {/* Premium Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-70 group-hover:opacity-80 transition-opacity duration-300" />
@@ -90,6 +113,16 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
         </div>
       </div>
     </Link>
+  );
+}, (prevProps, nextProps) => {
+  // Custom comparison for better memoization
+  return (
+    prevProps.id === nextProps.id &&
+    prevProps.title === nextProps.title &&
+    prevProps.imageUrl === nextProps.imageUrl &&
+    prevProps.rating === nextProps.rating &&
+    prevProps.city === nextProps.city &&
+    prevProps.segment === nextProps.segment
   );
 });
 
