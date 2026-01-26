@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface NavbarProps {
   searchQuery: string;
@@ -37,7 +38,8 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
           </div>
 
           {/* LINKS */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link to="/sobre">
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-secondary/50">
                 Sobre

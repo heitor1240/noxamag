@@ -6,6 +6,7 @@ import { trackEvent } from "@/hooks/useAnalytics";
 import { generateCompanyUrl } from "@/lib/slugify";
 import { FaWhatsapp } from "react-icons/fa";
 import { CitiesModal } from "./CitiesModal";
+import FavoriteButton from "./FavoriteButton";
 
 interface CompanyCardProps {
   id: string;
@@ -79,6 +80,11 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
       {/* Hover glow effect */}
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-t from-primary/10 to-transparent" />
       
+      {/* Favorite Button */}
+      <div className="absolute top-4 right-4 z-10">
+        <FavoriteButton companyId={id} />
+      </div>
+      
       {/* Content */}
       <div className="relative h-full flex flex-col p-6">
         {/* Top Section - Badge and WhatsApp Icon */}
@@ -86,7 +92,7 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
           <Badge className="bg-primary text-primary-foreground font-semibold shadow-lg shadow-primary/30">
             {segment}
           </Badge>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mr-12">
             <div className="p-2 rounded-full bg-green-500/20 backdrop-blur-sm border border-green-500/30 group-hover:bg-green-500/30 transition-colors">
               <FaWhatsapp className="h-4 w-4 text-green-400" />
             </div>
