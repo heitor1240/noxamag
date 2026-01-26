@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
+import CompanyCardSkeleton from "@/components/CompanyCardSkeleton";
 import Filters from "@/components/Filters";
 import ScrollToTop from "@/components/ScrollToTop";
 import { trackPageView } from "@/hooks/useAnalytics";
 import { useCompanies, Company } from "@/hooks/useCompanies";
 import { useGeolocation } from "@/hooks/useGeolocation";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Pagination,
   PaginationContent,
@@ -351,15 +351,8 @@ const Index = () => {
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="relative h-[320px] rounded-xl overflow-hidden">
-                <Skeleton className="absolute inset-0" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3">
-                  <Skeleton className="h-6 w-1/3" />
-                  <Skeleton className="h-8 w-3/4" />
-                  <Skeleton className="h-4 w-full" />
-                </div>
-              </div>
+            {Array.from({ length: 9 }).map((_, i) => (
+              <CompanyCardSkeleton key={i} />
             ))}
           </div>
         ) : filteredCompanies.length === 0 ? (
