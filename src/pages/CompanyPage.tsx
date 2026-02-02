@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useCompanies } from "@/hooks/useCompanies";
+import { useCompany } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { trackEvent } from "@/hooks/useAnalytics";
 import Footer from "@/components/Footer";
@@ -16,20 +16,10 @@ import { toast } from "sonner";
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 
 const CompanyPage = () => {
-  const { companySlug, segmentSlug, citySlug } = useParams<{
-    companySlug: string;
-    segmentSlug: string;
-    citySlug: string;
-  }>();
+  const { slug } = useParams<{ slug: string }>();
 
-  const { data: companies = [], isLoading } = useCompanies();
-
-  const company = companies.find(
-    (c) =>
-      slugify(c.title) === companySlug &&
-      slugify(c.segment) === segmentSlug &&
-      slugify(c.city) === citySlug
-  );
+  // Use the optimized useCompany hook that fetches by slug
+  const { data: company, isLoading } = useCompany(slug);
 
   useEffect(() => {
     if (company) {

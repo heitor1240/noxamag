@@ -5,19 +5,34 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import Index from "./pages/Index";
-import Dashboard from "./pages/Dashboard";
-import CompanyPage from "./pages/CompanyPage";
-import Auth from "./pages/Auth";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
-import About from "./pages/About";
-import CategoryPage from "./pages/CategoryPage";
-import PrivacyPolicyPopup from "./pages/PrivacyPolicyPopup";
-import TermsOfServicePopup from "./pages/TermsOfServicePopup";
+import { lazy, Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import { ThemeProvider } from "./contexts/ThemeContext";
 
+// Eager load critical pages
+import Index from "./pages/Index";
+
+// Lazy load non-critical pages for better initial load
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const CompanyPage = lazy(() => import("./pages/CompanyPage"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Contact = lazy(() => import("./pages/Contact"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const About = lazy(() => import("./pages/About"));
+const CategoryPage = lazy(() => import("./pages/CategoryPage"));
+const FavoritesPage = lazy(() => import("./pages/FavoritesPage"));
+const PrivacyPolicyPopup = lazy(() => import("./pages/PrivacyPolicyPopup"));
+const TermsOfServicePopup = lazy(() => import("./pages/TermsOfServicePopup"));
+const CookieBanner = lazy(() => import("./components/CookieBanner"));
+
 const queryClient = new QueryClient();
+
+// Loading fallback component
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -27,27 +42,33 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/contato" element={<Contact />} />
-              <Route path="/sobre" element={<About />} />
-              <Route 
-                path="/dashboard" 
-                element={
-                  <ProtectedRoute requireAdmin>
-                    <Dashboard />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route path="/categoria/:segmentSlug/:citySlug" element={<CategoryPage />} />
-              <Route path="/:companySlug/:segmentSlug/:citySlug" element={<CompanyPage />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/contato" element={<Contact />} />
+                <Route path="/sobre" element={<About />} />
+                <Route path="/favoritos" element={<FavoritesPage />} />
+                <Route 
+                  path="/dashboard" 
+                  element={
+                    <ProtectedRoute requireAdmin>
+                      <Dashboard />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route path="/categoria/:segmentSlug/:citySlug" element={<CategoryPage />} />
+                <Route path="/:slug" element={<CompanyPage />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
-          <TermsOfServicePopup />
-          <PrivacyPolicyPopup />
+          <Suspense fallback={null}>
+            <TermsOfServicePopup />
+            <PrivacyPolicyPopup />
+            <CookieBanner />
+          </Suspense>
         </TooltipProvider>
       </AuthProvider>
     </ThemeProvider>
