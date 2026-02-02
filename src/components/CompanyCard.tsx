@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Star, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { trackEvent } from "@/hooks/useAnalytics";
-import { generateCompanyUrl } from "@/lib/slugify";
+import { generateCompanyUrl, slugify } from "@/lib/slugify";
 import { FaWhatsapp } from "react-icons/fa";
 import { CitiesModal } from "./CitiesModal";
 import FavoriteButton from "./FavoriteButton";
@@ -17,11 +17,16 @@ interface CompanyCardProps {
   cities?: string[];
   segment: string;
   rating: number;
+  slug?: string;
 }
 
-const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], segment, rating }: CompanyCardProps) => {
+const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], segment, rating, slug }: CompanyCardProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  
+  // Use slug prop if provided, otherwise generate from title
+  const companySlug = slug || slugify(title);
+  const companyUrl = generateCompanyUrl(companySlug);
   
   const handleClick = useCallback(() => {
     trackEvent(id, 'card_click');
@@ -35,8 +40,6 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
     setImageError(true);
     setImageLoaded(true);
   }, []);
-
-  const companyUrl = generateCompanyUrl(title, segment, city);
 
   return (
     <Link 
@@ -93,8 +96,8 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
             {segment}
           </Badge>
           <div className="flex items-center gap-2 mr-12">
-            <div className="p-2 rounded-full bg-green-500/20 backdrop-blur-sm border border-green-500/30 group-hover:bg-green-500/30 transition-colors">
-              <FaWhatsapp className="h-4 w-4 text-green-400" />
+            <div className="p-2 rounded-full bg-emerald-500/20 backdrop-blur-sm border border-emerald-500/30 group-hover:bg-emerald-500/30 transition-colors">
+              <FaWhatsapp className="h-4 w-4 text-emerald-400" />
             </div>
             <div className="p-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0">
               <ArrowUpRight className="h-4 w-4 text-white" />
@@ -128,7 +131,8 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
     prevProps.imageUrl === nextProps.imageUrl &&
     prevProps.rating === nextProps.rating &&
     prevProps.city === nextProps.city &&
-    prevProps.segment === nextProps.segment
+    prevProps.segment === nextProps.segment &&
+    prevProps.slug === nextProps.slug
   );
 });
 

@@ -1,8 +1,10 @@
-import { Search } from "lucide-react";
+import { Search, Heart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFavorites } from "@/hooks/useFavorites";
 
 interface NavbarProps {
   searchQuery: string;
@@ -10,6 +12,10 @@ interface NavbarProps {
 }
 
 const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
+  const { user } = useAuth();
+  const { data: favorites = [] } = useFavorites();
+  const favoriteCount = favorites.length;
+
   return (
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
       <div className="container mx-auto px-4 py-4">
@@ -40,6 +46,23 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
           {/* LINKS */}
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            
+            {/* Favorites Link */}
+            <Link to="/favoritos">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-muted-foreground hover:text-foreground hover:bg-secondary/50 relative"
+              >
+                <Heart className="h-4 w-4" />
+                {user && favoriteCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs w-5 h-5 rounded-full flex items-center justify-center font-semibold">
+                    {favoriteCount > 9 ? '9+' : favoriteCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
+            
             <Link to="/sobre">
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-secondary/50">
                 Sobre

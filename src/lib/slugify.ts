@@ -15,12 +15,10 @@ export function slugify(text: string): string {
 }
 
 /**
- * Generates the URL path for a company
- * @param title - Company title
- * @param segment - Company segment
- * @param city - Company city
- * @returns URL path in format /{title-slug}/{segment-slug}/{city-slug}
+ * Generates the URL path for a company using only the slug
+ * @param slug - Company slug (unique identifier)
+ * @returns URL path in format /{slug}
  */
-export function generateCompanyUrl(title: string, segment: string, city: string): string {
-  return `/${slugify(title)}/${slugify(segment)}/${slugify(city)}`;
+export function generateCompanyUrl(slug: string): string {
+  return `/${slug}`;
 }

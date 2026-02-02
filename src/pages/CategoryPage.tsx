@@ -189,6 +189,7 @@ const CategoryPage = () => {
                   cities={company.cities}
                   segment={company.segment}
                   rating={company.rating}
+                  slug={company.slug}
                 />
               ))}
             </div>
