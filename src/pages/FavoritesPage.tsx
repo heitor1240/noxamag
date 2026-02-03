@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { motion } from "framer-motion";
 import { Heart, ArrowLeft, LogIn } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -44,7 +45,12 @@ const FavoritesPage = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="min-h-screen bg-background">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="min-h-screen bg-background"
+      >
         <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
         <main className="container mx-auto px-4 py-8">
@@ -155,7 +161,7 @@ const FavoritesPage = () => {
         </main>
 
         <Footer />
-      </div>
+      </motion.div>
     </>
   );
 };

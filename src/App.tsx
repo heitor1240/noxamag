@@ -63,12 +63,12 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            <Suspense fallback={null}>
+              <TermsOfServicePopup />
+              <PrivacyPolicyPopup />
+              <CookieBanner />
+            </Suspense>
           </BrowserRouter>
-          <Suspense fallback={null}>
-            <TermsOfServicePopup />
-            <PrivacyPolicyPopup />
-            <CookieBanner />
-          </Suspense>
         </TooltipProvider>
       </AuthProvider>
     </ThemeProvider>
