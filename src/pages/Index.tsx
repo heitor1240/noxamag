@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from "react";
+import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import CompanyCard from "@/components/CompanyCard";
 import CompanyCardSkeleton from "@/components/CompanyCardSkeleton";

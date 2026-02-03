@@ -1,5 +1,3 @@
-/// <reference lib="webworker" />
-
 const CACHE_NAME = 'noxamag-v1';
 const STATIC_ASSETS = [
   '/',
@@ -8,18 +6,17 @@ const STATIC_ASSETS = [
 ];
 
 // Install event - cache static assets
-self.addEventListener('install', (event: ExtendableEvent) => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(STATIC_ASSETS);
     })
   );
-  // @ts-ignore
   self.skipWaiting();
 });
 
 // Activate event - clean old caches
-self.addEventListener('activate', (event: ExtendableEvent) => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
@@ -29,13 +26,12 @@ self.addEventListener('activate', (event: ExtendableEvent) => {
       );
     })
   );
-  // @ts-ignore
   self.clients.claim();
 });
 
 // Fetch event - network first, fallback to cache
-self.addEventListener('fetch', (event: FetchEvent) => {
-  const { request } = event;
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
   
   // Skip non-GET requests
   if (request.method !== 'GET') return;
@@ -80,10 +76,10 @@ self.addEventListener('fetch', (event: FetchEvent) => {
 });
 
 // Handle push notifications (future feature)
-self.addEventListener('push', (event: PushEvent) => {
-  const data = event.data?.json() ?? {};
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.json() : {};
   const title = data.title || 'NoxaMag';
-  const options: NotificationOptions = {
+  const options = {
     body: data.body || 'Nova atualização disponível!',
     icon: '/noxa-logo.svg',
     badge: '/noxa-logo.svg',
@@ -93,20 +89,17 @@ self.addEventListener('push', (event: PushEvent) => {
     }
   };
 
-  // @ts-ignore
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 // Handle notification click
-self.addEventListener('notificationclick', (event: NotificationEvent) => {
+self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   
-  const url = event.notification.data?.url || '/';
+  const url = event.notification.data ? event.notification.data.url : '/';
   
-  // @ts-ignore
   event.waitUntil(
-    // @ts-ignore
-    self.clients.matchAll({ type: 'window' }).then((clients: WindowClient[]) => {
+    self.clients.matchAll({ type: 'window' }).then((clients) => {
       // Check if already open
       for (const client of clients) {
         if (client.url === url && 'focus' in client) {
@@ -114,13 +107,9 @@ self.addEventListener('notificationclick', (event: NotificationEvent) => {
         }
       }
       // Open new window
-      // @ts-ignore
       if (self.clients.openWindow) {
-        // @ts-ignore
         return self.clients.openWindow(url);
       }
     })
   );
 });
-
-export {};
