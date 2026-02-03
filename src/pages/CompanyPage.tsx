@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,9 @@ import { FaWhatsapp, FaGoogle } from "react-icons/fa";
 import { BusinessHoursModal } from "@/components/BusinessHoursModal";
 import { SocialMediaIcons } from "@/components/SocialMediaIcons";
 import { toast } from "sonner";
+
+// Lazy load map component for better performance
+const CompanyMap = lazy(() => import("@/components/CompanyMap"));
 
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 
@@ -635,6 +638,26 @@ const CompanyPage = () => {
             <h2 className="text-xl font-semibold text-foreground mb-4">Sobre a empresa</h2>
             <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{company.description}</p>
           </div>
+
+          {/* Interactive Map */}
+          {company.latitude && company.longitude && (
+            <div className="mb-8">
+              <h2 className="text-xl font-semibold text-foreground mb-4">Localização</h2>
+              <Suspense fallback={
+                <div className="h-[300px] md:h-[400px] rounded-xl bg-muted animate-pulse flex items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+              }>
+                <CompanyMap
+                  latitude={company.latitude}
+                  longitude={company.longitude}
+                  companyName={company.title}
+                  address={company.address || undefined}
+                  onDirectionsClick={handleDirectionsClick}
+                />
+              </Suspense>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex flex-col gap-4">
