@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Upload, Loader2, Plus, X } from "lucide-react";
+import { Upload, Loader2, Plus, X, MapPin } from "lucide-react";
 import { Company, CompanyInsert, uploadCompanyImage, BusinessHours, SocialMedia, DayHours } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { Badge } from "@/components/ui/badge";
@@ -70,6 +70,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const [newCity, setNewCity] = useState("");
   const [subcategories, setSubcategories] = useState<string[]>([]);
   const [newSubcategory, setNewSubcategory] = useState("");
+  const [latitude, setLatitude] = useState<string>("");
+  const [longitude, setLongitude] = useState<string>("");
 
   const {
     register,
@@ -110,6 +112,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       setKeywords(company?.keywords || []);
       setCities(company?.cities || []);
       setSubcategories(company?.subcategories || []);
+      setLatitude(company?.latitude?.toString() || "");
+      setLongitude(company?.longitude?.toString() || "");
     }
   }, [open, company, reset]);
 
@@ -235,8 +239,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       is_active: company?.is_active ?? true,
       is_24h: false, // Deprecated - now per day
       keywords,
-      latitude: company?.latitude ?? null,
-      longitude: company?.longitude ?? null,
+      latitude: latitude ? parseFloat(latitude) : null,
+      longitude: longitude ? parseFloat(longitude) : null,
     });
 
     reset();
@@ -246,6 +250,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setKeywords([]);
     setCities([]);
     setSubcategories([]);
+    setLatitude("");
+    setLongitude("");
     onOpenChange(false);
   };
 
@@ -257,6 +263,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setKeywords([]);
     setCities([]);
     setSubcategories([]);
+    setLatitude("");
+    setLongitude("");
     onOpenChange(false);
   };
 
@@ -490,6 +498,39 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             {errors.address && (
               <p className="text-xs text-destructive">{errors.address.message}</p>
             )}
+          </div>
+
+          {/* Coordinates */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <Label>Localização no Mapa (opcional)</Label>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="latitude" className="text-sm text-muted-foreground">Latitude</Label>
+                <Input
+                  id="latitude"
+                  type="text"
+                  value={latitude}
+                  onChange={(e) => setLatitude(e.target.value)}
+                  placeholder="Ex: -23.5505"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="longitude" className="text-sm text-muted-foreground">Longitude</Label>
+                <Input
+                  id="longitude"
+                  type="text"
+                  value={longitude}
+                  onChange={(e) => setLongitude(e.target.value)}
+                  placeholder="Ex: -46.6333"
+                />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Dica: Encontre as coordenadas no Google Maps clicando com botão direito no local desejado
+            </p>
           </div>
 
           {/* Website */}
