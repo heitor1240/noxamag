@@ -60,7 +60,6 @@ const CompanyCard = memo(({ id, title, subtitle, imageUrl, city, cities = [], se
           alt={title}
           loading="lazy"
           decoding="async"
-          fetchPriority="low"
           onLoad={handleImageLoad}
           onError={handleImageError}
           className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
