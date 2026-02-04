@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Upload, Loader2, Plus, X, MapPin } from "lucide-react";
+import { Upload, Loader2, Plus, X, MapPin, Search } from "lucide-react";
 import { Company, CompanyInsert, uploadCompanyImage, BusinessHours, SocialMedia, DayHours } from "@/hooks/useCompanies";
 import { slugify } from "@/lib/slugify";
 import { Badge } from "@/components/ui/badge";
@@ -72,6 +72,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const [newSubcategory, setNewSubcategory] = useState("");
   const [latitude, setLatitude] = useState<string>("");
   const [longitude, setLongitude] = useState<string>("");
+  const [isGeocodingLoading, setIsGeocodingLoading] = useState(false);
 
   const {
     register,
@@ -502,9 +503,50 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
 
           {/* Coordinates */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
-              <Label>Localização no Mapa (opcional)</Label>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+                <Label>Localização no Mapa</Label>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const address = watch("address");
+                  if (!address) {
+                    return;
+                  }
+                  setIsGeocodingLoading(true);
+                  try {
+                    const response = await fetch(
+                      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
+                      {
+                        headers: {
+                          'User-Agent': 'NoxaApp/1.0'
+                        }
+                      }
+                    );
+                    const data = await response.json();
+                    if (data && data.length > 0) {
+                      setLatitude(data[0].lat);
+                      setLongitude(data[0].lon);
+                    }
+                  } catch (error) {
+                    console.error("Erro ao buscar coordenadas:", error);
+                  } finally {
+                    setIsGeocodingLoading(false);
+                  }
+                }}
+                disabled={isGeocodingLoading || !watch("address")}
+              >
+                {isGeocodingLoading ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4 mr-2" />
+                )}
+                Buscar do Endereço
+              </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -528,9 +570,11 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 />
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Dica: Encontre as coordenadas no Google Maps clicando com botão direito no local desejado
-            </p>
+            {latitude && longitude && (
+              <p className="text-xs text-primary">
+                ✓ Coordenadas definidas - o mapa será exibido na página da empresa
+              </p>
+            )}
           </div>
 
           {/* Website */}
