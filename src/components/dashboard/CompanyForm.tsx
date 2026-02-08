@@ -73,6 +73,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const [latitude, setLatitude] = useState<string>("");
   const [longitude, setLongitude] = useState<string>("");
   const [isGeocodingLoading, setIsGeocodingLoading] = useState(false);
+  const [geocodingStatus, setGeocodingStatus] = useState<"" | "success" | "not_found" | "error">("");
 
   const {
     register,
@@ -518,22 +519,56 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                     return;
                   }
                   setIsGeocodingLoading(true);
+                  setGeocodingStatus("");
                   try {
-                    const response = await fetch(
-                      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
-                      {
-                        headers: {
-                          'User-Agent': 'NoxaApp/1.0'
-                        }
+                    // Build progressively simpler address variants for better geocoding
+                    const simplifyAddress = (addr: string): string[] => {
+                      const variants: string[] = [];
+                      // Original address
+                      variants.push(addr);
+                      // Remove CEP (Brazilian zip code pattern)
+                      let simplified = addr.replace(/\d{5}-?\d{3}/g, "").trim().replace(/,\s*$/, "");
+                      if (simplified !== addr) variants.push(simplified);
+                      // Remove "N." or "Nº" prefix before numbers
+                      simplified = simplified.replace(/\bN[º.]?\s*/gi, "").trim();
+                      if (!variants.includes(simplified)) variants.push(simplified);
+                      // Remove content after " - " (neighborhood info)
+                      const dashIdx = simplified.indexOf(" - ");
+                      if (dashIdx > 0) {
+                        const withoutNeighborhood = simplified.substring(0, dashIdx).trim();
+                        variants.push(withoutNeighborhood);
                       }
-                    );
-                    const data = await response.json();
-                    if (data && data.length > 0) {
-                      setLatitude(data[0].lat);
-                      setLongitude(data[0].lon);
+                      return variants;
+                    };
+
+                    const variants = simplifyAddress(address);
+                    let found = false;
+
+                    for (const variant of variants) {
+                      const response = await fetch(
+                        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(variant)}&limit=1&countrycodes=br`,
+                        {
+                          headers: {
+                            'User-Agent': 'NoxaApp/1.0'
+                          }
+                        }
+                      );
+                      const data = await response.json();
+                      if (data && data.length > 0) {
+                        setLatitude(data[0].lat);
+                        setLongitude(data[0].lon);
+                        setGeocodingStatus("success");
+                        found = true;
+                        break;
+                      }
+                    }
+
+                    if (!found) {
+                      setGeocodingStatus("not_found");
                     }
                   } catch (error) {
                     console.error("Erro ao buscar coordenadas:", error);
+                    setGeocodingStatus("error");
                   } finally {
                     setIsGeocodingLoading(false);
                   }
@@ -570,7 +605,22 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 />
               </div>
             </div>
-            {latitude && longitude && (
+            {geocodingStatus === "success" && latitude && longitude && (
+              <p className="text-xs text-primary">
+                ✓ Coordenadas encontradas - o mapa será exibido na página da empresa
+              </p>
+            )}
+            {geocodingStatus === "not_found" && (
+              <p className="text-xs text-destructive">
+                ✗ Endereço não encontrado. Tente simplificar o endereço ou insira as coordenadas manualmente.
+              </p>
+            )}
+            {geocodingStatus === "error" && (
+              <p className="text-xs text-destructive">
+                ✗ Erro ao buscar coordenadas. Tente novamente.
+              </p>
+            )}
+            {!geocodingStatus && latitude && longitude && (
               <p className="text-xs text-primary">
                 ✓ Coordenadas definidas - o mapa será exibido na página da empresa
               </p>
