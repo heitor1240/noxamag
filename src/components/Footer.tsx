@@ -1,27 +1,24 @@
-import { Instagram } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Instagram } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
     <footer className="relative mt-20 border-t border-border/50 bg-gradient-to-b from-background to-black/50">
       {/* Glow effect */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-      
+
       <div className="container mx-auto px-4 py-16">
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          
           {/* Brand Section */}
           <div className="md:col-span-2 text-center md:text-left">
             <Link to="/" className="inline-flex items-baseline gap-1 mb-6">
-              <h2 className="text-4xl font-bold tracking-tighter text-foreground">
-                noxa
-              </h2>
+              <h2 className="text-4xl font-bold tracking-tighter text-foreground">noxa</h2>
               <span className="text-sm font-semibold text-muted-foreground -translate-y-1">
                 mag
               </span>
             </Link>
-            
+
             <p className="text-muted-foreground max-w-sm mx-auto md:mx-0 mb-8 leading-relaxed">
               Conectando pessoas às melhores empresas. Qualidade, credibilidade e resultados.
             </p>
@@ -42,20 +39,31 @@ const Footer = () => {
 
           {/* Explore */}
           <div className="text-center md:text-left">
-            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Explore</h4>
+            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">
+              Explore
+            </h4>
             <ul className="space-y-3">
               <li>
-                <Link to="/" className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                <Link
+                  to="/"
+                  className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group"
+                >
                   Início
                 </Link>
               </li>
               <li>
-                <Link to="/sobre" className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                <Link
+                  to="/sobre"
+                  className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group"
+                >
                   Sobre Nós
                 </Link>
               </li>
               <li>
-                <Link to="/contato" className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group">
+                <Link
+                  to="/contato"
+                  className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group"
+                >
                   Contato
                 </Link>
               </li>
@@ -64,13 +72,15 @@ const Footer = () => {
 
           {/* Legal */}
           <div className="text-center md:text-left">
-            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Legal</h4>
+            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">
+              Legal
+            </h4>
             <ul className="space-y-3">
               <li>
                 <button
                   type="button"
                   onClick={() => {
-                    localStorage.removeItem("terms_of_service_consent");
+                    localStorage.removeItem('terms_of_service_consent');
                     window.location.reload();
                   }}
                   className="text-muted-foreground hover:text-primary transition-colors"
@@ -82,7 +92,7 @@ const Footer = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    localStorage.removeItem("privacy_policy_consent");
+                    localStorage.removeItem('privacy_policy_consent');
                     window.location.reload();
                   }}
                   className="text-muted-foreground hover:text-primary transition-colors"

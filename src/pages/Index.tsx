@@ -1,13 +1,13 @@
-import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from "react";
-import { motion } from "framer-motion";
-import Navbar from "@/components/Navbar";
-import CompanyCard from "@/components/CompanyCard";
-import CompanyCardSkeleton from "@/components/CompanyCardSkeleton";
-import Filters from "@/components/Filters";
-import ScrollToTop from "@/components/ScrollToTop";
-import { trackPageView } from "@/hooks/useAnalytics";
-import { useCompanies, Company } from "@/hooks/useCompanies";
-import { useGeolocation } from "@/hooks/useGeolocation";
+import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import Navbar from '@/components/Navbar';
+import CompanyCard from '@/components/CompanyCard';
+import CompanyCardSkeleton from '@/components/CompanyCardSkeleton';
+import Filters from '@/components/Filters';
+import ScrollToTop from '@/components/ScrollToTop';
+import { trackPageView } from '@/hooks/useAnalytics';
+import { useCompanies, Company } from '@/hooks/useCompanies';
+import { useGeolocation } from '@/hooks/useGeolocation';
 import {
   Pagination,
   PaginationContent,
@@ -15,35 +15,35 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination";
-import { Helmet } from "react-helmet-async";
-import { Search, X, MapPin, Navigation } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import BannerAd from "@/components/ads/BannerAd";
-import InFeedAd from "@/components/ads/InFeedAd";
-import { AD_SLOTS } from "@/config/adsense";
+} from '@/components/ui/pagination';
+import { Helmet } from 'react-helmet-async';
+import { Search, X, MapPin, Navigation } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import BannerAd from '@/components/ads/BannerAd';
+import InFeedAd from '@/components/ads/InFeedAd';
+import { AD_SLOTS } from '@/config/adsense';
 
 // Lazy load Footer para melhorar performance inicial
-const Footer = lazy(() => import("@/components/Footer"));
+const Footer = lazy(() => import('@/components/Footer'));
 
 const CARDS_PER_PAGE = 30;
 
 const Index = () => {
   const { data: companies = [], isLoading } = useCompanies();
-  const { 
-    latitude, 
-    longitude, 
-    loading: geoLoading, 
+  const {
+    latitude,
+    longitude,
+    loading: geoLoading,
     error: geoError,
     permissionDenied,
     requestPermission,
-    calculateDistance 
+    calculateDistance,
   } = useGeolocation();
-  
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState("all");
-  const [selectedSegment, setSelectedSegment] = useState("all");
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCity, setSelectedCity] = useState('all');
+  const [selectedSegment, setSelectedSegment] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortByDistance, setSortByDistance] = useState(false);
   const [showHero, setShowHero] = useState(() => {
@@ -84,7 +84,7 @@ const Index = () => {
 
   const handleEnableLocation = useCallback(() => {
     requestPermission();
-    toast.info("Solicitando permissão de localização...");
+    toast.info('Solicitando permissão de localização...');
   }, [requestPermission]);
 
   // Reset to page 1 when filters change
@@ -94,9 +94,9 @@ const Index = () => {
 
   const cities = useMemo(() => {
     const allCities = new Set<string>();
-    companies.forEach(c => {
+    companies.forEach((c) => {
       allCities.add(c.city);
-      if (c.cities) c.cities.forEach(city => allCities.add(city));
+      if (c.cities) c.cities.forEach((city) => allCities.add(city));
     });
     return Array.from(allCities).sort();
   }, [companies]);
@@ -109,45 +109,58 @@ const Index = () => {
     let filtered = companies.filter((company) => {
       const searchLower = searchQuery.toLowerCase();
       const matchesSearch =
-        searchQuery === "" ||
+        searchQuery === '' ||
         company.title.toLowerCase().includes(searchLower) ||
         company.subtitle.toLowerCase().includes(searchLower) ||
         company.description.toLowerCase().includes(searchLower) ||
         company.segment.toLowerCase().includes(searchLower) ||
         company.city.toLowerCase().includes(searchLower) ||
-        (company.keywords || []).some(k => k.toLowerCase().includes(searchLower)) ||
-        (company.subcategories || []).some(s => s.toLowerCase().includes(searchLower)) ||
-        (company.cities || []).some(c => c.toLowerCase().includes(searchLower));
+        (company.keywords || []).some((k) => k.toLowerCase().includes(searchLower)) ||
+        (company.subcategories || []).some((s) => s.toLowerCase().includes(searchLower)) ||
+        (company.cities || []).some((c) => c.toLowerCase().includes(searchLower));
 
-      const matchesCity = selectedCity === "all" || 
-        company.city === selectedCity || 
+      const matchesCity =
+        selectedCity === 'all' ||
+        company.city === selectedCity ||
         (company.cities && company.cities.includes(selectedCity));
-      const matchesSegment = selectedSegment === "all" || company.segment === selectedSegment;
+      const matchesSegment = selectedSegment === 'all' || company.segment === selectedSegment;
 
       return matchesSearch && matchesCity && matchesSegment;
     });
 
     // Sort by distance if location is available
     if (sortByDistance && latitude && longitude) {
-      filtered = filtered.map(company => {
-        const distance = company.latitude && company.longitude
-          ? calculateDistance(company.latitude, company.longitude)
-          : null;
-        return { ...company, distance };
-      }).sort((a, b) => {
-        // Companies with coordinates come first, sorted by distance
-        if (a.distance !== null && b.distance !== null) {
-          return a.distance - b.distance;
-        }
-        if (a.distance !== null) return -1;
-        if (b.distance !== null) return 1;
-        // Maintain original order for companies without coordinates
-        return 0;
-      }) as Company[];
+      filtered = filtered
+        .map((company) => {
+          const distance =
+            company.latitude && company.longitude
+              ? calculateDistance(company.latitude, company.longitude)
+              : null;
+          return { ...company, distance };
+        })
+        .sort((a, b) => {
+          // Companies with coordinates come first, sorted by distance
+          if (a.distance !== null && b.distance !== null) {
+            return a.distance - b.distance;
+          }
+          if (a.distance !== null) return -1;
+          if (b.distance !== null) return 1;
+          // Maintain original order for companies without coordinates
+          return 0;
+        }) as Company[];
     }
 
     return filtered;
-  }, [companies, searchQuery, selectedCity, selectedSegment, sortByDistance, latitude, longitude, calculateDistance]);
+  }, [
+    companies,
+    searchQuery,
+    selectedCity,
+    selectedSegment,
+    sortByDistance,
+    latitude,
+    longitude,
+    calculateDistance,
+  ]);
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredCompanies.length / CARDS_PER_PAGE);
@@ -155,22 +168,22 @@ const Index = () => {
   const paginatedCompanies = filteredCompanies.slice(startIndex, startIndex + CARDS_PER_PAGE);
 
   const handleClearFilters = () => {
-    setSelectedCity("all");
-    setSelectedSegment("all");
-    setSearchQuery("");
+    setSelectedCity('all');
+    setSelectedSegment('all');
+    setSearchQuery('');
     setCurrentPage(1);
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Generate page numbers to display
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     const maxVisiblePages = 5;
-    
+
     if (totalPages <= maxVisiblePages) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
@@ -178,17 +191,17 @@ const Index = () => {
     } else {
       if (currentPage <= 3) {
         for (let i = 1; i <= 4; i++) pages.push(i);
-        pages.push("...");
+        pages.push('...');
         pages.push(totalPages);
       } else if (currentPage >= totalPages - 2) {
         pages.push(1);
-        pages.push("...");
+        pages.push('...');
         for (let i = totalPages - 3; i <= totalPages; i++) pages.push(i);
       } else {
         pages.push(1);
-        pages.push("...");
+        pages.push('...');
         for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
-        pages.push("...");
+        pages.push('...');
         pages.push(totalPages);
       }
     }
@@ -197,24 +210,31 @@ const Index = () => {
 
   // Generate dynamic SEO keywords from companies
   const seoKeywords = useMemo(() => {
-    const cities = [...new Set(companies.map(c => c.city))];
-    const segments = [...new Set(companies.map(c => c.segment))];
+    const cities = [...new Set(companies.map((c) => c.city))];
+    const segments = [...new Set(companies.map((c) => c.segment))];
     return [...segments.slice(0, 10), ...cities.slice(0, 5)].join(', ');
   }, [companies]);
 
-  const hasActiveFilters = selectedCity !== "all" || selectedSegment !== "all" || searchQuery !== "";
+  const hasActiveFilters =
+    selectedCity !== 'all' || selectedSegment !== 'all' || searchQuery !== '';
 
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>NoxaMag - Guia de Empresas e Serviços | Encontre as Melhores Empresas</title>
-        <meta name="description" content={`Encontre ${companies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`} />
+        <meta
+          name="description"
+          content={`Encontre ${companies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`}
+        />
         <meta name="keywords" content={seoKeywords} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta property="og:title" content="NoxaMag - Guia de Empresas e Serviços" />
-        <meta property="og:description" content={`Encontre ${companies.length}+ empresas verificadas com avaliações reais e contato direto via WhatsApp.`} />
+        <meta
+          property="og:description"
+          content={`Encontre ${companies.length}+ empresas verificadas com avaliações reais e contato direto via WhatsApp.`}
+        />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -222,7 +242,7 @@ const Index = () => {
       </Helmet>
 
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-      
+
       {/* Hero Section - Premium (Dismissable) */}
       {showHero && (
         <section className="relative py-16 md:py-20 overflow-hidden">
@@ -239,7 +259,7 @@ const Index = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
           <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
           <div className="absolute top-40 right-1/4 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
-          
+
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-3xl mx-auto text-center">
               {/* Badge */}
@@ -247,21 +267,22 @@ const Index = () => {
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 <span className="text-sm font-medium text-primary">Guia #1 de empresas</span>
               </div>
-              
+
               <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 md:mb-6">
-                Encontre as{' '}
-                <span className="text-gradient">melhores empresas</span>
+                Encontre as <span className="text-gradient">melhores empresas</span>
               </h1>
-              
+
               <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 md:mb-10 leading-relaxed">
-                Descubra serviços de qualidade com avaliações reais e contato direto via WhatsApp. 
+                Descubra serviços de qualidade com avaliações reais e contato direto via WhatsApp.
                 Sua próxima escolha certa está aqui.
               </p>
-              
+
               {/* Stats */}
               <div className="flex flex-wrap items-center justify-center gap-6 md:gap-12">
                 <div className="text-center">
-                  <p className="text-2xl md:text-4xl font-bold text-gradient">{companies.length}+</p>
+                  <p className="text-2xl md:text-4xl font-bold text-gradient">
+                    {companies.length}+
+                  </p>
                   <p className="text-xs md:text-sm text-muted-foreground mt-1">Empresas</p>
                 </div>
                 <div className="w-px h-10 md:h-12 bg-border" />
@@ -279,12 +300,12 @@ const Index = () => {
           </div>
         </section>
       )}
-      
+
       {/* Top Banner Ad */}
       <div className="container mx-auto px-4 pt-4">
         <BannerAd adSlot={AD_SLOTS.HOME_TOP_BANNER} position="top" />
       </div>
-      
+
       <main className="container mx-auto px-4 py-8">
         {/* Location & Filters Section */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -297,12 +318,12 @@ const Index = () => {
             cities={cities}
             segments={segments}
           />
-          
+
           {/* Geolocation Toggle */}
           <div className="flex items-center gap-2">
             {latitude && longitude ? (
               <Button
-                variant={sortByDistance ? "default" : "outline"}
+                variant={sortByDistance ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSortByDistance(!sortByDistance)}
                 className="gap-2"
@@ -311,9 +332,7 @@ const Index = () => {
                 <span className="hidden sm:inline">
                   {sortByDistance ? 'Ordenando por proximidade' : 'Ordenar por proximidade'}
                 </span>
-                <span className="sm:hidden">
-                  {sortByDistance ? 'Próximas' : 'Proximidade'}
-                </span>
+                <span className="sm:hidden">{sortByDistance ? 'Próximas' : 'Proximidade'}</span>
               </Button>
             ) : (
               <Button
@@ -364,8 +383,8 @@ const Index = () => {
             <h2 className="text-xl font-semibold mb-2">Nenhuma empresa encontrada</h2>
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
               {hasActiveFilters
-                ? "Tente ajustar os filtros ou buscar por outro termo"
-                : "Ainda não há empresas cadastradas"}
+                ? 'Tente ajustar os filtros ou buscar por outro termo'
+                : 'Ainda não há empresas cadastradas'}
             </p>
             {hasActiveFilters && (
               <Button variant="outline" onClick={handleClearFilters}>
@@ -378,7 +397,8 @@ const Index = () => {
             {/* Results count when filtered */}
             {hasActiveFilters && (
               <p className="text-sm text-muted-foreground mb-4">
-                {filteredCompanies.length} {filteredCompanies.length === 1 ? "resultado encontrado" : "resultados encontrados"}
+                {filteredCompanies.length}{' '}
+                {filteredCompanies.length === 1 ? 'resultado encontrado' : 'resultados encontrados'}
               </p>
             )}
 
@@ -396,16 +416,16 @@ const Index = () => {
                     segment={company.segment}
                     rating={company.rating}
                     slug={company.slug}
-                  />
+                  />,
                 ];
-                
+
                 // In-Feed Ad after every 9 cards
                 if ((index + 1) % 9 === 0 && index !== paginatedCompanies.length - 1) {
                   elements.push(
-                    <InFeedAd key={`ad-${company.id}`} adSlot={AD_SLOTS.HOME_IN_FEED} />
+                    <InFeedAd key={`ad-${company.id}`} adSlot={AD_SLOTS.HOME_IN_FEED} />,
                   );
                 }
-                
+
                 return elements;
               })}
             </div>
@@ -421,14 +441,16 @@ const Index = () => {
                     <PaginationItem>
                       <PaginationPrevious
                         onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
-                        className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        className={
+                          currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+                        }
                         aria-disabled={currentPage === 1}
                       />
                     </PaginationItem>
-                    
+
                     {getPageNumbers().map((page, index) => (
                       <PaginationItem key={index}>
-                        {page === "..." ? (
+                        {page === '...' ? (
                           <span className="px-4 py-2 text-muted-foreground">...</span>
                         ) : (
                           <PaginationLink
@@ -436,26 +458,34 @@ const Index = () => {
                             isActive={currentPage === page}
                             className="cursor-pointer"
                             aria-label={`Página ${page}`}
-                            aria-current={currentPage === page ? "page" : undefined}
+                            aria-current={currentPage === page ? 'page' : undefined}
                           >
                             {page}
                           </PaginationLink>
                         )}
                       </PaginationItem>
                     ))}
-                    
+
                     <PaginationItem>
                       <PaginationNext
-                        onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
-                        className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        onClick={() =>
+                          currentPage < totalPages && handlePageChange(currentPage + 1)
+                        }
+                        className={
+                          currentPage === totalPages
+                            ? 'pointer-events-none opacity-50'
+                            : 'cursor-pointer'
+                        }
                         aria-disabled={currentPage === totalPages}
                       />
                     </PaginationItem>
                   </PaginationContent>
                 </Pagination>
-                
+
                 <p className="text-center text-sm text-muted-foreground mt-4">
-                  Mostrando {startIndex + 1} - {Math.min(startIndex + CARDS_PER_PAGE, filteredCompanies.length)} de {filteredCompanies.length} empresas
+                  Mostrando {startIndex + 1} -{' '}
+                  {Math.min(startIndex + CARDS_PER_PAGE, filteredCompanies.length)} de{' '}
+                  {filteredCompanies.length} empresas
                 </p>
               </nav>
             )}

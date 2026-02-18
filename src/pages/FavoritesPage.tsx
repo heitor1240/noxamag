@@ -1,33 +1,33 @@
-import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
-import { Heart, ArrowLeft, LogIn } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import CompanyCard from "@/components/CompanyCard";
-import CompanyCardSkeleton from "@/components/CompanyCardSkeleton";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/contexts/AuthContext";
-import { useFavorites } from "@/hooks/useFavorites";
-import { useCompanies } from "@/hooks/useCompanies";
-import { useState } from "react";
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { motion } from 'framer-motion';
+import { Heart, ArrowLeft, LogIn } from 'lucide-react';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import CompanyCard from '@/components/CompanyCard';
+import CompanyCardSkeleton from '@/components/CompanyCardSkeleton';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { useFavorites } from '@/hooks/useFavorites';
+import { useCompanies } from '@/hooks/useCompanies';
+import { useState } from 'react';
 
 const FavoritesPage = () => {
   const { user, loading: authLoading } = useAuth();
   const { data: favorites = [], isLoading: favoritesLoading } = useFavorites();
   const { data: companies = [], isLoading: companiesLoading } = useCompanies();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
 
   const isLoading = authLoading || favoritesLoading || companiesLoading;
 
   // Get favorite company IDs
-  const favoriteCompanyIds = new Set(favorites.map(f => f.company_id));
-  
+  const favoriteCompanyIds = new Set(favorites.map((f) => f.company_id));
+
   // Filter companies to only show favorites
-  const favoriteCompanies = companies.filter(c => favoriteCompanyIds.has(c.id));
+  const favoriteCompanies = companies.filter((c) => favoriteCompanyIds.has(c.id));
 
   // Apply search filter
-  const filteredCompanies = favoriteCompanies.filter(company => {
+  const filteredCompanies = favoriteCompanies.filter((company) => {
     if (!searchQuery) return true;
     const searchLower = searchQuery.toLowerCase();
     return (
@@ -45,7 +45,7 @@ const FavoritesPage = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
@@ -67,12 +67,12 @@ const FavoritesPage = () => {
               <div className="p-2 rounded-full bg-primary/10">
                 <Heart className="w-6 h-6 text-primary" />
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-                Meus Favoritos
-              </h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground">Meus Favoritos</h1>
             </div>
             <p className="text-muted-foreground">
-              {user ? `${favoriteCompanies.length} empresas salvas` : "Faça login para ver seus favoritos"}
+              {user
+                ? `${favoriteCompanies.length} empresas salvas`
+                : 'Faça login para ver seus favoritos'}
             </p>
           </div>
 
@@ -112,9 +112,7 @@ const FavoritesPage = () => {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-6">
                 <Heart className="w-8 h-8 text-muted-foreground" />
               </div>
-              <h2 className="text-xl font-semibold text-foreground mb-2">
-                Nenhum favorito ainda
-              </h2>
+              <h2 className="text-xl font-semibold text-foreground mb-2">Nenhum favorito ainda</h2>
               <p className="text-muted-foreground mb-6 max-w-md mx-auto">
                 Explore empresas e clique no coração para salvá-las como favoritas.
               </p>
@@ -130,10 +128,8 @@ const FavoritesPage = () => {
               <h2 className="text-xl font-semibold text-foreground mb-2">
                 Nenhum resultado encontrado
               </h2>
-              <p className="text-muted-foreground mb-6">
-                Tente buscar por outro termo.
-              </p>
-              <Button variant="outline" onClick={() => setSearchQuery("")}>
+              <p className="text-muted-foreground mb-6">Tente buscar por outro termo.</p>
+              <Button variant="outline" onClick={() => setSearchQuery('')}>
                 Limpar busca
               </Button>
             </div>

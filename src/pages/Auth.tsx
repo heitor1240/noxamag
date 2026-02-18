@@ -19,7 +19,7 @@ export default function Auth() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  
+
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -33,7 +33,7 @@ export default function Auth() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
-    
+
     // Validate inputs
     const result = authSchema.safeParse({ email, password });
     if (!result.success) {
@@ -47,12 +47,10 @@ export default function Auth() {
     }
 
     setLoading(true);
-    
+
     try {
-      const { error } = isLogin 
-        ? await signIn(email, password)
-        : await signUp(email, password);
-      
+      const { error } = isLogin ? await signIn(email, password) : await signUp(email, password);
+
       if (error) {
         let message = error.message;
         if (error.message.includes('Invalid login credentials')) {
@@ -62,7 +60,7 @@ export default function Auth() {
         } else if (error.message.includes('Email not confirmed')) {
           message = 'Por favor, confirme seu email';
         }
-        
+
         toast({
           title: 'Erro',
           description: message,
@@ -92,13 +90,11 @@ export default function Auth() {
           Voltar
         </Button>
       </div>
-      
+
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-sm space-y-6">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-white">
-              {isLogin ? 'Entrar' : 'Criar conta'}
-            </h1>
+            <h1 className="text-2xl font-bold text-white">{isLogin ? 'Entrar' : 'Criar conta'}</h1>
             <p className="text-white/60 mt-2">
               {isLogin ? 'Acesse o painel de analytics' : 'Crie sua conta para acessar'}
             </p>
@@ -106,7 +102,9 @@ export default function Auth() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-white">Email</Label>
+              <Label htmlFor="email" className="text-white">
+                Email
+              </Label>
               <Input
                 id="email"
                 type="email"
@@ -116,13 +114,13 @@ export default function Auth() {
                 className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
                 disabled={loading}
               />
-              {errors.email && (
-                <p className="text-red-400 text-sm">{errors.email}</p>
-              )}
+              {errors.email && <p className="text-red-400 text-sm">{errors.email}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-white">Senha</Label>
+              <Label htmlFor="password" className="text-white">
+                Senha
+              </Label>
               <Input
                 id="password"
                 type="password"
@@ -132,9 +130,7 @@ export default function Auth() {
                 className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
                 disabled={loading}
               />
-              {errors.password && (
-                <p className="text-red-400 text-sm">{errors.password}</p>
-              )}
+              {errors.password && <p className="text-red-400 text-sm">{errors.password}</p>}
             </div>
 
             <Button

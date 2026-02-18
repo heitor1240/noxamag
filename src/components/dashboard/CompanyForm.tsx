@@ -1,42 +1,44 @@
-import React, { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
+import React, { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Upload, Loader2, Plus, X, MapPin, Search } from 'lucide-react';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Upload, Loader2, Plus, X, MapPin, Search } from "lucide-react";
-import { Company, CompanyInsert, uploadCompanyImage, BusinessHours, SocialMedia, DayHours } from "@/hooks/useCompanies";
-import { slugify } from "@/lib/slugify";
-import { Badge } from "@/components/ui/badge";
+  Company,
+  CompanyInsert,
+  uploadCompanyImage,
+  BusinessHours,
+  SocialMedia,
+  DayHours,
+} from '@/hooks/useCompanies';
+import { slugify } from '@/lib/slugify';
+import { Badge } from '@/components/ui/badge';
 
 const companySchema = z.object({
-  title: z.string().min(3, "Nome deve ter no mínimo 3 caracteres").max(100),
-  subtitle: z.string().min(3, "Subtítulo deve ter no mínimo 3 caracteres").max(200),
-  description: z.string().min(10, "Descrição deve ter no mínimo 10 caracteres").max(2000),
-  whatsapp_number: z.string().min(10, "Número inválido").max(20),
-  city: z.string().min(2, "Cidade é obrigatória").max(100),
-  segment: z.string().min(2, "Segmento é obrigatório").max(100),
-  subcategory: z.string().max(100).optional().or(z.literal("")),
-  website_url: z.string().url("URL inválida").optional().or(z.literal("")),
-  google_review_url: z.string().url("URL inválida").optional().or(z.literal("")),
-  address: z.string().max(300).optional().or(z.literal("")),
+  title: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres').max(100),
+  subtitle: z.string().min(3, 'Subtítulo deve ter no mínimo 3 caracteres').max(200),
+  description: z.string().min(10, 'Descrição deve ter no mínimo 10 caracteres').max(2000),
+  whatsapp_number: z.string().min(10, 'Número inválido').max(20),
+  city: z.string().min(2, 'Cidade é obrigatória').max(100),
+  segment: z.string().min(2, 'Segmento é obrigatório').max(100),
+  subcategory: z.string().max(100).optional().or(z.literal('')),
+  website_url: z.string().url('URL inválida').optional().or(z.literal('')),
+  google_review_url: z.string().url('URL inválida').optional().or(z.literal('')),
+  address: z.string().max(300).optional().or(z.literal('')),
   rating: z.number().min(1).max(5),
-  facebook: z.string().url("URL inválida").optional().or(z.literal("")),
-  instagram: z.string().url("URL inválida").optional().or(z.literal("")),
-  linkedin: z.string().url("URL inválida").optional().or(z.literal("")),
-  youtube: z.string().url("URL inválida").optional().or(z.literal("")),
-  tiktok: z.string().url("URL inválida").optional().or(z.literal("")),
-  pinterest: z.string().url("URL inválida").optional().or(z.literal("")),
+  facebook: z.string().url('URL inválida').optional().or(z.literal('')),
+  instagram: z.string().url('URL inválida').optional().or(z.literal('')),
+  linkedin: z.string().url('URL inválida').optional().or(z.literal('')),
+  youtube: z.string().url('URL inválida').optional().or(z.literal('')),
+  tiktok: z.string().url('URL inválida').optional().or(z.literal('')),
+  pinterest: z.string().url('URL inválida').optional().or(z.literal('')),
 });
 
 type FormData = z.infer<typeof companySchema>;
@@ -50,30 +52,38 @@ interface CompanyFormProps {
 }
 
 const dayNames: Record<string, string> = {
-  monday: "Segunda",
-  tuesday: "Terça",
-  wednesday: "Quarta",
-  thursday: "Quinta",
-  friday: "Sexta",
-  saturday: "Sábado",
-  sunday: "Domingo",
+  monday: 'Segunda',
+  tuesday: 'Terça',
+  wednesday: 'Quarta',
+  thursday: 'Quinta',
+  friday: 'Sexta',
+  saturday: 'Sábado',
+  sunday: 'Domingo',
 };
 
-export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }: CompanyFormProps) {
+export function CompanyForm({
+  open,
+  onOpenChange,
+  company,
+  onSubmit,
+  isLoading,
+}: CompanyFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [businessHours, setBusinessHours] = useState<BusinessHours>({});
   const [keywords, setKeywords] = useState<string[]>([]);
-  const [newKeyword, setNewKeyword] = useState("");
+  const [newKeyword, setNewKeyword] = useState('');
   const [cities, setCities] = useState<string[]>([]);
-  const [newCity, setNewCity] = useState("");
+  const [newCity, setNewCity] = useState('');
   const [subcategories, setSubcategories] = useState<string[]>([]);
-  const [newSubcategory, setNewSubcategory] = useState("");
-  const [latitude, setLatitude] = useState<string>("");
-  const [longitude, setLongitude] = useState<string>("");
+  const [newSubcategory, setNewSubcategory] = useState('');
+  const [latitude, setLatitude] = useState<string>('');
+  const [longitude, setLongitude] = useState<string>('');
   const [isGeocodingLoading, setIsGeocodingLoading] = useState(false);
-  const [geocodingStatus, setGeocodingStatus] = useState<"" | "success" | "not_found" | "error">("");
+  const [geocodingStatus, setGeocodingStatus] = useState<'' | 'success' | 'not_found' | 'error'>(
+    '',
+  );
 
   const {
     register,
@@ -90,23 +100,23 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   useEffect(() => {
     if (open) {
       reset({
-        title: company?.title || "",
-        subtitle: company?.subtitle || "",
-        description: company?.description || "",
-        whatsapp_number: company?.whatsapp_number || "",
-        city: company?.city || "",
-        segment: company?.segment || "",
-        subcategory: company?.subcategory || "",
-        website_url: company?.website_url || "",
-        google_review_url: company?.google_review_url || "",
-        address: company?.address || "",
+        title: company?.title || '',
+        subtitle: company?.subtitle || '',
+        description: company?.description || '',
+        whatsapp_number: company?.whatsapp_number || '',
+        city: company?.city || '',
+        segment: company?.segment || '',
+        subcategory: company?.subcategory || '',
+        website_url: company?.website_url || '',
+        google_review_url: company?.google_review_url || '',
+        address: company?.address || '',
         rating: company?.rating || 5,
-        facebook: company?.social_media?.facebook || "",
-        instagram: company?.social_media?.instagram || "",
-        linkedin: company?.social_media?.linkedin || "",
-        youtube: company?.social_media?.youtube || "",
-        tiktok: company?.social_media?.tiktok || "",
-        pinterest: company?.social_media?.pinterest || "",
+        facebook: company?.social_media?.facebook || '',
+        instagram: company?.social_media?.instagram || '',
+        linkedin: company?.social_media?.linkedin || '',
+        youtube: company?.social_media?.youtube || '',
+        tiktok: company?.social_media?.tiktok || '',
+        pinterest: company?.social_media?.pinterest || '',
       });
       setImagePreview(company?.image_url || null);
       setImageFile(null);
@@ -114,12 +124,12 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
       setKeywords(company?.keywords || []);
       setCities(company?.cities || []);
       setSubcategories(company?.subcategories || []);
-      setLatitude(company?.latitude?.toString() || "");
-      setLongitude(company?.longitude?.toString() || "");
+      setLatitude(company?.latitude?.toString() || '');
+      setLongitude(company?.longitude?.toString() || '');
     }
   }, [open, company, reset]);
 
-  const rating = watch("rating");
+  const rating = watch('rating');
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -134,7 +144,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const handleAddKeyword = () => {
     if (newKeyword.trim() && !keywords.includes(newKeyword.trim())) {
       setKeywords([...keywords, newKeyword.trim()]);
-      setNewKeyword("");
+      setNewKeyword('');
     }
   };
 
@@ -145,7 +155,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const handleAddCity = () => {
     if (newCity.trim() && !cities.includes(newCity.trim())) {
       setCities([...cities, newCity.trim()]);
-      setNewCity("");
+      setNewCity('');
     }
   };
 
@@ -156,7 +166,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const handleAddSubcategory = () => {
     if (newSubcategory.trim() && !subcategories.includes(newSubcategory.trim())) {
       setSubcategories([...subcategories, newSubcategory.trim()]);
-      setNewSubcategory("");
+      setNewSubcategory('');
     }
   };
 
@@ -164,9 +174,9 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setSubcategories(subcategories.filter((s) => s !== subcategory));
   };
 
-  const handleBusinessHourChange = (day: string, field: "open" | "close", value: string) => {
+  const handleBusinessHourChange = (day: string, field: 'open' | 'close', value: string) => {
     setBusinessHours((prev) => {
-      const currentDay = prev[day] || { open: "08:00", close: "18:00" };
+      const currentDay = prev[day] || { open: '08:00', close: '18:00' };
       return {
         ...prev,
         [day]: { ...currentDay, [field]: value, is24h: false },
@@ -177,13 +187,13 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   const handleDayToggle = (day: string, enabled: boolean) => {
     setBusinessHours((prev) => ({
       ...prev,
-      [day]: enabled ? { open: "08:00", close: "18:00" } : null,
+      [day]: enabled ? { open: '08:00', close: '18:00' } : null,
     }));
   };
 
   const handleDay24hToggle = (day: string, is24h: boolean) => {
     setBusinessHours((prev) => {
-      const currentDay = prev[day] || { open: "08:00", close: "18:00" };
+      const currentDay = prev[day] || { open: '08:00', close: '18:00' };
       return {
         ...prev,
         [day]: { ...currentDay, is24h },
@@ -192,14 +202,14 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
   };
 
   const handleFormSubmit = async (data: FormData) => {
-    let imageUrl = company?.image_url || "";
-    
+    let imageUrl = company?.image_url || '';
+
     if (imageFile) {
       setUploadingImage(true);
       try {
         imageUrl = await uploadCompanyImage(imageFile);
       } catch (error) {
-        console.error("Error uploading image:", error);
+        console.error('Error uploading image:', error);
         return;
       } finally {
         setUploadingImage(false);
@@ -211,7 +221,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     }
 
     const slug = company?.slug || slugify(data.title);
-    
+
     const socialMedia: SocialMedia = {};
     if (data.facebook) socialMedia.facebook = data.facebook;
     if (data.instagram) socialMedia.instagram = data.instagram;
@@ -219,14 +229,14 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     if (data.youtube) socialMedia.youtube = data.youtube;
     if (data.tiktok) socialMedia.tiktok = data.tiktok;
     if (data.pinterest) socialMedia.pinterest = data.pinterest;
-    
+
     await onSubmit({
       title: data.title,
       subtitle: data.subtitle,
       description: data.description,
       whatsapp_number: data.whatsapp_number,
       city: data.city,
-      cities: cities.length > 0 ? cities : (data.city ? [data.city] : []),
+      cities: cities.length > 0 ? cities : data.city ? [data.city] : [],
       segment: data.segment,
       subcategory: data.subcategory || null,
       subcategories,
@@ -252,8 +262,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setKeywords([]);
     setCities([]);
     setSubcategories([]);
-    setLatitude("");
-    setLongitude("");
+    setLatitude('');
+    setLongitude('');
     onOpenChange(false);
   };
 
@@ -265,8 +275,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     setKeywords([]);
     setCities([]);
     setSubcategories([]);
-    setLatitude("");
-    setLongitude("");
+    setLatitude('');
+    setLongitude('');
     onOpenChange(false);
   };
 
@@ -274,9 +284,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {company ? "Editar Empresa" : "Nova Empresa"}
-          </DialogTitle>
+          <DialogTitle>{company ? 'Editar Empresa' : 'Nova Empresa'}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
@@ -302,9 +310,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                   onChange={handleImageChange}
                   className="max-w-[250px]"
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  PNG, JPG até 5MB
-                </p>
+                <p className="text-xs text-muted-foreground mt-1">PNG, JPG até 5MB</p>
               </div>
             </div>
             {!imagePreview && !company && (
@@ -315,14 +321,8 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
           {/* Title */}
           <div className="space-y-2">
             <Label htmlFor="title">Nome da Empresa</Label>
-            <Input
-              id="title"
-              {...register("title")}
-              placeholder="Ex: Desentupidora São Paulo"
-            />
-            {errors.title && (
-              <p className="text-xs text-destructive">{errors.title.message}</p>
-            )}
+            <Input id="title" {...register('title')} placeholder="Ex: Desentupidora São Paulo" />
+            {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
           </div>
 
           {/* Subtitle */}
@@ -330,7 +330,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label htmlFor="subtitle">Subtítulo</Label>
             <Input
               id="subtitle"
-              {...register("subtitle")}
+              {...register('subtitle')}
               placeholder="Ex: Especialistas em Desentupimento 24h"
             />
             {errors.subtitle && (
@@ -343,7 +343,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label htmlFor="description">Descrição</Label>
             <Textarea
               id="description"
-              {...register("description")}
+              {...register('description')}
               placeholder="Descreva os serviços da empresa..."
               rows={4}
             />
@@ -357,24 +357,14 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             {/* City */}
             <div className="space-y-2">
               <Label htmlFor="city">Cidade Principal</Label>
-              <Input
-                id="city"
-                {...register("city")}
-                placeholder="Ex: São Paulo"
-              />
-              {errors.city && (
-                <p className="text-xs text-destructive">{errors.city.message}</p>
-              )}
+              <Input id="city" {...register('city')} placeholder="Ex: São Paulo" />
+              {errors.city && <p className="text-xs text-destructive">{errors.city.message}</p>}
             </div>
 
             {/* Segment */}
             <div className="space-y-2">
               <Label htmlFor="segment">Segmento</Label>
-              <Input
-                id="segment"
-                {...register("segment")}
-                placeholder="Ex: Desentupidora"
-              />
+              <Input id="segment" {...register('segment')} placeholder="Ex: Desentupidora" />
               {errors.segment && (
                 <p className="text-xs text-destructive">{errors.segment.message}</p>
               )}
@@ -390,7 +380,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 onChange={(e) => setNewCity(e.target.value)}
                 placeholder="Ex: Guarulhos"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === 'Enter') {
                     e.preventDefault();
                     handleAddCity();
                   }
@@ -421,11 +411,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
           {/* Subcategory */}
           <div className="space-y-2">
             <Label htmlFor="subcategory">Subcategoria Principal (opcional)</Label>
-            <Input
-              id="subcategory"
-              {...register("subcategory")}
-              placeholder="Ex: Pet Shop"
-            />
+            <Input id="subcategory" {...register('subcategory')} placeholder="Ex: Pet Shop" />
             {errors.subcategory && (
               <p className="text-xs text-destructive">{errors.subcategory.message}</p>
             )}
@@ -440,7 +426,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 onChange={(e) => setNewSubcategory(e.target.value)}
                 placeholder="Ex: Banho e Tosa, Clínica Veterinária"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === 'Enter') {
                     e.preventDefault();
                     handleAddSubcategory();
                   }
@@ -456,11 +442,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             {subcategories.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {subcategories.map((sub, idx) => (
-                  <Badge 
-                    key={sub} 
-                    variant={idx < 3 ? "secondary" : "outline"} 
-                    className="gap-1"
-                  >
+                  <Badge key={sub} variant={idx < 3 ? 'secondary' : 'outline'} className="gap-1">
                     {sub}
                     {idx >= 3 && <span className="text-xs">(oculta)</span>}
                     <button
@@ -481,7 +463,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label htmlFor="whatsapp_number">WhatsApp</Label>
             <Input
               id="whatsapp_number"
-              {...register("whatsapp_number")}
+              {...register('whatsapp_number')}
               placeholder="Ex: 5511999999999"
             />
             {errors.whatsapp_number && (
@@ -494,12 +476,10 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label htmlFor="address">Endereço (para "Como Chegar")</Label>
             <Input
               id="address"
-              {...register("address")}
+              {...register('address')}
               placeholder="Ex: Rua das Flores, 123 - Centro, São Paulo"
             />
-            {errors.address && (
-              <p className="text-xs text-destructive">{errors.address.message}</p>
-            )}
+            {errors.address && <p className="text-xs text-destructive">{errors.address.message}</p>}
           </div>
 
           {/* Coordinates */}
@@ -514,12 +494,12 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 variant="outline"
                 size="sm"
                 onClick={async () => {
-                  const address = watch("address");
+                  const address = watch('address');
                   if (!address) {
                     return;
                   }
                   setIsGeocodingLoading(true);
-                  setGeocodingStatus("");
+                  setGeocodingStatus('');
                   try {
                     // Build progressively simpler address variants for better geocoding
                     const simplifyAddress = (addr: string): string[] => {
@@ -527,13 +507,16 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                       // Original address
                       variants.push(addr);
                       // Remove CEP (Brazilian zip code pattern)
-                      let simplified = addr.replace(/\d{5}-?\d{3}/g, "").trim().replace(/,\s*$/, "");
+                      let simplified = addr
+                        .replace(/\d{5}-?\d{3}/g, '')
+                        .trim()
+                        .replace(/,\s*$/, '');
                       if (simplified !== addr) variants.push(simplified);
                       // Remove "N." or "Nº" prefix before numbers
-                      simplified = simplified.replace(/\bN[º.]?\s*/gi, "").trim();
+                      simplified = simplified.replace(/\bN[º.]?\s*/gi, '').trim();
                       if (!variants.includes(simplified)) variants.push(simplified);
                       // Remove content after " - " (neighborhood info)
-                      const dashIdx = simplified.indexOf(" - ");
+                      const dashIdx = simplified.indexOf(' - ');
                       if (dashIdx > 0) {
                         const withoutNeighborhood = simplified.substring(0, dashIdx).trim();
                         variants.push(withoutNeighborhood);
@@ -549,31 +532,31 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(variant)}&limit=1&countrycodes=br`,
                         {
                           headers: {
-                            'User-Agent': 'NoxaApp/1.0'
-                          }
-                        }
+                            'User-Agent': 'NoxaApp/1.0',
+                          },
+                        },
                       );
                       const data = await response.json();
                       if (data && data.length > 0) {
                         setLatitude(data[0].lat);
                         setLongitude(data[0].lon);
-                        setGeocodingStatus("success");
+                        setGeocodingStatus('success');
                         found = true;
                         break;
                       }
                     }
 
                     if (!found) {
-                      setGeocodingStatus("not_found");
+                      setGeocodingStatus('not_found');
                     }
                   } catch (error) {
-                    console.error("Erro ao buscar coordenadas:", error);
-                    setGeocodingStatus("error");
+                    console.error('Erro ao buscar coordenadas:', error);
+                    setGeocodingStatus('error');
                   } finally {
                     setIsGeocodingLoading(false);
                   }
                 }}
-                disabled={isGeocodingLoading || !watch("address")}
+                disabled={isGeocodingLoading || !watch('address')}
               >
                 {isGeocodingLoading ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -585,7 +568,9 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="latitude" className="text-sm text-muted-foreground">Latitude</Label>
+                <Label htmlFor="latitude" className="text-sm text-muted-foreground">
+                  Latitude
+                </Label>
                 <Input
                   id="latitude"
                   type="text"
@@ -595,7 +580,9 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="longitude" className="text-sm text-muted-foreground">Longitude</Label>
+                <Label htmlFor="longitude" className="text-sm text-muted-foreground">
+                  Longitude
+                </Label>
                 <Input
                   id="longitude"
                   type="text"
@@ -605,17 +592,18 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 />
               </div>
             </div>
-            {geocodingStatus === "success" && latitude && longitude && (
+            {geocodingStatus === 'success' && latitude && longitude && (
               <p className="text-xs text-primary">
                 ✓ Coordenadas encontradas - o mapa será exibido na página da empresa
               </p>
             )}
-            {geocodingStatus === "not_found" && (
+            {geocodingStatus === 'not_found' && (
               <p className="text-xs text-destructive">
-                ✗ Endereço não encontrado. Tente simplificar o endereço ou insira as coordenadas manualmente.
+                ✗ Endereço não encontrado. Tente simplificar o endereço ou insira as coordenadas
+                manualmente.
               </p>
             )}
-            {geocodingStatus === "error" && (
+            {geocodingStatus === 'error' && (
               <p className="text-xs text-destructive">
                 ✗ Erro ao buscar coordenadas. Tente novamente.
               </p>
@@ -632,7 +620,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label htmlFor="website_url">Site (opcional)</Label>
             <Input
               id="website_url"
-              {...register("website_url")}
+              {...register('website_url')}
               placeholder="https://exemplo.com"
             />
             {errors.website_url && (
@@ -645,7 +633,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label htmlFor="google_review_url">Link de Avaliação no Google (opcional)</Label>
             <Input
               id="google_review_url"
-              {...register("google_review_url")}
+              {...register('google_review_url')}
               placeholder="https://g.page/r/..."
             />
             {errors.google_review_url && (
@@ -658,50 +646,58 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label>Redes Sociais (opcional)</Label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="facebook" className="text-sm text-muted-foreground">Facebook</Label>
+                <Label htmlFor="facebook" className="text-sm text-muted-foreground">
+                  Facebook
+                </Label>
                 <Input
                   id="facebook"
-                  {...register("facebook")}
+                  {...register('facebook')}
                   placeholder="https://facebook.com/..."
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="instagram" className="text-sm text-muted-foreground">Instagram</Label>
+                <Label htmlFor="instagram" className="text-sm text-muted-foreground">
+                  Instagram
+                </Label>
                 <Input
                   id="instagram"
-                  {...register("instagram")}
+                  {...register('instagram')}
                   placeholder="https://instagram.com/..."
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="linkedin" className="text-sm text-muted-foreground">LinkedIn</Label>
+                <Label htmlFor="linkedin" className="text-sm text-muted-foreground">
+                  LinkedIn
+                </Label>
                 <Input
                   id="linkedin"
-                  {...register("linkedin")}
+                  {...register('linkedin')}
                   placeholder="https://linkedin.com/..."
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="youtube" className="text-sm text-muted-foreground">YouTube</Label>
+                <Label htmlFor="youtube" className="text-sm text-muted-foreground">
+                  YouTube
+                </Label>
                 <Input
                   id="youtube"
-                  {...register("youtube")}
+                  {...register('youtube')}
                   placeholder="https://youtube.com/..."
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="tiktok" className="text-sm text-muted-foreground">TikTok</Label>
-                <Input
-                  id="tiktok"
-                  {...register("tiktok")}
-                  placeholder="https://tiktok.com/..."
-                />
+                <Label htmlFor="tiktok" className="text-sm text-muted-foreground">
+                  TikTok
+                </Label>
+                <Input id="tiktok" {...register('tiktok')} placeholder="https://tiktok.com/..." />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pinterest" className="text-sm text-muted-foreground">Pinterest</Label>
+                <Label htmlFor="pinterest" className="text-sm text-muted-foreground">
+                  Pinterest
+                </Label>
                 <Input
                   id="pinterest"
-                  {...register("pinterest")}
+                  {...register('pinterest')}
                   placeholder="https://pinterest.com/..."
                 />
               </div>
@@ -716,7 +712,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 const dayHours = businessHours[day];
                 const isEnabled = dayHours !== null && dayHours !== undefined;
                 const is24h = dayHours?.is24h || false;
-                
+
                 return (
                   <div key={day} className="space-y-2 p-3 border rounded-lg">
                     <div className="flex items-center justify-between">
@@ -741,15 +737,15 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                       <div className="flex items-center gap-2 pl-10">
                         <Input
                           type="time"
-                          value={dayHours?.open || "08:00"}
-                          onChange={(e) => handleBusinessHourChange(day, "open", e.target.value)}
+                          value={dayHours?.open || '08:00'}
+                          onChange={(e) => handleBusinessHourChange(day, 'open', e.target.value)}
                           className="w-28"
                         />
                         <span className="text-muted-foreground">às</span>
                         <Input
                           type="time"
-                          value={dayHours?.close || "18:00"}
-                          onChange={(e) => handleBusinessHourChange(day, "close", e.target.value)}
+                          value={dayHours?.close || '18:00'}
+                          onChange={(e) => handleBusinessHourChange(day, 'close', e.target.value)}
                           className="w-28"
                         />
                       </div>
@@ -769,7 +765,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
                 onChange={(e) => setNewKeyword(e.target.value)}
                 placeholder="Ex: desentupidora 24h"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === 'Enter') {
                     e.preventDefault();
                     handleAddKeyword();
                   }
@@ -802,7 +798,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             <Label>Avaliação: {rating?.toFixed(1)}</Label>
             <Slider
               value={[rating || 5]}
-              onValueChange={([value]) => setValue("rating", value)}
+              onValueChange={([value]) => setValue('rating', value)}
               min={1}
               max={5}
               step={0.1}
@@ -817,7 +813,7 @@ export function CompanyForm({ open, onOpenChange, company, onSubmit, isLoading }
             </Button>
             <Button type="submit" disabled={isLoading || uploadingImage}>
               {(isLoading || uploadingImage) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {company ? "Salvar Alterações" : "Criar Empresa"}
+              {company ? 'Salvar Alterações' : 'Criar Empresa'}
             </Button>
           </div>
         </form>

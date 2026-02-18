@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from 'react';
 
 export interface GeolocationState {
   latitude: number | null;
@@ -14,12 +14,7 @@ export interface UseGeolocationReturn extends GeolocationState {
 }
 
 // Haversine formula to calculate distance between two points
-function haversineDistance(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number
-): number {
+function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Earth's radius in kilometers
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
@@ -46,7 +41,7 @@ export function useGeolocation(): UseGeolocationReturn {
     if (!navigator.geolocation) {
       setState((prev) => ({
         ...prev,
-        error: "Geolocalização não suportada pelo navegador",
+        error: 'Geolocalização não suportada pelo navegador',
         loading: false,
       }));
       return;
@@ -65,27 +60,27 @@ export function useGeolocation(): UseGeolocationReturn {
         });
         // Save to localStorage for persistence
         localStorage.setItem(
-          "userLocation",
+          'userLocation',
           JSON.stringify({
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
-          })
+          }),
         );
       },
       (error) => {
-        let errorMessage = "Erro ao obter localização";
+        let errorMessage = 'Erro ao obter localização';
         let permissionDenied = false;
 
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage = "Permissão de localização negada";
+            errorMessage = 'Permissão de localização negada';
             permissionDenied = true;
             break;
           case error.POSITION_UNAVAILABLE:
-            errorMessage = "Localização indisponível";
+            errorMessage = 'Localização indisponível';
             break;
           case error.TIMEOUT:
-            errorMessage = "Tempo esgotado ao obter localização";
+            errorMessage = 'Tempo esgotado ao obter localização';
             break;
         }
 
@@ -101,13 +96,13 @@ export function useGeolocation(): UseGeolocationReturn {
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 300000, // 5 minutes cache
-      }
+      },
     );
   }, []);
 
   // Try to load from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem("userLocation");
+    const saved = localStorage.getItem('userLocation');
     if (saved) {
       try {
         const { latitude, longitude } = JSON.parse(saved);
@@ -129,7 +124,7 @@ export function useGeolocation(): UseGeolocationReturn {
       }
       return haversineDistance(state.latitude, state.longitude, lat, lng);
     },
-    [state.latitude, state.longitude]
+    [state.latitude, state.longitude],
   );
 
   return {

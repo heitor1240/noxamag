@@ -1,8 +1,8 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Star, ExternalLink } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
-import { trackEvent, generateCompanyId } from "@/hooks/useAnalytics";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Star, ExternalLink } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
+import { trackEvent, generateCompanyId } from '@/hooks/useAnalytics';
 
 interface CompanyDialogProps {
   open: boolean;
@@ -27,21 +27,18 @@ const CompanyDialog = ({
   whatsappNumber,
   websiteUrl,
 }: CompanyDialogProps) => {
-  const whatsappUrl = `https://wa.me/55${whatsappNumber.replace(/\D/g, "")}`;
-  const hasWebsite = websiteUrl && websiteUrl.trim() !== "";
+  const whatsappUrl = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}`;
+  const hasWebsite = websiteUrl && websiteUrl.trim() !== '';
   const companyId = generateCompanyId(title);
 
   const handleWhatsAppClick = () => {
     trackEvent(companyId, 'whatsapp_click');
-    window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, '_blank');
   };
 
   const handleWebsiteClick = () => {
     trackEvent(companyId, 'website_click');
-    window.open(
-      websiteUrl!.startsWith("http") ? websiteUrl! : `https://${websiteUrl!}`,
-      "_blank"
-    );
+    window.open(websiteUrl!.startsWith('http') ? websiteUrl! : `https://${websiteUrl!}`, '_blank');
   };
 
   return (
@@ -67,7 +64,7 @@ const CompanyDialog = ({
                 <Star
                   key={star}
                   className={`h-5 w-5 ${
-                    star <= rating ? "fill-yellow-500 text-yellow-500" : "fill-muted text-muted"
+                    star <= rating ? 'fill-yellow-500 text-yellow-500' : 'fill-muted text-muted'
                   }`}
                 />
               ))}
@@ -82,7 +79,11 @@ const CompanyDialog = ({
           </div>
 
           {/* Botões de Ação */}
-          <div className={hasWebsite ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "grid grid-cols-1 gap-4"}>
+          <div
+            className={
+              hasWebsite ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4'
+            }
+          >
             {/* WhatsApp - SEM NENHUMA BORDA BRANCA */}
             <Button
               onClick={handleWhatsAppClick}

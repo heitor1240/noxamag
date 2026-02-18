@@ -1,13 +1,13 @@
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { X, Cookie, Shield } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { X, Cookie, Shield } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const CookieBanner = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem("cookieConsent");
+    const consent = localStorage.getItem('cookieConsent');
     if (!consent) {
       // Delay showing the banner for better UX
       const timer = setTimeout(() => setIsVisible(true), 1500);
@@ -16,22 +16,28 @@ const CookieBanner = () => {
   }, []);
 
   const handleAcceptAll = () => {
-    localStorage.setItem("cookieConsent", JSON.stringify({
-      essential: true,
-      analytics: true,
-      marketing: true,
-      timestamp: Date.now()
-    }));
+    localStorage.setItem(
+      'cookieConsent',
+      JSON.stringify({
+        essential: true,
+        analytics: true,
+        marketing: true,
+        timestamp: Date.now(),
+      }),
+    );
     setIsVisible(false);
   };
 
   const handleAcceptEssential = () => {
-    localStorage.setItem("cookieConsent", JSON.stringify({
-      essential: true,
-      analytics: false,
-      marketing: false,
-      timestamp: Date.now()
-    }));
+    localStorage.setItem(
+      'cookieConsent',
+      JSON.stringify({
+        essential: true,
+        analytics: false,
+        marketing: false,
+        timestamp: Date.now(),
+      }),
+    );
     setIsVisible(false);
   };
 
@@ -61,25 +67,23 @@ const CookieBanner = () => {
               <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 shrink-0">
                 <Cookie className="h-6 w-6 text-primary" />
               </div>
-              
+
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <Shield className="h-4 w-4 text-primary sm:hidden" />
-                  <h3 className="font-semibold text-foreground">
-                    Sua privacidade importa
-                  </h3>
+                  <h3 className="font-semibold text-foreground">Sua privacidade importa</h3>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Usamos cookies para melhorar sua experiência, analisar o tráfego do site e personalizar conteúdo. 
-                  Ao clicar em "Aceitar todos", você concorda com nossa{" "}
-                  <Link 
-                    to="/privacidade" 
+                  Usamos cookies para melhorar sua experiência, analisar o tráfego do site e
+                  personalizar conteúdo. Ao clicar em "Aceitar todos", você concorda com nossa{' '}
+                  <Link
+                    to="/privacidade"
                     className="text-primary hover:underline font-medium"
                     onClick={(e) => e.stopPropagation()}
                   >
                     Política de Privacidade
-                  </Link>
-                  {" "}em conformidade com a LGPD.
+                  </Link>{' '}
+                  em conformidade com a LGPD.
                 </p>
               </div>
             </div>
@@ -94,11 +98,7 @@ const CookieBanner = () => {
               >
                 Somente essenciais
               </Button>
-              <Button
-                size="sm"
-                onClick={handleAcceptAll}
-                className="order-1 sm:order-2"
-              >
+              <Button size="sm" onClick={handleAcceptAll} className="order-1 sm:order-2">
                 Aceitar todos
               </Button>
             </div>

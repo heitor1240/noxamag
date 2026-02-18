@@ -1,5 +1,5 @@
-import { motion, Transition, Variants } from "framer-motion";
-import { ReactNode } from "react";
+import { motion, Transition, Variants } from 'framer-motion';
+import { ReactNode } from 'react';
 
 interface PageTransitionProps {
   children: ReactNode;
@@ -21,8 +21,8 @@ const pageVariants: Variants = {
 };
 
 const pageTransition: Transition = {
-  type: "tween",
-  ease: "anticipate" as const,
+  type: 'tween',
+  ease: 'anticipate' as const,
   duration: 0.4,
 };
 

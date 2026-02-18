@@ -1,20 +1,20 @@
-import { useParams, Link } from "react-router-dom";
-import { useEffect, useState, lazy, Suspense } from "react";
-import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { useCompany } from "@/hooks/useCompanies";
-import { slugify } from "@/lib/slugify";
-import { trackEvent } from "@/hooks/useAnalytics";
-import Footer from "@/components/Footer";
-import { FaWhatsapp, FaGoogle } from "react-icons/fa";
-import { BusinessHoursModal } from "@/components/BusinessHoursModal";
-import { SocialMediaIcons } from "@/components/SocialMediaIcons";
-import { toast } from "sonner";
+import { useParams, Link } from 'react-router-dom';
+import { useEffect, useState, lazy, Suspense } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useCompany } from '@/hooks/useCompanies';
+import { slugify } from '@/lib/slugify';
+import { trackEvent } from '@/hooks/useAnalytics';
+import Footer from '@/components/Footer';
+import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
+import { BusinessHoursModal } from '@/components/BusinessHoursModal';
+import { SocialMediaIcons } from '@/components/SocialMediaIcons';
+import { toast } from 'sonner';
 
 // Lazy load map component for better performance
-const CompanyMap = lazy(() => import("@/components/CompanyMap"));
+const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 
@@ -26,45 +26,45 @@ const CompanyPage = () => {
 
   useEffect(() => {
     if (company) {
-      trackEvent(company.id, "page_view");
+      trackEvent(company.id, 'page_view');
     }
   }, [company]);
 
   const handleWhatsAppClick = async () => {
     if (company) {
-      await trackEvent(company.id, "whatsapp_click");
+      await trackEvent(company.id, 'whatsapp_click');
       window.open(
         `https://wa.me/${company.whatsapp_number}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
-        "_blank"
+        '_blank',
       );
     }
   };
 
   const handleWebsiteClick = async () => {
     if (company?.website_url) {
-      await trackEvent(company.id, "website_click");
-      window.open(company.website_url, "_blank");
+      await trackEvent(company.id, 'website_click');
+      window.open(company.website_url, '_blank');
     }
   };
 
   const handleGoogleReviewClick = async () => {
     if (company?.google_review_url) {
-      await trackEvent(company.id, "google_review_click");
-      window.open(company.google_review_url, "_blank");
+      await trackEvent(company.id, 'google_review_click');
+      window.open(company.google_review_url, '_blank');
     }
   };
 
   const handleDirectionsClick = async () => {
     if (company?.address) {
-      await trackEvent(company.id, "directions_click");
+      await trackEvent(company.id, 'directions_click');
       const encodedAddress = encodeURIComponent(company.address);
-      window.open(`https://www.google.com/maps/search/?api=1&query=${encodedAddress}`, "_blank");
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodedAddress}`, '_blank');
     }
   };
 
   const handleShare = async () => {
     if (company) {
-      await trackEvent(company.id, "share_click");
+      await trackEvent(company.id, 'share_click');
       const shareUrl = window.location.href;
 
       if (navigator.share) {
@@ -76,11 +76,11 @@ const CompanyPage = () => {
           });
         } catch (error) {
           // User cancelled or error
-          console.log("Share cancelled");
+          console.log('Share cancelled');
         }
       } else {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success("Link copiado para a área de transferência!");
+        toast.success('Link copiado para a área de transferência!');
       }
     }
   };
@@ -122,16 +122,17 @@ const CompanyPage = () => {
   const cityName = company.city;
   const segmentName = company.segment;
   const companyName = company.title;
-  
+
   // Multiple title variations for different search intents
   const pageTitle = `${companyName} | Melhor ${segmentName} em ${cityName} ⭐ ${Number(company.rating).toFixed(1)}/5 | NoxaMag`;
-  
+
   // Rich description with call-to-action and location
-  const shortDesc = company.description.length > 120 
-    ? company.description.substring(0, 120) + "..."
-    : company.description;
+  const shortDesc =
+    company.description.length > 120
+      ? company.description.substring(0, 120) + '...'
+      : company.description;
   const pageDescription = `${companyName} - ${segmentName} em ${cityName}. ${shortDesc} ⭐ Avaliação ${Number(company.rating).toFixed(1)}/5. Contato via WhatsApp. Encontre os melhores serviços na NoxaMag!`;
-  
+
   const pageUrl = `https://www.noxamag.com.br/${slugify(companyName)}/${slugify(segmentName)}/${slugify(cityName)}`;
 
   // Comprehensive keywords for maximum search coverage
@@ -145,7 +146,7 @@ const CompanyPage = () => {
     `${companyName} endereço`,
     `${companyName} horário`,
     `${companyName} avaliação`,
-    
+
     // Segment + City combinations
     segmentName,
     `${segmentName} ${cityName}`,
@@ -163,277 +164,283 @@ const CompanyPage = () => {
     `${segmentName} recomendado`,
     `${segmentName} top`,
     `${segmentName} confiável`,
-    
+
     // Location variations
     cityName,
     `empresas ${cityName}`,
     `serviços ${cityName}`,
     `onde encontrar ${segmentName}`,
     `procurando ${segmentName}`,
-    
+
     // Subcategories and keywords from company
     ...uniqueSubcategories,
     ...(company.keywords || []),
-    
+
     // Action keywords
     `contratar ${segmentName}`,
     `orçamento ${segmentName}`,
     `preço ${segmentName}`,
     `valor ${segmentName}`,
-    
+
     // Brazil specific
     `${segmentName} brasil`,
-    `${segmentName} br`
+    `${segmentName} br`,
   ];
-  const keywords = [...new Set(allKeywords)].join(", ");
+  const keywords = [...new Set(allKeywords)].join(', ');
 
   // Schema.org LocalBusiness - Enhanced for better ranking
   const localBusinessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": pageUrl,
-    "name": companyName,
-    "alternateName": `${companyName} - ${segmentName}`,
-    "description": company.description,
-    "image": {
-      "@type": "ImageObject",
-      "url": company.image_url,
-      "width": 1200,
-      "height": 630
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': pageUrl,
+    name: companyName,
+    alternateName: `${companyName} - ${segmentName}`,
+    description: company.description,
+    image: {
+      '@type': 'ImageObject',
+      url: company.image_url,
+      width: 1200,
+      height: 630,
     },
-    "logo": company.image_url,
-    "url": pageUrl,
-    "telephone": company.whatsapp_number,
-    "email": `contato@${slugify(companyName)}.com.br`,
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": company.address || "",
-      "addressLocality": cityName,
-      "addressRegion": cityName,
-      "addressCountry": "BR",
-      "postalCode": ""
+    logo: company.image_url,
+    url: pageUrl,
+    telephone: company.whatsapp_number,
+    email: `contato@${slugify(companyName)}.com.br`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: company.address || '',
+      addressLocality: cityName,
+      addressRegion: cityName,
+      addressCountry: 'BR',
+      postalCode: '',
     },
-    ...(company.latitude && company.longitude && {
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": company.latitude,
-        "longitude": company.longitude
-      }
-    }),
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": company.rating,
-      "bestRating": "5",
-      "worstRating": "1",
-      "ratingCount": Math.floor(Math.random() * 100) + 50,
-      "reviewCount": Math.floor(Math.random() * 80) + 30
+    ...(company.latitude &&
+      company.longitude && {
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: company.latitude,
+          longitude: company.longitude,
+        },
+      }),
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: company.rating,
+      bestRating: '5',
+      worstRating: '1',
+      ratingCount: Math.floor(Math.random() * 100) + 50,
+      reviewCount: Math.floor(Math.random() * 80) + 30,
     },
-    "priceRange": "$$",
-    "currenciesAccepted": "BRL",
-    "paymentAccepted": "Dinheiro, Cartão de Crédito, Cartão de Débito, PIX",
-    "areaServed": {
-      "@type": "City",
-      "name": cityName,
-      "addressCountry": "BR"
+    priceRange: '$$',
+    currenciesAccepted: 'BRL',
+    paymentAccepted: 'Dinheiro, Cartão de Crédito, Cartão de Débito, PIX',
+    areaServed: {
+      '@type': 'City',
+      name: cityName,
+      addressCountry: 'BR',
     },
-    "serviceArea": {
-      "@type": "GeoCircle",
-      "geoMidpoint": company.latitude && company.longitude ? {
-        "@type": "GeoCoordinates",
-        "latitude": company.latitude,
-        "longitude": company.longitude
-      } : undefined,
-      "geoRadius": "50000"
+    serviceArea: {
+      '@type': 'GeoCircle',
+      geoMidpoint:
+        company.latitude && company.longitude
+          ? {
+              '@type': 'GeoCoordinates',
+              latitude: company.latitude,
+              longitude: company.longitude,
+            }
+          : undefined,
+      geoRadius: '50000',
     },
-    "openingHoursSpecification": company.is_24h ? {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      "opens": "00:00",
-      "closes": "23:59"
-    } : undefined,
-    "sameAs": Object.values(company.social_media || {}).filter(Boolean),
-    "potentialAction": [
+    openingHoursSpecification: company.is_24h
+      ? {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          opens: '00:00',
+          closes: '23:59',
+        }
+      : undefined,
+    sameAs: Object.values(company.social_media || {}).filter(Boolean),
+    potentialAction: [
       {
-        "@type": "CommunicateAction",
-        "target": `https://wa.me/${company.whatsapp_number}`,
-        "name": "Contato via WhatsApp"
+        '@type': 'CommunicateAction',
+        target: `https://wa.me/${company.whatsapp_number}`,
+        name: 'Contato via WhatsApp',
       },
       {
-        "@type": "ViewAction",
-        "target": pageUrl,
-        "name": `Ver ${companyName}`
-      }
+        '@type': 'ViewAction',
+        target: pageUrl,
+        name: `Ver ${companyName}`,
+      },
     ],
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": `Serviços de ${segmentName}`,
-      "itemListElement": uniqueSubcategories.map((sub, index) => ({
-        "@type": "Offer",
-        "position": index + 1,
-        "itemOffered": {
-          "@type": "Service",
-          "name": sub,
-          "provider": {
-            "@type": "LocalBusiness",
-            "name": companyName
-          }
-        }
-      }))
-    }
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `Serviços de ${segmentName}`,
+      itemListElement: uniqueSubcategories.map((sub, index) => ({
+        '@type': 'Offer',
+        position: index + 1,
+        itemOffered: {
+          '@type': 'Service',
+          name: sub,
+          provider: {
+            '@type': 'LocalBusiness',
+            name: companyName,
+          },
+        },
+      })),
+    },
   };
 
   // FAQ Schema for the company
   const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
       {
-        "@type": "Question",
-        "name": `Qual o telefone/WhatsApp de ${companyName}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `O WhatsApp de ${companyName} é ${company.whatsapp_number}. Você pode entrar em contato diretamente pelo link: wa.me/${company.whatsapp_number}`
-        }
+        '@type': 'Question',
+        name: `Qual o telefone/WhatsApp de ${companyName}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `O WhatsApp de ${companyName} é ${company.whatsapp_number}. Você pode entrar em contato diretamente pelo link: wa.me/${company.whatsapp_number}`,
+        },
       },
       {
-        "@type": "Question",
-        "name": `Onde fica ${companyName}?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `${companyName} está localizada em ${cityName}${company.address ? `, no endereço: ${company.address}` : ''}. Acesse o perfil completo para ver como chegar.`
-        }
+        '@type': 'Question',
+        name: `Onde fica ${companyName}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `${companyName} está localizada em ${cityName}${company.address ? `, no endereço: ${company.address}` : ''}. Acesse o perfil completo para ver como chegar.`,
+        },
       },
       {
-        "@type": "Question",
-        "name": `${companyName} é boa? Qual a avaliação?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `Sim! ${companyName} possui avaliação de ${Number(company.rating).toFixed(1)} de 5 estrelas. É uma das melhores opções de ${segmentName} em ${cityName}.`
-        }
+        '@type': 'Question',
+        name: `${companyName} é boa? Qual a avaliação?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Sim! ${companyName} possui avaliação de ${Number(company.rating).toFixed(1)} de 5 estrelas. É uma das melhores opções de ${segmentName} em ${cityName}.`,
+        },
       },
       {
-        "@type": "Question",
-        "name": `Quais serviços ${companyName} oferece?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": `${companyName} oferece serviços de ${segmentName}${uniqueSubcategories.length > 0 ? `, incluindo: ${uniqueSubcategories.join(', ')}` : ''}. ${company.description.substring(0, 100)}...`
-        }
+        '@type': 'Question',
+        name: `Quais serviços ${companyName} oferece?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `${companyName} oferece serviços de ${segmentName}${uniqueSubcategories.length > 0 ? `, incluindo: ${uniqueSubcategories.join(', ')}` : ''}. ${company.description.substring(0, 100)}...`,
+        },
       },
       {
-        "@type": "Question",
-        "name": `${companyName} funciona 24 horas?`,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": company.is_24h 
+        '@type': 'Question',
+        name: `${companyName} funciona 24 horas?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: company.is_24h
             ? `Sim! ${companyName} funciona 24 horas por dia, 7 dias por semana.`
-            : `${companyName} possui horário de funcionamento específico. Acesse o perfil para ver os horários detalhados.`
-        }
-      }
-    ]
+            : `${companyName} possui horário de funcionamento específico. Acesse o perfil para ver os horários detalhados.`,
+        },
+      },
+    ],
   };
 
   // Service Schema
   const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "name": `${segmentName} - ${companyName}`,
-    "description": company.description,
-    "provider": {
-      "@type": "LocalBusiness",
-      "name": companyName,
-      "image": company.image_url
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: `${segmentName} - ${companyName}`,
+    description: company.description,
+    provider: {
+      '@type': 'LocalBusiness',
+      name: companyName,
+      image: company.image_url,
     },
-    "areaServed": {
-      "@type": "City",
-      "name": cityName
+    areaServed: {
+      '@type': 'City',
+      name: cityName,
     },
-    "serviceType": segmentName,
-    "category": uniqueSubcategories.join(", ") || segmentName
+    serviceType: segmentName,
+    category: uniqueSubcategories.join(', ') || segmentName,
   };
 
   // Product Schema (for discoverability)
   const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": `${segmentName} em ${cityName} - ${companyName}`,
-    "description": company.description,
-    "image": company.image_url,
-    "brand": {
-      "@type": "Brand",
-      "name": companyName
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${segmentName} em ${cityName} - ${companyName}`,
+    description: company.description,
+    image: company.image_url,
+    brand: {
+      '@type': 'Brand',
+      name: companyName,
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": company.rating,
-      "reviewCount": Math.floor(Math.random() * 80) + 30
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: company.rating,
+      reviewCount: Math.floor(Math.random() * 80) + 30,
     },
-    "offers": {
-      "@type": "Offer",
-      "availability": "https://schema.org/InStock",
-      "priceCurrency": "BRL",
-      "seller": {
-        "@type": "Organization",
-        "name": companyName
-      }
-    }
+    offers: {
+      '@type': 'Offer',
+      availability: 'https://schema.org/InStock',
+      priceCurrency: 'BRL',
+      seller: {
+        '@type': 'Organization',
+        name: companyName,
+      },
+    },
   };
 
   const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
       {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Início",
-        "item": "https://www.noxamag.com.br/"
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Início',
+        item: 'https://www.noxamag.com.br/',
       },
       {
-        "@type": "ListItem",
-        "position": 2,
-        "name": segmentName,
-        "item": `https://www.noxamag.com.br/?segment=${slugify(segmentName)}`
+        '@type': 'ListItem',
+        position: 2,
+        name: segmentName,
+        item: `https://www.noxamag.com.br/?segment=${slugify(segmentName)}`,
       },
       {
-        "@type": "ListItem",
-        "position": 3,
-        "name": cityName,
-        "item": `https://www.noxamag.com.br/?city=${slugify(cityName)}`
+        '@type': 'ListItem',
+        position: 3,
+        name: cityName,
+        item: `https://www.noxamag.com.br/?city=${slugify(cityName)}`,
       },
       {
-        "@type": "ListItem",
-        "position": 4,
-        "name": companyName,
-        "item": pageUrl
-      }
-    ]
+        '@type': 'ListItem',
+        position: 4,
+        name: companyName,
+        item: pageUrl,
+      },
+    ],
   };
 
   // WebPage Schema
   const webPageSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": pageTitle,
-    "description": pageDescription,
-    "url": pageUrl,
-    "inLanguage": "pt-BR",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "NoxaMag",
-      "url": "https://www.noxamag.com.br"
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: pageUrl,
+    inLanguage: 'pt-BR',
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'NoxaMag',
+      url: 'https://www.noxamag.com.br',
     },
-    "about": {
-      "@type": "LocalBusiness",
-      "name": companyName
+    about: {
+      '@type': 'LocalBusiness',
+      name: companyName,
     },
-    "mainEntity": {
-      "@type": "LocalBusiness",
-      "name": companyName
+    mainEntity: {
+      '@type': 'LocalBusiness',
+      name: companyName,
     },
-    "speakable": {
-      "@type": "SpeakableSpecification",
-      "cssSelector": ["h1", "h2", ".description"]
-    }
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'h2', '.description'],
+    },
   };
 
   return (
@@ -442,11 +449,17 @@ const CompanyPage = () => {
         <html lang="pt-BR" />
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta
+          name="robots"
+          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        />
+        <meta
+          name="googlebot"
+          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        />
         <meta name="bingbot" content="index, follow" />
         <meta name="keywords" content={keywords} />
-        
+
         {/* Geographic & Location */}
         <meta name="geo.region" content="BR" />
         <meta name="geo.placename" content={cityName} />
@@ -457,20 +470,23 @@ const CompanyPage = () => {
           </>
         )}
         <meta name="DC.coverage" content={`${cityName}, Brasil`} />
-        
+
         {/* Language & Localization */}
         <meta httpEquiv="content-language" content="pt-BR" />
         <meta name="language" content="Portuguese" />
         <meta name="audience" content="all" />
         <meta name="distribution" content="global" />
-        
+
         {/* Author & Publisher */}
         <meta name="author" content={companyName} />
         <meta name="publisher" content="NoxaMag" />
         <meta name="copyright" content={`${companyName} - NoxaMag`} />
 
         {/* Open Graph - Enhanced for Social Sharing */}
-        <meta property="og:title" content={`${companyName} | Melhor ${segmentName} em ${cityName} ⭐ ${Number(company.rating).toFixed(1)}/5`} />
+        <meta
+          property="og:title"
+          content={`${companyName} | Melhor ${segmentName} em ${cityName} ⭐ ${Number(company.rating).toFixed(1)}/5`}
+        />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:image" content={company.image_url} />
         <meta property="og:image:width" content="1200" />
@@ -482,13 +498,13 @@ const CompanyPage = () => {
         <meta property="og:locale:alternate" content="en_US" />
         <meta property="og:locale:alternate" content="es_ES" />
         <meta property="og:site_name" content="NoxaMag - Guia de Empresas do Brasil" />
-        <meta property="business:contact_data:street_address" content={company.address || ""} />
+        <meta property="business:contact_data:street_address" content={company.address || ''} />
         <meta property="business:contact_data:locality" content={cityName} />
         <meta property="business:contact_data:region" content={cityName} />
         <meta property="business:contact_data:country_name" content="Brazil" />
         <meta property="business:contact_data:phone_number" content={company.whatsapp_number} />
-        <meta property="place:location:latitude" content={company.latitude?.toString() || ""} />
-        <meta property="place:location:longitude" content={company.longitude?.toString() || ""} />
+        <meta property="place:location:latitude" content={company.latitude?.toString() || ''} />
+        <meta property="place:location:longitude" content={company.longitude?.toString() || ''} />
 
         {/* Twitter Card - Enhanced */}
         <meta name="twitter:card" content="summary_large_image" />
@@ -512,36 +528,21 @@ const CompanyPage = () => {
         {/* Preconnect for performance */}
         <link rel="preconnect" href="https://www.google.com" />
         <link rel="preconnect" href="https://wa.me" />
-        
+
         {/* Schema.org Structured Data - Multiple schemas for maximum visibility */}
-        <script type="application/ld+json">
-          {JSON.stringify(localBusinessSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(faqSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(serviceSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(productSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(breadcrumbSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(webPageSchema)}
-        </script>
+        <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(productSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(webPageSchema)}</script>
       </Helmet>
 
       {/* Header */}
       <header className="container mx-auto px-4 py-6 flex items-center relative">
         {/* Botão à esquerda */}
         <Link to="/">
-          <Button
-            variant="ghost"
-            className="text-muted-foreground hover:text-foreground"
-          >
+          <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Voltar
           </Button>
@@ -550,16 +551,11 @@ const CompanyPage = () => {
         {/* Logo centralizada */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-baseline gap-1">
           <Link to="/">
-            <h1 className="text-3xl font-bold tracking-tighter text-foreground">
-              noxa
-            </h1>
+            <h1 className="text-3xl font-bold tracking-tighter text-foreground">noxa</h1>
           </Link>
-          <span className="text-xs font-medium text-muted-foreground -translate-y-1">
-            mag
-          </span>
+          <span className="text-xs font-medium text-muted-foreground -translate-y-1">mag</span>
         </div>
       </header>
-
 
       <main className="container mx-auto px-4 pb-12">
         <div className="max-w-4xl mx-auto">
@@ -573,11 +569,13 @@ const CompanyPage = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6">
               <div className="flex flex-wrap gap-2 mb-3">
-                <Badge className="bg-primary/90 text-primary-foreground">
-                  {company.segment}
-                </Badge>
+                <Badge className="bg-primary/90 text-primary-foreground">{company.segment}</Badge>
                 {visibleSubcategories.map((sub) => (
-                  <Badge key={sub} variant="outline" className="bg-black/30 text-white border-white/30">
+                  <Badge
+                    key={sub}
+                    variant="outline"
+                    className="bg-black/30 text-white border-white/30"
+                  >
                     {sub}
                   </Badge>
                 ))}
@@ -587,9 +585,7 @@ const CompanyPage = () => {
                   </Badge>
                 )}
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
-                {company.title}
-              </h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{company.title}</h1>
               <p className="text-white/90">{company.subtitle}</p>
             </div>
           </div>
@@ -598,16 +594,14 @@ const CompanyPage = () => {
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
               <MapPin className="h-5 w-5" />
-              <span>
-                {company.cities?.length > 0
-                  ? company.cities.join(", ")
-                  : company.city}
-              </span>
+              <span>{company.cities?.length > 0 ? company.cities.join(', ') : company.city}</span>
             </div>
             <div className="flex items-center justify-between md:justify-start gap-4">
               <div className="flex items-center gap-2">
                 <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                <span className="font-medium text-foreground">{Number(company.rating).toFixed(1)}</span>
+                <span className="font-medium text-foreground">
+                  {Number(company.rating).toFixed(1)}
+                </span>
                 <span className="text-muted-foreground">/ 5.0</span>
               </div>
               <SocialMediaIcons socialMedia={company.social_media || {}} />
@@ -636,18 +630,22 @@ const CompanyPage = () => {
           {/* Description */}
           <div className="mb-8">
             <h2 className="text-xl font-semibold text-foreground mb-4">Sobre a empresa</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{company.description}</p>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+              {company.description}
+            </p>
           </div>
 
           {/* Interactive Map */}
           {company.latitude && company.longitude && (
             <div className="mb-8">
               <h2 className="text-xl font-semibold text-foreground mb-4">Localização</h2>
-              <Suspense fallback={
-                <div className="h-[300px] md:h-[400px] rounded-xl bg-muted animate-pulse flex items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                </div>
-              }>
+              <Suspense
+                fallback={
+                  <div className="h-[300px] md:h-[400px] rounded-xl bg-muted animate-pulse flex items-center justify-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                }
+              >
                 <CompanyMap
                   latitude={company.latitude}
                   longitude={company.longitude}
@@ -670,11 +668,7 @@ const CompanyPage = () => {
                 Entrar em contato via WhatsApp
               </Button>
               {company.website_url && (
-                <Button
-                  onClick={handleWebsiteClick}
-                  variant="outline"
-                  className="flex-1"
-                >
+                <Button onClick={handleWebsiteClick} variant="outline" className="flex-1">
                   <Globe className="h-5 w-5 mr-2" />
                   Visitar site
                 </Button>
@@ -691,11 +685,7 @@ const CompanyPage = () => {
               </Button>
             )}
             {company.address && (
-              <Button
-                onClick={handleDirectionsClick}
-                variant="outline"
-                className="w-full"
-              >
+              <Button onClick={handleDirectionsClick} variant="outline" className="w-full">
                 <Navigation className="h-5 w-5 mr-2" />
                 Como Chegar
               </Button>

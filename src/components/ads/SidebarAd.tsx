@@ -8,11 +8,7 @@ interface SidebarAdProps {
 const SidebarAd = ({ adSlot, className = '' }: SidebarAdProps) => {
   return (
     <div className={`hidden lg:block sticky top-4 ${className}`}>
-      <GoogleAd 
-        adSlot={adSlot}
-        adFormat="vertical"
-        className="min-h-[600px] w-[300px]"
-      />
+      <GoogleAd adSlot={adSlot} adFormat="vertical" className="min-h-[600px] w-[300px]" />
     </div>
   );
 };

@@ -8,7 +8,7 @@ interface InFeedAdProps {
 const InFeedAd = ({ adSlot, className = '' }: InFeedAdProps) => {
   return (
     <div className={`col-span-1 sm:col-span-2 lg:col-span-3 ${className}`}>
-      <GoogleAd 
+      <GoogleAd
         adSlot={adSlot}
         adFormat="fluid"
         className="min-h-[250px]"

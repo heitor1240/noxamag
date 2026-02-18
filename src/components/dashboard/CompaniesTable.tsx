@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -7,15 +7,15 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-} from "@dnd-kit/core";
+} from '@dnd-kit/core';
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import {
   Table,
   TableBody,
@@ -23,10 +23,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,13 +36,22 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Pencil, Trash2, Plus, Loader2, GripVertical, Search } from "lucide-react";
-import { Company, CompanyInsert, useCompanies, useCreateCompany, useUpdateCompany, useDeleteCompany, useReorderCompanies, useToggleCompanyActive } from "@/hooks/useCompanies";
-import { CompanyForm } from "./CompanyForm";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { ProfileQualityBadge } from "./ProfileQualityBadge";
+} from '@/components/ui/alert-dialog';
+import { Pencil, Trash2, Plus, Loader2, GripVertical, Search } from 'lucide-react';
+import {
+  Company,
+  CompanyInsert,
+  useCompanies,
+  useCreateCompany,
+  useUpdateCompany,
+  useDeleteCompany,
+  useReorderCompanies,
+  useToggleCompanyActive,
+} from '@/hooks/useCompanies';
+import { CompanyForm } from './CompanyForm';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { ProfileQualityBadge } from './ProfileQualityBadge';
 
 interface SortableRowProps {
   company: Company;
@@ -52,15 +61,16 @@ interface SortableRowProps {
   isTogglingActive: boolean;
 }
 
-function SortableRow({ company, onEdit, onDelete, onToggleActive, isTogglingActive }: SortableRowProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: company.id });
+function SortableRow({
+  company,
+  onEdit,
+  onDelete,
+  onToggleActive,
+  isTogglingActive,
+}: SortableRowProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: company.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -69,7 +79,11 @@ function SortableRow({ company, onEdit, onDelete, onToggleActive, isTogglingActi
   };
 
   return (
-    <TableRow ref={setNodeRef} style={style} className={`${isDragging ? "bg-muted" : ""} ${!company.is_active ? "opacity-60" : ""}`}>
+    <TableRow
+      ref={setNodeRef}
+      style={style}
+      className={`${isDragging ? 'bg-muted' : ''} ${!company.is_active ? 'opacity-60' : ''}`}
+    >
       <TableCell>
         <button
           {...attributes}
@@ -90,13 +104,17 @@ function SortableRow({ company, onEdit, onDelete, onToggleActive, isTogglingActi
         <div className="flex items-center gap-2">
           {company.title}
           {!company.is_active && (
-            <Badge variant="secondary" className="text-xs">Suspenso</Badge>
+            <Badge variant="secondary" className="text-xs">
+              Suspenso
+            </Badge>
           )}
         </div>
       </TableCell>
       <TableCell>{company.city}</TableCell>
       <TableCell>{company.segment}</TableCell>
-      <TableCell><ProfileQualityBadge company={company} /></TableCell>
+      <TableCell>
+        <ProfileQualityBadge company={company} />
+      </TableCell>
       <TableCell>
         <Switch
           checked={company.is_active}
@@ -106,11 +124,7 @@ function SortableRow({ company, onEdit, onDelete, onToggleActive, isTogglingActi
       </TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onEdit(company)}
-          >
+          <Button variant="ghost" size="icon" onClick={() => onEdit(company)}>
             <Pencil className="h-4 w-4" />
           </Button>
           <Button
@@ -139,25 +153,26 @@ export function CompaniesTable() {
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
 
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   // Filter companies based on search query
   const filteredCompanies = useMemo(() => {
     if (!companies) return [];
     if (!searchQuery.trim()) return companies;
-    
+
     const query = searchQuery.toLowerCase();
-    return companies.filter(company => 
-      company.title.toLowerCase().includes(query) ||
-      company.city.toLowerCase().includes(query) ||
-      company.segment.toLowerCase().includes(query)
+    return companies.filter(
+      (company) =>
+        company.title.toLowerCase().includes(query) ||
+        company.city.toLowerCase().includes(query) ||
+        company.segment.toLowerCase().includes(query),
     );
   }, [companies, searchQuery]);
 
@@ -204,7 +219,7 @@ export function CompaniesTable() {
       const newIndex = companies.findIndex((c) => c.id === over.id);
 
       const reorderedCompanies = arrayMove(companies, oldIndex, newIndex);
-      
+
       const updates = reorderedCompanies.map((company, index) => ({
         id: company.id,
         display_order: index + 1,
@@ -257,11 +272,7 @@ export function CompaniesTable() {
       </div>
 
       <div className="border rounded-lg overflow-hidden">
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -279,7 +290,7 @@ export function CompaniesTable() {
               {filteredCompanies.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                    {searchQuery ? "Nenhuma empresa encontrada" : "Nenhuma empresa cadastrada"}
+                    {searchQuery ? 'Nenhuma empresa encontrada' : 'Nenhuma empresa cadastrada'}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -319,7 +330,8 @@ export function CompaniesTable() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir Empresa</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir "{companyToDelete?.title}"? Esta ação não pode ser desfeita.
+              Tem certeza que deseja excluir "{companyToDelete?.title}"? Esta ação não pode ser
+              desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

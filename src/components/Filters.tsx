@@ -4,9 +4,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { X, MapPin, Briefcase } from "lucide-react";
+} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { X, MapPin, Briefcase } from 'lucide-react';
 
 interface FiltersProps {
   selectedCity: string;
@@ -27,7 +27,7 @@ const Filters = ({
   cities,
   segments,
 }: FiltersProps) => {
-  const hasFilters = selectedCity !== "all" || selectedSegment !== "all";
+  const hasFilters = selectedCity !== 'all' || selectedSegment !== 'all';
 
   return (
     <div className="flex flex-wrap items-center gap-3 mb-8 p-4 bg-secondary/30 rounded-2xl border border-border/50 backdrop-blur-sm">

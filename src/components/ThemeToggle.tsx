@@ -1,6 +1,6 @@
-import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useTheme } from "@/contexts/ThemeContext";
+import { Moon, Sun } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
@@ -11,9 +11,9 @@ const ThemeToggle = () => {
       size="icon"
       onClick={toggleTheme}
       className="h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-      aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+      aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
     >
-      {theme === "dark" ? (
+      {theme === 'dark' ? (
         <Sun className="h-4 w-4 transition-transform duration-300 rotate-0 scale-100" />
       ) : (
         <Moon className="h-4 w-4 transition-transform duration-300 rotate-0 scale-100" />

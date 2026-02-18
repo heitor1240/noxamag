@@ -1,7 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { Json } from "@/integrations/supabase/types";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Json, Tables } from '@/integrations/supabase/types';
 
 export interface DayHours {
   open: string;
@@ -51,10 +51,12 @@ export interface Company {
   updated_at: string;
 }
 
-export type CompanyInsert = Omit<Company, "id" | "created_at" | "updated_at" | "display_order">;
+export type CompanyInsert = Omit<Company, 'id' | 'created_at' | 'updated_at' | 'display_order'>;
 export type CompanyUpdate = Partial<CompanyInsert>;
 
-const transformCompany = (data: any): Company => ({
+type CompanyRow = Tables<'companies'>;
+
+const transformCompany = (data: CompanyRow): Company => ({
   ...data,
   business_hours: (data.business_hours || {}) as BusinessHours,
   social_media: (data.social_media || {}) as SocialMedia,
@@ -69,19 +71,19 @@ const transformCompany = (data: any): Company => ({
 
 export function useCompanies(includeInactive = false) {
   return useQuery({
-    queryKey: ["companies", includeInactive],
+    queryKey: ['companies', includeInactive],
     queryFn: async () => {
       let query = supabase
-        .from("companies")
-        .select("*")
-        .order("display_order", { ascending: true });
-      
+        .from('companies')
+        .select('*')
+        .order('display_order', { ascending: true });
+
       if (!includeInactive) {
-        query = query.eq("is_active", true);
+        query = query.eq('is_active', true);
       }
-      
+
       const { data, error } = await query;
-      
+
       if (error) throw error;
       return (data || []).map(transformCompany);
     },
@@ -90,15 +92,15 @@ export function useCompanies(includeInactive = false) {
 
 export function useCompany(slug: string | undefined) {
   return useQuery({
-    queryKey: ["company", slug],
+    queryKey: ['company', slug],
     queryFn: async () => {
       if (!slug) return null;
       const { data, error } = await supabase
-        .from("companies")
-        .select("*")
-        .eq("slug", slug)
+        .from('companies')
+        .select('*')
+        .eq('slug', slug)
         .single();
-      
+
       if (error) throw error;
       return transformCompany(data);
     },
@@ -108,7 +110,7 @@ export function useCompany(slug: string | undefined) {
 
 export function useCreateCompany() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (company: CompanyInsert) => {
       const dbCompany = {
@@ -116,30 +118,26 @@ export function useCreateCompany() {
         business_hours: company.business_hours as unknown as Json,
         social_media: company.social_media as unknown as Json,
       };
-      
-      const { data, error } = await supabase
-        .from("companies")
-        .insert(dbCompany)
-        .select()
-        .single();
-      
+
+      const { data, error } = await supabase.from('companies').insert(dbCompany).select().single();
+
       if (error) throw error;
       return transformCompany(data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
-      toast.success("Empresa criada com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ['companies'] });
+      toast.success('Empresa criada com sucesso!');
     },
     onError: (error) => {
-      console.error("Error creating company:", error);
-      toast.error("Erro ao criar empresa");
+      console.error('Error creating company:', error);
+      toast.error('Erro ao criar empresa');
     },
   });
 }
 
 export function useUpdateCompany() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async ({ id, ...updates }: CompanyUpdate & { id: string }) => {
       const dbUpdates = {
@@ -147,127 +145,117 @@ export function useUpdateCompany() {
         business_hours: updates.business_hours as unknown as Json,
         social_media: updates.social_media as unknown as Json,
       };
-      
+
       const { data, error } = await supabase
-        .from("companies")
+        .from('companies')
         .update(dbUpdates)
-        .eq("id", id)
+        .eq('id', id)
         .select()
         .single();
-      
+
       if (error) throw error;
       return transformCompany(data);
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
-      queryClient.invalidateQueries({ queryKey: ["company", data.slug] });
-      toast.success("Empresa atualizada com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company', data.slug] });
+      toast.success('Empresa atualizada com sucesso!');
     },
     onError: (error) => {
-      console.error("Error updating company:", error);
-      toast.error("Erro ao atualizar empresa");
+      console.error('Error updating company:', error);
+      toast.error('Erro ao atualizar empresa');
     },
   });
 }
 
 export function useDeleteCompany() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("companies")
-        .delete()
-        .eq("id", id);
-      
+      const { error } = await supabase.from('companies').delete().eq('id', id);
+
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
-      toast.success("Empresa excluída com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ['companies'] });
+      toast.success('Empresa excluída com sucesso!');
     },
     onError: (error) => {
-      console.error("Error deleting company:", error);
-      toast.error("Erro ao excluir empresa");
+      console.error('Error deleting company:', error);
+      toast.error('Erro ao excluir empresa');
     },
   });
 }
 
 export function useToggleCompanyActive() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
       const { data, error } = await supabase
-        .from("companies")
+        .from('companies')
         .update({ is_active })
-        .eq("id", id)
+        .eq('id', id)
         .select()
         .single();
-      
+
       if (error) throw error;
       return transformCompany(data);
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
-      toast.success(data.is_active ? "Empresa ativada!" : "Empresa suspensa!");
+      queryClient.invalidateQueries({ queryKey: ['companies'] });
+      toast.success(data.is_active ? 'Empresa ativada!' : 'Empresa suspensa!');
     },
     onError: (error) => {
-      console.error("Error toggling company:", error);
-      toast.error("Erro ao alterar status da empresa");
+      console.error('Error toggling company:', error);
+      toast.error('Erro ao alterar status da empresa');
     },
   });
 }
 
 export function useReorderCompanies() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (updates: { id: string; display_order: number }[]) => {
       const promises = updates.map(({ id, display_order }) =>
-        supabase
-          .from("companies")
-          .update({ display_order })
-          .eq("id", id)
+        supabase.from('companies').update({ display_order }).eq('id', id),
       );
-      
+
       const results = await Promise.all(promises);
-      const error = results.find(r => r.error)?.error;
+      const error = results.find((r) => r.error)?.error;
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["companies"] });
-      toast.success("Ordem atualizada!");
+      queryClient.invalidateQueries({ queryKey: ['companies'] });
+      toast.success('Ordem atualizada!');
     },
     onError: (error) => {
-      console.error("Error reordering companies:", error);
-      toast.error("Erro ao reordenar empresas");
+      console.error('Error reordering companies:', error);
+      toast.error('Erro ao reordenar empresas');
     },
   });
 }
 
 export async function uploadCompanyImage(file: File): Promise<string> {
-  const fileExt = file.name.split(".").pop();
+  const fileExt = file.name.split('.').pop();
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
-  
-  const { error } = await supabase.storage
-    .from("company-images")
-    .upload(fileName, file);
-  
+
+  const { error } = await supabase.storage.from('company-images').upload(fileName, file);
+
   if (error) throw error;
-  
-  const { data: { publicUrl } } = supabase.storage
-    .from("company-images")
-    .getPublicUrl(fileName);
-  
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from('company-images').getPublicUrl(fileName);
+
   return publicUrl;
 }
 
 export async function deleteCompanyImage(imageUrl: string): Promise<void> {
-  const fileName = imageUrl.split("/").pop();
+  const fileName = imageUrl.split('/').pop();
   if (!fileName) return;
-  
-  await supabase.storage
-    .from("company-images")
-    .remove([fileName]);
+
+  await supabase.storage.from('company-images').remove([fileName]);
 }

@@ -1,11 +1,11 @@
-import { MapPin } from "lucide-react";
+import { MapPin } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
 interface CitiesModalProps {
   primaryCity: string;
@@ -14,8 +14,8 @@ interface CitiesModalProps {
 
 export function CitiesModal({ primaryCity, secondaryCities = [] }: CitiesModalProps) {
   // Filter out empty strings and duplicates
-  const additionalCities = secondaryCities.filter(c => c && c.trim() !== '' && c !== primaryCity);
-  
+  const additionalCities = secondaryCities.filter((c) => c && c.trim() !== '' && c !== primaryCity);
+
   if (additionalCities.length === 0) {
     return (
       <div className="flex items-center gap-2 text-white/70">
@@ -30,7 +30,7 @@ export function CitiesModal({ primaryCity, secondaryCities = [] }: CitiesModalPr
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button 
+        <button
           className="flex items-center gap-2 text-white/70 hover:text-white transition-colors group"
           onClick={(e) => e.stopPropagation()}
         >

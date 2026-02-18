@@ -1,29 +1,29 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
-import ProtectedRoute from "@/components/ProtectedRoute";
-import { lazy, Suspense } from "react";
-import { Loader2 } from "lucide-react";
-import { ThemeProvider } from "./contexts/ThemeContext";
+import { Toaster } from '@/components/ui/toaster';
+import { Toaster as Sonner } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from '@/contexts/AuthContext';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import { lazy, Suspense } from 'react';
+import { Loader2 } from 'lucide-react';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 // Eager load critical pages
-import Index from "./pages/Index";
+import Index from './pages/Index';
 
 // Lazy load non-critical pages for better initial load
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const CompanyPage = lazy(() => import("./pages/CompanyPage"));
-const Auth = lazy(() => import("./pages/Auth"));
-const Contact = lazy(() => import("./pages/Contact"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const About = lazy(() => import("./pages/About"));
-const CategoryPage = lazy(() => import("./pages/CategoryPage"));
-const FavoritesPage = lazy(() => import("./pages/FavoritesPage"));
-const PrivacyPolicyPopup = lazy(() => import("./pages/PrivacyPolicyPopup"));
-const TermsOfServicePopup = lazy(() => import("./pages/TermsOfServicePopup"));
-const CookieBanner = lazy(() => import("./components/CookieBanner"));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const CompanyPage = lazy(() => import('./pages/CompanyPage'));
+const Auth = lazy(() => import('./pages/Auth'));
+const Contact = lazy(() => import('./pages/Contact'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const About = lazy(() => import('./pages/About'));
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
+const PrivacyPolicyPopup = lazy(() => import('./pages/PrivacyPolicyPopup'));
+const TermsOfServicePopup = lazy(() => import('./pages/TermsOfServicePopup'));
+const CookieBanner = lazy(() => import('./components/CookieBanner'));
 
 const queryClient = new QueryClient();
 
@@ -49,13 +49,13 @@ const App = () => (
                 <Route path="/contato" element={<Contact />} />
                 <Route path="/sobre" element={<About />} />
                 <Route path="/favoritos" element={<FavoritesPage />} />
-                <Route 
-                  path="/dashboard" 
+                <Route
+                  path="/dashboard"
                   element={
                     <ProtectedRoute requireAdmin>
                       <Dashboard />
                     </ProtectedRoute>
-                  } 
+                  }
                 />
                 <Route path="/categoria/:segmentSlug/:citySlug" element={<CategoryPage />} />
                 <Route path="/:slug" element={<CompanyPage />} />

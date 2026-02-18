@@ -4,26 +4,26 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Clock } from "lucide-react";
-import { BusinessHours } from "@/hooks/useCompanies";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Clock } from 'lucide-react';
+import { BusinessHours } from '@/hooks/useCompanies';
 
 interface BusinessHoursModalProps {
   businessHours: BusinessHours;
 }
 
 const dayNames: Record<string, string> = {
-  monday: "Segunda-feira",
-  tuesday: "Terça-feira",
-  wednesday: "Quarta-feira",
-  thursday: "Quinta-feira",
-  friday: "Sexta-feira",
-  saturday: "Sábado",
-  sunday: "Domingo",
+  monday: 'Segunda-feira',
+  tuesday: 'Terça-feira',
+  wednesday: 'Quarta-feira',
+  thursday: 'Quinta-feira',
+  friday: 'Sexta-feira',
+  saturday: 'Sábado',
+  sunday: 'Domingo',
 };
 
-const dayOrder = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const dayOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
 export function BusinessHoursModal({ businessHours }: BusinessHoursModalProps) {
   const hasHours = Object.keys(businessHours).length > 0;
@@ -50,7 +50,10 @@ export function BusinessHoursModal({ businessHours }: BusinessHoursModalProps) {
             const hours = businessHours[day];
             const is24h = hours?.is24h;
             return (
-              <div key={day} className="flex justify-between items-center py-2 border-b border-border last:border-0">
+              <div
+                key={day}
+                className="flex justify-between items-center py-2 border-b border-border last:border-0"
+              >
                 <span className="font-medium text-foreground">{dayNames[day]}</span>
                 <span className="text-muted-foreground">
                   {hours ? (
@@ -60,7 +63,7 @@ export function BusinessHoursModal({ businessHours }: BusinessHoursModalProps) {
                       `${hours.open} - ${hours.close}`
                     )
                   ) : (
-                    "Fechado"
+                    'Fechado'
                   )}
                 </span>
               </div>

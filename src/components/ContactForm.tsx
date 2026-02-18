@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Send, Loader2 } from "lucide-react";
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Send, Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Form,
   FormControl,
@@ -17,17 +17,17 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
-  name: z.string().min(2, "Nome deve ter no mínimo 2 caracteres"),
-  email: z.string().email("E-mail inválido"),
-  phone: z.string().min(10, "Telefone inválido"),
-  message: z.string().min(10, "Mensagem muito curta").max(1000),
+  name: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
+  email: z.string().email('E-mail inválido'),
+  phone: z.string().min(10, 'Telefone inválido'),
+  message: z.string().min(10, 'Mensagem muito curta').max(1000),
 });
 
 interface ContactFormProps {
@@ -42,31 +42,32 @@ const ContactForm = ({ open, onOpenChange }: ContactFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      message: "",
+      name: '',
+      email: '',
+      phone: '',
+      message: '',
     },
   });
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
 
-    const text = `Nova mensagem do site!\n\n` +
+    const text =
+      `Nova mensagem do site!\n\n` +
       `Nome: ${values.name}\n` +
       `E-mail: ${values.email}\n` +
       `Telefone: ${values.phone}\n\n` +
       `Mensagem:\n${values.message}`;
 
     const encodedText = encodeURIComponent(text);
-    const phoneNumber = "5547992094044";
+    const phoneNumber = '5547992094044';
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedText}`;
 
-    window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, '_blank');
 
     toast({
-      title: "Abrindo WhatsApp...",
-      description: "Sua mensagem está pronta para enviar!",
+      title: 'Abrindo WhatsApp...',
+      description: 'Sua mensagem está pronta para enviar!',
     });
 
     form.reset();

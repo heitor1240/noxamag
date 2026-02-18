@@ -14,12 +14,12 @@ declare global {
   }
 }
 
-const GoogleAd = ({ 
-  adSlot, 
-  adFormat = 'auto', 
+const GoogleAd = ({
+  adSlot,
+  adFormat = 'auto',
   fullWidthResponsive = true,
   className = '',
-  style = {}
+  style = {},
 }: GoogleAdProps) => {
   const adRef = useRef<HTMLModElement>(null);
   const isAdPushed = useRef(false);
@@ -41,7 +41,9 @@ const GoogleAd = ({
   // Don't render in development or if no ad slot
   if (!adSlot || import.meta.env.DEV) {
     return (
-      <div className={`bg-muted/30 border border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center min-h-[100px] ${className}`}>
+      <div
+        className={`bg-muted/30 border border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center min-h-[100px] ${className}`}
+      >
         <span className="text-muted-foreground text-sm">Espaço para anúncio</span>
       </div>
     );

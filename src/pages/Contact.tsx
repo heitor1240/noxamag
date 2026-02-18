@@ -1,23 +1,23 @@
-import { useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Mail, Phone, MapPin, Clock } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import Footer from "@/components/Footer";
-import ContactForm from "@/components/ContactForm";
-import { FaWhatsapp, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ArrowLeft, Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import Footer from '@/components/Footer';
+import ContactForm from '@/components/ContactForm';
+import { FaWhatsapp, FaInstagram, FaLinkedin } from 'react-icons/fa';
 
 const Contact = () => {
   const [openForm, setOpenForm] = useState(false);
 
-  const whatsappNumber = "5547992094044";
-  const email = "agencia.gv360@gmail.com";
+  const whatsappNumber = '5547992094044';
+  const email = 'agencia.gv360@gmail.com';
 
   const handleWhatsAppClick = () => {
     window.open(
       `https://wa.me/${whatsappNumber}?text=Olá! Gostaria de mais informações.`,
-      "_blank"
+      '_blank',
     );
   };
 
@@ -29,6 +29,21 @@ const Contact = () => {
           name="description"
           content="Fale com a Noxa Mag e leve sua empresa para o próximo nível. Atendimento profissional, rápido e estratégico."
         />
+        <meta property="og:title" content="Contato | Noxa Mag" />
+        <meta
+          property="og:description"
+          content="Fale com a Noxa Mag e acelere seu posicionamento digital."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://noxamag.com/contato" />
+        <meta property="og:image" content="/icon-512.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Contato | Noxa Mag" />
+        <meta
+          name="twitter:description"
+          content="Entre em contato para crescer com confiança na web."
+        />
+        <meta name="twitter:image" content="/icon-512.png" />
       </Helmet>
 
       {/* Header */}
@@ -48,25 +63,16 @@ const Contact = () => {
             Vamos conversar sobre seu projeto
           </h1>
           <p className="text-lg text-muted-foreground">
-            Se você quer mais visibilidade, mais clientes e uma presença digital
-            profissional, fale com a Noxa Mag.
+            Se você quer mais visibilidade, mais clientes e uma presença digital profissional, fale
+            com a Noxa Mag.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-            <Button
-              size="lg"
-              className="h-12 px-8"
-              onClick={() => setOpenForm(true)}
-            >
+            <Button size="lg" className="h-12 px-8" onClick={() => setOpenForm(true)}>
               Solicitar contato
             </Button>
 
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 px-8"
-              onClick={handleWhatsAppClick}
-            >
+            <Button size="lg" variant="outline" className="h-12 px-8" onClick={handleWhatsAppClick}>
               <FaWhatsapp className="mr-2 h-5 w-5 text-green-500" />
               WhatsApp direto
             </Button>
@@ -77,37 +83,23 @@ const Contact = () => {
       {/* INFO GRID */}
       <section className="container mx-auto px-4 pb-20">
         <div className="grid md:grid-cols-4 gap-6">
-          <InfoCard
-            icon={<Phone />}
-            title="Telefone"
-            content="+55 47 99209-4044"
-          />
+          <InfoCard icon={<Phone />} title="Telefone" content="+55 47 99209-4044" />
           <InfoCard icon={<Mail />} title="E-mail" content={email} />
-          <InfoCard
-            icon={<MapPin />}
-            title="Localização"
-            content="Paraná, Brasil"
-          />
-          <InfoCard
-            icon={<Clock />}
-            title="Atendimento"
-            content="Seg. a Sex. — 8h às 18h"
-          />
+          <InfoCard icon={<MapPin />} title="Localização" content="Paraná, Brasil" />
+          <InfoCard icon={<Clock />} title="Atendimento" content="Seg. a Sex. — 8h às 18h" />
         </div>
       </section>
 
       {/* SOCIAL PROOF */}
       <section className="container mx-auto px-4 pb-24 text-center">
-        <h2 className="text-xl font-semibold mb-6">
-          Conecte-se com a Noxa Mag
-        </h2>
+        <h2 className="text-xl font-semibold mb-6">Conecte-se com a Noxa Mag</h2>
 
         <div className="flex justify-center gap-6">
           <SocialIcon href="https://instagram.com/noxamag/">
             <FaInstagram />
           </SocialIcon>
 
-         {/*<SocialIcon href="https://linkedin.com">
+          {/*<SocialIcon href="https://linkedin.com">
             <FaLinkedin />
           </SocialIcon>*/}
         </div>
@@ -145,13 +137,7 @@ const InfoCard = ({
   </Card>
 );
 
-const SocialIcon = ({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}) => (
+const SocialIcon = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a
     href={href}
     target="_blank"
