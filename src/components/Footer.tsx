@@ -1,4 +1,4 @@
-import { Instagram } from 'lucide-react';
+import { Instagram, MapPin, Landmark, Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
@@ -8,7 +8,6 @@ const Footer = () => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
       <div className="container mx-auto px-4 py-16">
-        {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           {/* Brand Section */}
           <div className="md:col-span-2 text-center md:text-left">
@@ -23,7 +22,6 @@ const Footer = () => {
               Conectando pessoas às melhores empresas. Qualidade, credibilidade e resultados.
             </p>
 
-            {/* Social Links */}
             <div className="flex gap-4 justify-center md:justify-start">
               <a
                 href="https://instagram.com/noxamag/"
@@ -37,7 +35,6 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Explore */}
           <div className="text-center md:text-left">
             <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">
               Explore
@@ -70,44 +67,66 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Legal */}
-          <div className="text-center md:text-left">
-            <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">
-              Legal
-            </h4>
-            <ul className="space-y-3">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    localStorage.removeItem('terms_of_service_consent');
-                    window.location.reload();
-                  }}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  Termos de Serviço
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    localStorage.removeItem('privacy_policy_consent');
-                    window.location.reload();
-                  }}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  Política de Privacidade
-                </button>
-              </li>
-            </ul>
+          <div className="text-center md:text-left space-y-8">
+            <div>
+              <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">
+                Institucional
+              </h4>
+              <ul className="space-y-3 text-muted-foreground">
+                <li className="flex items-center justify-center md:justify-start gap-3">
+                  <MapPin className="w-4 h-4 shrink-0 text-foreground" aria-hidden="true" />
+                  <span>Rua Regina Fabris Trivelatto, 535 C, Jardim Paulista | Campo Mourão - PR</span>
+                </li>
+                <li className="flex items-center justify-center md:justify-start gap-2">
+                  <Building2 className="w-4 h-4 text-foreground/80" />
+                  <a
+                    href="https://instagram.com/agenciagv360"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary transition-colors"
+                    aria-label="Grupo GV360"
+                  >
+                    Grupo GV360
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">
+                Legal
+              </h4>
+              <ul className="space-y-3">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem('terms_of_service_consent');
+                      window.location.reload();
+                    }}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Termos de Serviço
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem('privacy_policy_consent');
+                      window.location.reload();
+                    }}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Política de Privacidade
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border/30">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>© {new Date().getFullYear()} NoxaMag. Todos os direitos reservados.</p>
+        <div className="pt-6 border-t border-border/30">
+          <div className="flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground text-center">
             <p>
               Desenvolvido com <span className="text-primary">❤️</span> por{' '}
               <a
@@ -117,6 +136,17 @@ const Footer = () => {
                 className="font-medium text-foreground hover:text-primary transition-colors"
               >
                 Heitor Ferreira - GV360
+              </a>
+            </p>
+            <p className="text-xs">
+              © {new Date().getFullYear()} NoxaMag. Todos os direitos reservados. {''} | Uma empresa do{' '}
+              <a
+                href="https://instagram.com/agenciagv360"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground hover:text-primary transition-colors"
+              >
+                Grupo GV360 | CNPJ: 47.926.144/0001-37
               </a>
             </p>
           </div>
