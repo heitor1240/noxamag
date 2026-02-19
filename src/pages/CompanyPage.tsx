@@ -133,7 +133,11 @@ const CompanyPage = () => {
       : company.description;
   const pageDescription = `${companyName} - ${segmentName} em ${cityName}. ${shortDesc} ⭐ Avaliação ${Number(company.rating).toFixed(1)}/5. Contato via WhatsApp. Encontre os melhores serviços na NoxaMag!`;
 
-  const pageUrl = `https://www.noxamag.com.br/${slugify(companyName)}/${slugify(segmentName)}/${slugify(cityName)}`;
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://www.noxamag.com.br';
+  const pageUrl = `${origin}/${company.slug}`;
 
   // Comprehensive keywords for maximum search coverage
   const allKeywords = [
@@ -222,14 +226,13 @@ const CompanyPage = () => {
           longitude: company.longitude,
         },
       }),
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: company.rating,
-      bestRating: '5',
-      worstRating: '1',
-      ratingCount: Math.floor(Math.random() * 100) + 50,
-      reviewCount: Math.floor(Math.random() * 80) + 30,
-    },
+    aggregateRating:
+      company.rating
+        ? {
+            '@type': 'AggregateRating',
+            ratingValue: Number(company.rating).toFixed(1),
+          }
+        : undefined,
     priceRange: '$$',
     currenciesAccepted: 'BRL',
     paymentAccepted: 'Dinheiro, Cartão de Crédito, Cartão de Débito, PIX',
@@ -369,11 +372,12 @@ const CompanyPage = () => {
       '@type': 'Brand',
       name: companyName,
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: company.rating,
-      reviewCount: Math.floor(Math.random() * 80) + 30,
-    },
+    aggregateRating: company.rating
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: Number(company.rating).toFixed(1),
+        }
+      : undefined,
     offers: {
       '@type': 'Offer',
       availability: 'https://schema.org/InStock',
