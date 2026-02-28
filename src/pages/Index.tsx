@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from 'react';
+import { useState, useMemo, useEffect, lazy, Suspense, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import CompanyCard from '@/components/CompanyCard';
@@ -31,6 +31,7 @@ const CARDS_PER_PAGE = 30;
 
 const Index = () => {
   const { data: companies = [], isLoading } = useCompanies();
+  const initializedFromQuery = useRef(false);
   const {
     latitude,
     longitude,
@@ -55,6 +56,20 @@ const Index = () => {
   // Track page view on mount
   useEffect(() => {
     trackPageView();
+  }, []);
+
+  // Read initial ?page= from URL and sync when totalPages known
+  useEffect(() => {
+    if (initializedFromQuery.current) return;
+    const url = new URL(window.location.href);
+    const pageParam = url.searchParams.get('page');
+    if (pageParam) {
+      const parsed = parseInt(pageParam, 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        setCurrentPage(parsed);
+      }
+    }
+    initializedFromQuery.current = true;
   }, []);
 
   // Request geolocation on mount (if not already granted)
@@ -106,18 +121,60 @@ const Index = () => {
   }, [companies]);
 
   const filteredCompanies = useMemo(() => {
+    const normalize = (s: string) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    const tokenize = (s: string) => normalize(s).split(/\s+/).filter(Boolean);
+    const dist = (a: string, b: string) => {
+      const m = a.length;
+      const n = b.length;
+      if (Math.abs(m - n) > 1) return 2;
+      const dp: number[] = Array(n + 1)
+        .fill(0)
+        .map((_, j) => j);
+      for (let i = 1, prevDiag = 0; i <= m; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        for (let j = 1; j <= n; j++) {
+          const temp = dp[j];
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+          prev = temp;
+        }
+      }
+      return dp[n];
+    };
+    const matchesString = (q: string, target: string) => {
+      if (!q) return true;
+      const nq = normalize(q);
+      const nt = normalize(target);
+      if (nt.includes(nq)) return true;
+      const qTokens = tokenize(q);
+      const tTokens = tokenize(target);
+      for (const qt of qTokens) {
+        if (qt.length >= 4) {
+          for (const tt of tTokens) {
+            if (Math.min(qt.length, tt.length) >= 4 && dist(qt, tt) <= 1) return true;
+          }
+        }
+      }
+      return false;
+    };
     let filtered = companies.filter((company) => {
-      const searchLower = searchQuery.toLowerCase();
+      const q = searchQuery;
       const matchesSearch =
-        searchQuery === '' ||
-        company.title.toLowerCase().includes(searchLower) ||
-        company.subtitle.toLowerCase().includes(searchLower) ||
-        company.description.toLowerCase().includes(searchLower) ||
-        company.segment.toLowerCase().includes(searchLower) ||
-        company.city.toLowerCase().includes(searchLower) ||
-        (company.keywords || []).some((k) => k.toLowerCase().includes(searchLower)) ||
-        (company.subcategories || []).some((s) => s.toLowerCase().includes(searchLower)) ||
-        (company.cities || []).some((c) => c.toLowerCase().includes(searchLower));
+        q === '' ||
+        matchesString(q, company.title) ||
+        matchesString(q, company.subtitle) ||
+        matchesString(q, company.description) ||
+        matchesString(q, company.segment) ||
+        matchesString(q, company.city) ||
+        (company.keywords || []).some((k) => matchesString(q, k)) ||
+        (company.subcategories || []).some((s) => matchesString(q, s)) ||
+        (company.cities || []).some((c) => matchesString(q, c));
 
       const matchesCity =
         selectedCity === 'all' ||
@@ -167,6 +224,22 @@ const Index = () => {
   const startIndex = (currentPage - 1) * CARDS_PER_PAGE;
   const paginatedCompanies = filteredCompanies.slice(startIndex, startIndex + CARDS_PER_PAGE);
 
+  // Clamp page when filters or data change
+  useEffect(() => {
+    if (totalPages === 0) return;
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', String(totalPages));
+      window.history.replaceState({}, '', url.toString());
+    } else if (currentPage < 1) {
+      setCurrentPage(1);
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', '1');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [currentPage, totalPages]);
+
   const handleClearFilters = () => {
     setSelectedCity('all');
     setSelectedSegment('all');
@@ -176,6 +249,9 @@ const Index = () => {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
+    const url = new URL(window.location.href);
+    url.searchParams.set('page', String(page));
+    window.history.replaceState({}, '', url.toString());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -230,6 +306,10 @@ const Index = () => {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href="https://www.noxamag.com.br/" />
+        <link rel="alternate" hrefLang="pt-BR" href="https://www.noxamag.com.br/" />
+        <link rel="alternate" hrefLang="pt" href="https://www.noxamag.com.br/" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.noxamag.com.br/" />
         <meta property="og:title" content="NoxaMag - Guia de Empresas e Serviços" />
         <meta
           property="og:description"

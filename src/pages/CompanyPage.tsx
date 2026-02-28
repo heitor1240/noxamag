@@ -12,6 +12,7 @@ import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
 import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 // Lazy load map component for better performance
 const CompanyMap = lazy(() => import('@/components/CompanyMap'));
@@ -123,6 +124,10 @@ const CompanyPage = () => {
   const segmentName = company.segment;
   const companyName = company.title;
 
+  const citiesAll = (company.cities && company.cities.length > 0) ? company.cities : [company.city];
+  const mainCity = citiesAll[0] || company.city;
+  const additionalCities = citiesAll.slice(1).filter((c) => c && c !== mainCity);
+
   // Multiple title variations for different search intents
   const pageTitle = `${companyName} | Melhor ${segmentName} em ${cityName} ⭐ ${Number(company.rating).toFixed(1)}/5 | NoxaMag`;
 
@@ -200,6 +205,8 @@ const CompanyPage = () => {
     name: companyName,
     alternateName: `${companyName} - ${segmentName}`,
     description: company.description,
+    keywords,
+    knowsAbout: [...uniqueSubcategories, ...(company.keywords || [])],
     image: {
       '@type': 'ImageObject',
       url: company.image_url,
@@ -598,7 +605,37 @@ const CompanyPage = () => {
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
               <MapPin className="h-5 w-5" />
-              <span>{company.cities?.length > 0 ? company.cities.join(', ') : company.city}</span>
+              <span>{mainCity}</span>
+              {additionalCities.length > 0 && (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" className="ml-2">
+                      Cidades atendidas (+{additionalCities.length})
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-2">
+                        <MapPin className="h-5 w-5 text-primary" />
+                        Cidades Atendidas
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-2 py-2">
+                      {[mainCity, ...additionalCities].map((city) => (
+                        <div
+                          key={city}
+                          className="flex items-center gap-3 p-3 rounded-lg bg-muted hover:bg-muted/70 transition-colors"
+                        >
+                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                            <MapPin className="h-4 w-4 text-primary" />
+                          </div>
+                          <span className="font-medium">{city}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              )}
             </div>
             <div className="flex items-center justify-between md:justify-start gap-4">
               <div className="flex items-center gap-2">
@@ -697,6 +734,45 @@ const CompanyPage = () => {
           </div>
         </div>
       </main>
+
+      <section className="container mx-auto px-4 pb-8">
+        <div className="bg-muted border border-border rounded-xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">
+              Mais {segmentName} em {cityName}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Explore outras opções de {segmentName} próximas a você em {cityName}.
+            </p>
+          </div>
+          <Link to={`/categoria/${slugify(segmentName)}/${slugify(cityName)}`}>
+            <Button variant="secondary">Ver mais em {cityName}</Button>
+          </Link>
+        </div>
+      </section>
+      {uniqueSubcategories.length > 0 && (
+        <section className="container mx-auto px-4 pb-8">
+          <div className="border border-border rounded-xl p-4 md:p-6">
+            <h3 className="text-base font-semibold text-foreground mb-3">
+              Principais serviços em {cityName}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {uniqueSubcategories.slice(0, 5).map((sub) => (
+                <Link
+                  key={sub}
+                  to={`/categoria/${slugify(segmentName)}/${slugify(cityName)}?q=${encodeURIComponent(
+                    sub,
+                  )}`}
+                >
+                  <Button size="sm" variant="outline">
+                    {sub}
+                  </Button>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <Footer />
     </div>

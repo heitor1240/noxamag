@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
@@ -80,6 +81,11 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen bg-black flex flex-col">
+      <Helmet>
+        <title>Entrar | NoxaMag</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="canonical" href="https://www.noxamag.com.br/auth" />
+      </Helmet>
       <div className="p-4">
         <Button
           variant="ghost"

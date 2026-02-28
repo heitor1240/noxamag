@@ -21,6 +21,15 @@ import {
 import { slugify } from '@/lib/slugify';
 import { Badge } from '@/components/ui/badge';
 
+const synonymsMap: Record<string, string[]> = {
+  dentista: ['odontologia', 'clinica odontologica', 'ortodontia', 'implante dentario'],
+  restaurante: ['gastronomia', 'lanchonete', 'comida caseira', 'self service'],
+  mecanico: ['oficina mecanica', 'auto mecanica', 'mecanica automotiva', 'auto eletrica'],
+  'salao de beleza': ['cabeleireiro', 'barbearia', 'estetica', 'manicure', 'pedicure'],
+  desentupidora: ['hidraulica', 'encanador', 'desentupimento', 'vazamento'],
+  'moveis planejados': ['marcenaria', 'moveis sob medida', 'planejados', 'closet planejado'],
+};
+
 const companySchema = z.object({
   title: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres').max(100),
   subtitle: z.string().min(3, 'Subtítulo deve ter no mínimo 3 caracteres').max(200),
@@ -791,6 +800,51 @@ export function CompanyForm({
                 ))}
               </div>
             )}
+            <div className="mt-3 p-3 border border-border rounded-lg bg-muted/40">
+              <div className="text-sm font-medium mb-2">Sugestões rápidas</div>
+              <div className="flex flex-wrap gap-2">
+                {(() => {
+                  const seg = watch('segment') || '';
+                  const cty = watch('city') || '';
+                  const norm = (s: string) =>
+                    s
+                      .normalize('NFD')
+                      .replace(/[\u0300-\u036f]/g, '')
+                      .toLowerCase()
+                      .trim();
+                  const syns = synonymsMap[norm(seg)] || [];
+                  const base = Array.from(
+                    new Set([seg, ...subcategories, ...syns].filter(Boolean).map((s) => s.trim())),
+                  );
+                  const pool: string[] = [];
+                  base.slice(0, 8).forEach((term) => {
+                    pool.push(
+                      term,
+                      `${term} ${cty}`.trim(),
+                      `${term} 24 horas`,
+                      `${term} whatsapp`,
+                      `${term} telefone`,
+                      `melhor ${term} ${cty}`.trim(),
+                      `${term} perto de mim`,
+                    );
+                  });
+                  const suggestions = Array.from(new Set(pool.filter(Boolean))).filter(
+                    (s) => s && !keywords.includes(s),
+                  );
+                  return suggestions.slice(0, 12).map((s) => (
+                    <Button
+                      key={s}
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setKeywords([...keywords, s])}
+                    >
+                      + {s}
+                    </Button>
+                  ));
+                })()}
+              </div>
+            </div>
           </div>
 
           {/* Rating */}

@@ -12,22 +12,72 @@ import { Skeleton } from '@/components/ui/skeleton';
 const CategoryPage = () => {
   const { segmentSlug, citySlug } = useParams<{ segmentSlug: string; citySlug: string }>();
   const { data: companies = [], isLoading } = useCompanies();
-  const [searchQuery, setSearchQuery] = useState('');
+  const initialQ =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('q') || ''
+      : '';
+  const [searchQuery, setSearchQuery] = useState(initialQ);
 
   // Decode slugs
   const segment = segmentSlug?.replace(/-/g, ' ') || '';
   const city = citySlug?.replace(/-/g, ' ') || '';
 
-  // Filter companies by segment and city
+  const normalize = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  const tokenize = (s: string) => normalize(s).split(/\s+/).filter(Boolean);
+  const dist = (a: string, b: string) => {
+    const m = a.length;
+    const n = b.length;
+    if (Math.abs(m - n) > 1) return 2;
+    const dp: number[] = Array(n + 1)
+      .fill(0)
+      .map((_, j) => j);
+    for (let i = 1, prevDiag = 0; i <= m; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const temp = dp[j];
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+        prev = temp;
+      }
+    }
+    return dp[n];
+  };
+  const matchesString = (q: string, target: string) => {
+    if (!q) return true;
+    const nq = normalize(q);
+    const nt = normalize(target);
+    if (nt.includes(nq)) return true;
+    const qTokens = tokenize(q);
+    const tTokens = tokenize(target);
+    for (const qt of qTokens) {
+      if (qt.length >= 4) {
+        for (const tt of tTokens) {
+          if (Math.min(qt.length, tt.length) >= 4 && dist(qt, tt) <= 1) return true;
+        }
+      }
+    }
+    return false;
+  };
   const filteredCompanies = companies.filter((company) => {
-    const matchesSegment = company.segment.toLowerCase() === segment.toLowerCase();
+    const matchesSegment = normalize(company.segment) === normalize(segment);
     const matchesCity =
-      company.city.toLowerCase() === city.toLowerCase() ||
-      company.cities?.some((c) => c.toLowerCase() === city.toLowerCase());
+      normalize(company.city) === normalize(city) ||
+      (company.cities || []).some((c) => normalize(c) === normalize(city));
+    const q = searchQuery;
     const matchesSearch =
-      searchQuery === '' ||
-      company.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      company.keywords?.some((k) => k.toLowerCase().includes(searchQuery.toLowerCase()));
+      q === '' ||
+      matchesString(q, company.title) ||
+      matchesString(q, company.subtitle) ||
+      matchesString(q, company.description) ||
+      matchesString(q, company.segment) ||
+      (company.keywords || []).some((k) => matchesString(q, k)) ||
+      (company.subcategories || []).some((s) => matchesString(q, s));
 
     return matchesSegment && matchesCity && matchesSearch;
   });
@@ -117,7 +167,25 @@ const CategoryPage = () => {
         <meta name="description" content={pageDescription} />
         <meta name="keywords" content={keywords} />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://noxamag.com/categoria/${segmentSlug}/${citySlug}`} />
+        <link
+          rel="canonical"
+          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
+        />
+        <link
+          rel="alternate"
+          hrefLang="pt-BR"
+          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
+        />
+        <link
+          rel="alternate"
+          hrefLang="pt"
+          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
+        />
+        <link
+          rel="alternate"
+          hrefLang="x-default"
+          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
+        />
 
         {/* Open Graph */}
         <meta property="og:title" content={pageTitle} />
@@ -125,7 +193,7 @@ const CategoryPage = () => {
         <meta property="og:type" content="website" />
         <meta
           property="og:url"
-          content={`https://noxamag.com/categoria/${segmentSlug}/${citySlug}`}
+          content={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
         />
         <meta property="og:locale" content="pt_BR" />
 

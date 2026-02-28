@@ -20,15 +20,15 @@ const About = () => {
           content="Conheça nosso propósito: conexões confiáveis entre pessoas e empresas."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://noxamag.com/sobre" />
-        <meta property="og:image" content="/icon-512.png" />
+        <meta property="og:url" content="https://www.noxamag.com.br/sobre" />
+        <meta property="og:image" content="/noxa-logo.svg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Sobre Nós | Noxa Mag" />
         <meta
           name="twitter:description"
           content="Conheça nosso propósito: conexões confiáveis entre pessoas e empresas."
         />
-        <meta name="twitter:image" content="/icon-512.png" />
+        <meta name="twitter:image" content="/noxa-logo.svg" />
       </Helmet>
 
       {/* HERO INSTITUCIONAL */}
