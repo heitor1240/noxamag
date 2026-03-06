@@ -270,6 +270,8 @@ const CategoryPage = () => {
                   segment={company.segment}
                   rating={company.rating}
                   slug={company.slug}
+                  businessHours={company.business_hours}
+                  is24h={company.is_24h}
                 />
               ))}
             </div>
