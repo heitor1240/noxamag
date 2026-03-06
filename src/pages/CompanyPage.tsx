@@ -1,13 +1,14 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState, lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useCompany } from '@/hooks/useCompanies';
+import { useCompany, useCompanies } from '@/hooks/useCompanies';
 import { slugify } from '@/lib/slugify';
 import { trackEvent } from '@/hooks/useAnalytics';
 import Footer from '@/components/Footer';
+import CompanyCard from '@/components/CompanyCard';
 import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
 import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
