@@ -58,7 +58,7 @@ type CompanyRow = Tables<'companies'>;
 
 const transformCompany = (data: CompanyRow): Company => ({
   ...data,
-  business_hours: (data.business_hours || {}) as BusinessHours,
+  business_hours: (data.business_hours || {}) as unknown as BusinessHours,
   social_media: (data.social_media || {}) as SocialMedia,
   keywords: (data.keywords || []) as string[],
   cities: (data.cities || []) as string[],

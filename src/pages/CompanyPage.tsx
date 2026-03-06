@@ -736,6 +736,9 @@ const CompanyPage = () => {
         </div>
       </main>
 
+      {/* Similar Companies Suggestion */}
+      <SimilarCompanies currentCompany={company} />
+
       <section className="container mx-auto px-4 pb-8">
         <div className="bg-muted border border-border rounded-xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
