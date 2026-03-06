@@ -27,7 +27,10 @@ export default function Auth() {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      // Redirect back to the page the user came from, or home
+      const redirectTo = sessionStorage.getItem('authRedirect') || '/';
+      sessionStorage.removeItem('authRedirect');
+      navigate(redirectTo, { replace: true });
     }
   }, [user, navigate]);
 
