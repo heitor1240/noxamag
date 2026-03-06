@@ -20,6 +20,47 @@ const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 
+// Similar companies component
+function SimilarCompanies({ currentCompany }: { currentCompany: import('@/hooks/useCompanies').Company }) {
+  const { data: companies = [] } = useCompanies();
+
+  const similar = useMemo(() => {
+    return companies
+      .filter(
+        (c) =>
+          c.id !== currentCompany.id &&
+          (c.segment === currentCompany.segment || c.city === currentCompany.city),
+      )
+      .slice(0, 3);
+  }, [companies, currentCompany]);
+
+  if (similar.length === 0) return null;
+
+  return (
+    <section className="container mx-auto px-4 pb-8">
+      <h2 className="text-xl font-semibold text-foreground mb-6">Talvez você se interesse</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {similar.map((company) => (
+          <CompanyCard
+            key={company.id}
+            id={company.id}
+            title={company.title}
+            subtitle={company.subtitle}
+            imageUrl={company.image_url}
+            city={company.city}
+            cities={company.cities}
+            segment={company.segment}
+            rating={company.rating}
+            slug={company.slug}
+            businessHours={company.business_hours}
+            is24h={company.is_24h}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const CompanyPage = () => {
   const { slug } = useParams<{ slug: string }>();
 
