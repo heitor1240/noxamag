@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -47,6 +48,9 @@ export function CitiesModal({ primaryCity, secondaryCities = [] }: CitiesModalPr
             <MapPin className="h-5 w-5 text-primary" />
             Cidades Atendidas
           </DialogTitle>
+          <DialogDescription>
+            Veja todas as cidades onde esta empresa atua.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2 py-4">
           {allCities.map((cityName, index) => (

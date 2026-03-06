@@ -1,13 +1,14 @@
 import { BusinessHours } from '@/hooks/useCompanies';
 
+// DB stores English day names
 const DAY_MAP: Record<number, string> = {
-  0: 'domingo',
-  1: 'segunda',
-  2: 'terca',
-  3: 'quarta',
-  4: 'quinta',
-  5: 'sexta',
-  6: 'sabado',
+  0: 'sunday',
+  1: 'monday',
+  2: 'tuesday',
+  3: 'wednesday',
+  4: 'thursday',
+  5: 'friday',
+  6: 'saturday',
 };
 
 export function isOpenNow(businessHours: BusinessHours | null | undefined, is24h: boolean): boolean | null {
@@ -30,7 +31,6 @@ export function isOpenNow(businessHours: BusinessHours | null | undefined, is24h
   const closeMinutes = closeH * 60 + closeM;
 
   if (closeMinutes <= openMinutes) {
-    // Crosses midnight
     return currentMinutes >= openMinutes || currentMinutes < closeMinutes;
   }
 
