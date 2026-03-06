@@ -25,6 +25,8 @@ const FavoriteButton = ({ companyId, className, variant = 'icon' }: FavoriteButt
     e.stopPropagation();
 
     if (!user) {
+      // Save current page so we can redirect back after login
+      sessionStorage.setItem('authRedirect', window.location.pathname);
       toast.info('Faça login para salvar favoritos', {
         action: {
           label: 'Entrar',

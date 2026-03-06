@@ -27,7 +27,10 @@ export default function Auth() {
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      // Redirect back to the page the user came from, or home
+      const redirectTo = sessionStorage.getItem('authRedirect') || '/';
+      sessionStorage.removeItem('authRedirect');
+      navigate(redirectTo, { replace: true });
     }
   }, [user, navigate]);
 
@@ -102,7 +105,7 @@ export default function Auth() {
           <div className="text-center">
             <h1 className="text-2xl font-bold text-white">{isLogin ? 'Entrar' : 'Criar conta'}</h1>
             <p className="text-white/60 mt-2">
-              {isLogin ? 'Acesse o painel de analytics' : 'Crie sua conta para acessar'}
+              {isLogin ? 'Entre para salvar favoritos e mais' : 'Crie sua conta para começar'}
             </p>
           </div>
 

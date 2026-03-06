@@ -1,13 +1,14 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState, lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useCompany } from '@/hooks/useCompanies';
+import { useCompany, useCompanies } from '@/hooks/useCompanies';
 import { slugify } from '@/lib/slugify';
 import { trackEvent } from '@/hooks/useAnalytics';
 import Footer from '@/components/Footer';
+import CompanyCard from '@/components/CompanyCard';
 import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
 import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
@@ -18,6 +19,47 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 
 const MAX_VISIBLE_SUBCATEGORIES = 3;
+
+// Similar companies component
+function SimilarCompanies({ currentCompany }: { currentCompany: import('@/hooks/useCompanies').Company }) {
+  const { data: companies = [] } = useCompanies();
+
+  const similar = useMemo(() => {
+    return companies
+      .filter(
+        (c) =>
+          c.id !== currentCompany.id &&
+          (c.segment === currentCompany.segment || c.city === currentCompany.city),
+      )
+      .slice(0, 3);
+  }, [companies, currentCompany]);
+
+  if (similar.length === 0) return null;
+
+  return (
+    <section className="container mx-auto px-4 pb-8">
+      <h2 className="text-xl font-semibold text-foreground mb-6">Talvez você se interesse</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {similar.map((company) => (
+          <CompanyCard
+            key={company.id}
+            id={company.id}
+            title={company.title}
+            subtitle={company.subtitle}
+            imageUrl={company.image_url}
+            city={company.city}
+            cities={company.cities}
+            segment={company.segment}
+            rating={company.rating}
+            slug={company.slug}
+            businessHours={company.business_hours}
+            is24h={company.is_24h}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 const CompanyPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -734,6 +776,9 @@ const CompanyPage = () => {
           </div>
         </div>
       </main>
+
+      {/* Similar Companies Suggestion */}
+      <SimilarCompanies currentCompany={company} />
 
       <section className="container mx-auto px-4 pb-8">
         <div className="bg-muted border border-border rounded-xl p-4 md:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
