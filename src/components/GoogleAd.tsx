@@ -40,7 +40,7 @@ const GoogleAd = ({
   }, [adClient]);
 
   // Don't render in development or if no ad slot
-  if (!adSlot || import.meta.env.DEV) {
+  if (!adSlot || !adClient || import.meta.env.DEV) {
     return (
       <div
         className={`bg-muted/30 border border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center min-h-[100px] ${className}`}
