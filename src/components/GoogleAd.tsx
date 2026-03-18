@@ -24,10 +24,11 @@ const GoogleAd = ({
   const adRef = useRef<HTMLModElement>(null);
   const isAdPushed = useRef(false);
 
+  const adClient = import.meta.env.VITE_GOOGLE_ADSENSE_CLIENT || '';
+
   useEffect(() => {
-    if (!isAdPushed.current && adRef.current && typeof window !== 'undefined') {
+    if (!isAdPushed.current && adRef.current && adClient && typeof window !== 'undefined') {
       try {
-        // Check if adsbygoogle is available
         if (window.adsbygoogle) {
           window.adsbygoogle.push({});
           isAdPushed.current = true;
@@ -36,7 +37,7 @@ const GoogleAd = ({
         console.error('Google AdSense error:', error);
       }
     }
-  }, []);
+  }, [adClient]);
 
   // Don't render in development or if no ad slot
   if (!adSlot || import.meta.env.DEV) {
