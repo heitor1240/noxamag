@@ -24,10 +24,11 @@ const GoogleAd = ({
   const adRef = useRef<HTMLModElement>(null);
   const isAdPushed = useRef(false);
 
+  const adClient = import.meta.env.VITE_GOOGLE_ADSENSE_CLIENT || '';
+
   useEffect(() => {
-    if (!isAdPushed.current && adRef.current && typeof window !== 'undefined') {
+    if (!isAdPushed.current && adRef.current && adClient && typeof window !== 'undefined') {
       try {
-        // Check if adsbygoogle is available
         if (window.adsbygoogle) {
           window.adsbygoogle.push({});
           isAdPushed.current = true;
@@ -36,10 +37,10 @@ const GoogleAd = ({
         console.error('Google AdSense error:', error);
       }
     }
-  }, []);
+  }, [adClient]);
 
   // Don't render in development or if no ad slot
-  if (!adSlot || import.meta.env.DEV) {
+  if (!adSlot || !adClient || import.meta.env.DEV) {
     return (
       <div
         className={`bg-muted/30 border border-dashed border-muted-foreground/20 rounded-lg flex items-center justify-center min-h-[100px] ${className}`}
@@ -54,7 +55,7 @@ const GoogleAd = ({
       ref={adRef}
       className={`adsbygoogle block ${className}`}
       style={{ display: 'block', ...style }}
-      data-ad-client={import.meta.env.VITE_GOOGLE_ADSENSE_CLIENT || ''}
+      data-ad-client={adClient}
       data-ad-slot={adSlot}
       data-ad-format={adFormat}
       data-full-width-responsive={fullWidthResponsive.toString()}
