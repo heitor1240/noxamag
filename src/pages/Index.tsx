@@ -252,6 +252,7 @@ const Index = () => {
     setSelectedSegment('all');
     setSearchQuery('');
     setCurrentPage(1);
+    window.history.replaceState({}, '', window.location.pathname);
   };
 
   const handlePageChange = (page: number) => {
