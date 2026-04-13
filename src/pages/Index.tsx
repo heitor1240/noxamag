@@ -58,17 +58,21 @@ const Index = () => {
     trackPageView();
   }, []);
 
-  // Read initial ?page= from URL and sync when totalPages known
+  // Read initial filters from URL
   useEffect(() => {
     if (initializedFromQuery.current) return;
     const url = new URL(window.location.href);
     const pageParam = url.searchParams.get('page');
+    const cityParam = url.searchParams.get('city');
+    const segmentParam = url.searchParams.get('segment');
+    const qParam = url.searchParams.get('q');
     if (pageParam) {
       const parsed = parseInt(pageParam, 10);
-      if (!isNaN(parsed) && parsed > 0) {
-        setCurrentPage(parsed);
-      }
+      if (!isNaN(parsed) && parsed > 0) setCurrentPage(parsed);
     }
+    if (cityParam) setSelectedCity(cityParam);
+    if (segmentParam) setSelectedSegment(segmentParam);
+    if (qParam) setSearchQuery(qParam);
     initializedFromQuery.current = true;
   }, []);
 
@@ -249,10 +253,25 @@ const Index = () => {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    const url = new URL(window.location.href);
-    url.searchParams.set('page', String(page));
-    window.history.replaceState({}, '', url.toString());
+    updateUrlParams({ page: String(page) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const updateUrlParams = (updates: Record<string, string>) => {
+    const url = new URL(window.location.href);
+    // Always sync all filter state
+    if (searchQuery && !('q' in updates)) url.searchParams.set('q', searchQuery);
+    else if (!searchQuery) url.searchParams.delete('q');
+    if (selectedCity !== 'all' && !('city' in updates)) url.searchParams.set('city', selectedCity);
+    else if (selectedCity === 'all') url.searchParams.delete('city');
+    if (selectedSegment !== 'all' && !('segment' in updates)) url.searchParams.set('segment', selectedSegment);
+    else if (selectedSegment === 'all') url.searchParams.delete('segment');
+    // Apply explicit updates
+    for (const [key, value] of Object.entries(updates)) {
+      if (value && value !== 'all' && value !== '1') url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState({}, '', url.toString());
   };
 
   // Generate page numbers to display
