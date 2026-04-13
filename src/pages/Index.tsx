@@ -344,6 +344,24 @@ const Index = () => {
         <meta property="og:locale" content="pt_BR" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="NoxaMag - Guia de Empresas e Serviços" />
+        <meta name="twitter:image" content="https://www.noxamag.com.br/noxa-logo.svg" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'NoxaMag',
+            url: 'https://www.noxamag.com.br',
+            description: `Guia com ${companies.length}+ empresas verificadas. Avaliações reais e contato direto via WhatsApp.`,
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: {
+                '@type': 'EntryPoint',
+                urlTemplate: 'https://www.noxamag.com.br/?q={search_term_string}',
+              },
+              'query-input': 'required name=search_term_string',
+            },
+          })}
+        </script>
       </Helmet>
 
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
@@ -400,6 +418,20 @@ const Index = () => {
                   <p className="text-2xl md:text-4xl font-bold text-gradient">{segments.length}</p>
                   <p className="text-xs md:text-sm text-muted-foreground mt-1">Categorias</p>
                 </div>
+              </div>
+
+              {/* CTA Button */}
+              <div className="mt-8 md:mt-10">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    handleCloseHero();
+                    document.querySelector('main')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/30 glow-primary px-8 text-base"
+                >
+                  Explorar Empresas
+                </Button>
               </div>
             </div>
           </div>
