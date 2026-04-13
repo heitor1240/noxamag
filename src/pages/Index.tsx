@@ -106,9 +106,16 @@ const Index = () => {
     toast.info('Solicitando permissão de localização...');
   }, [requestPermission]);
 
-  // Reset to page 1 when filters change
+  // Reset to page 1 and sync URL when filters change
   useEffect(() => {
+    if (!initializedFromQuery.current) return;
     setCurrentPage(1);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('page');
+    if (searchQuery) url.searchParams.set('q', searchQuery); else url.searchParams.delete('q');
+    if (selectedCity !== 'all') url.searchParams.set('city', selectedCity); else url.searchParams.delete('city');
+    if (selectedSegment !== 'all') url.searchParams.set('segment', selectedSegment); else url.searchParams.delete('segment');
+    window.history.replaceState({}, '', url.toString());
   }, [searchQuery, selectedCity, selectedSegment]);
 
   const cities = useMemo(() => {
