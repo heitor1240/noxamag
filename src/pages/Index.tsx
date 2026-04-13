@@ -240,14 +240,10 @@ const Index = () => {
     if (totalPages === 0) return;
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
-      const url = new URL(window.location.href);
-      url.searchParams.set('page', String(totalPages));
-      window.history.replaceState({}, '', url.toString());
+      updateUrlParams({ page: String(totalPages) });
     } else if (currentPage < 1) {
       setCurrentPage(1);
-      const url = new URL(window.location.href);
-      url.searchParams.set('page', '1');
-      window.history.replaceState({}, '', url.toString());
+      updateUrlParams({ page: '1' });
     }
   }, [currentPage, totalPages]);
 
