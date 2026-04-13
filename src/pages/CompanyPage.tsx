@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2 } from 'lucide-react';
+import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCompany, useCompanies } from '@/hooks/useCompanies';
@@ -105,6 +105,8 @@ const CompanyPage = () => {
     }
   };
 
+  const [shareSuccess, setShareSuccess] = useState(false);
+
   const handleShare = async () => {
     if (company) {
       await trackEvent(company.id, 'share_click');
@@ -117,13 +119,16 @@ const CompanyPage = () => {
             text: company.subtitle,
             url: shareUrl,
           });
+          setShareSuccess(true);
+          setTimeout(() => setShareSuccess(false), 2000);
         } catch (error) {
-          // User cancelled or error
-          console.log('Share cancelled');
+          // User cancelled
         }
       } else {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success('Link copiado para a área de transferência!');
+        setShareSuccess(true);
+        toast.success('Link copiado!');
+        setTimeout(() => setShareSuccess(false), 2000);
       }
     }
   };
@@ -695,10 +700,10 @@ const CompanyPage = () => {
                 variant="ghost"
                 size="icon"
                 onClick={handleShare}
-                className="ml-auto"
+                className={`ml-auto transition-colors ${shareSuccess ? 'text-emerald-500' : ''}`}
                 title="Compartilhar"
               >
-                <Share2 className="h-5 w-5" />
+                {shareSuccess ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
               </Button>
             </div>
           </div>

@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const toggleVisibility = () => {
-      setIsVisible(window.scrollY > 400);
+      setIsVisible(window.scrollY > 300);
     };
 
     window.addEventListener('scroll', toggleVisibility, { passive: true });
@@ -18,17 +17,18 @@ const ScrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (!isVisible) return null;
-
   return (
-    <Button
+    <button
       onClick={scrollToTop}
-      size="icon"
-      className="fixed bottom-6 right-6 z-40 h-12 w-12 rounded-full shadow-lg"
+      className={`fixed bottom-20 right-4 sm:bottom-8 sm:right-8 z-40 h-12 w-12 rounded-full shadow-lg shadow-primary/20 bg-primary text-primary-foreground flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
+        isVisible
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 translate-y-4 pointer-events-none'
+      }`}
       aria-label="Voltar ao topo"
     >
       <ArrowUp className="h-5 w-5" />
-    </Button>
+    </button>
   );
 };
 

@@ -30,12 +30,19 @@ const Filters = ({
   const hasFilters = selectedCity !== 'all' || selectedSegment !== 'all';
 
   return (
-    <div className="flex flex-wrap items-center gap-3 mb-8 p-4 bg-secondary/30 rounded-2xl border border-border/50 backdrop-blur-sm">
+    <div
+      className="flex flex-wrap items-center gap-3 mb-8 p-4 bg-secondary/30 rounded-2xl border border-border/50 backdrop-blur-sm"
+      role="search"
+      aria-label="Filtros de empresas"
+    >
       <div className="flex-1 min-w-[200px]">
         <Select value={selectedCity} onValueChange={onCityChange}>
-          <SelectTrigger className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30">
+          <SelectTrigger
+            className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30"
+            aria-label="Filtrar por cidade"
+          >
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <MapPin className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <SelectValue placeholder="Todas as Cidades" />
             </div>
           </SelectTrigger>
@@ -52,9 +59,12 @@ const Filters = ({
 
       <div className="flex-1 min-w-[200px]">
         <Select value={selectedSegment} onValueChange={onSegmentChange}>
-          <SelectTrigger className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30">
+          <SelectTrigger
+            className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30"
+            aria-label="Filtrar por segmento"
+          >
             <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-muted-foreground" />
+              <Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <SelectValue placeholder="Todos os Segmentos" />
             </div>
           </SelectTrigger>
@@ -75,6 +85,7 @@ const Filters = ({
           size="sm"
           onClick={onClearFilters}
           className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
+          aria-label="Limpar todos os filtros"
         >
           <X className="h-4 w-4 mr-2" />
           Limpar

@@ -58,17 +58,21 @@ const Index = () => {
     trackPageView();
   }, []);
 
-  // Read initial ?page= from URL and sync when totalPages known
+  // Read initial filters from URL
   useEffect(() => {
     if (initializedFromQuery.current) return;
     const url = new URL(window.location.href);
     const pageParam = url.searchParams.get('page');
+    const cityParam = url.searchParams.get('city');
+    const segmentParam = url.searchParams.get('segment');
+    const qParam = url.searchParams.get('q');
     if (pageParam) {
       const parsed = parseInt(pageParam, 10);
-      if (!isNaN(parsed) && parsed > 0) {
-        setCurrentPage(parsed);
-      }
+      if (!isNaN(parsed) && parsed > 0) setCurrentPage(parsed);
     }
+    if (cityParam) setSelectedCity(cityParam);
+    if (segmentParam) setSelectedSegment(segmentParam);
+    if (qParam) setSearchQuery(qParam);
     initializedFromQuery.current = true;
   }, []);
 
@@ -102,9 +106,16 @@ const Index = () => {
     toast.info('Solicitando permissão de localização...');
   }, [requestPermission]);
 
-  // Reset to page 1 when filters change
+  // Reset to page 1 and sync URL when filters change
   useEffect(() => {
+    if (!initializedFromQuery.current) return;
     setCurrentPage(1);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('page');
+    if (searchQuery) url.searchParams.set('q', searchQuery); else url.searchParams.delete('q');
+    if (selectedCity !== 'all') url.searchParams.set('city', selectedCity); else url.searchParams.delete('city');
+    if (selectedSegment !== 'all') url.searchParams.set('segment', selectedSegment); else url.searchParams.delete('segment');
+    window.history.replaceState({}, '', url.toString());
   }, [searchQuery, selectedCity, selectedSegment]);
 
   const cities = useMemo(() => {
@@ -229,14 +240,10 @@ const Index = () => {
     if (totalPages === 0) return;
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
-      const url = new URL(window.location.href);
-      url.searchParams.set('page', String(totalPages));
-      window.history.replaceState({}, '', url.toString());
+      updateUrlParams({ page: String(totalPages) });
     } else if (currentPage < 1) {
       setCurrentPage(1);
-      const url = new URL(window.location.href);
-      url.searchParams.set('page', '1');
-      window.history.replaceState({}, '', url.toString());
+      updateUrlParams({ page: '1' });
     }
   }, [currentPage, totalPages]);
 
@@ -245,14 +252,30 @@ const Index = () => {
     setSelectedSegment('all');
     setSearchQuery('');
     setCurrentPage(1);
+    window.history.replaceState({}, '', window.location.pathname);
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    const url = new URL(window.location.href);
-    url.searchParams.set('page', String(page));
-    window.history.replaceState({}, '', url.toString());
+    updateUrlParams({ page: String(page) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const updateUrlParams = (updates: Record<string, string>) => {
+    const url = new URL(window.location.href);
+    // Always sync all filter state
+    if (searchQuery && !('q' in updates)) url.searchParams.set('q', searchQuery);
+    else if (!searchQuery) url.searchParams.delete('q');
+    if (selectedCity !== 'all' && !('city' in updates)) url.searchParams.set('city', selectedCity);
+    else if (selectedCity === 'all') url.searchParams.delete('city');
+    if (selectedSegment !== 'all' && !('segment' in updates)) url.searchParams.set('segment', selectedSegment);
+    else if (selectedSegment === 'all') url.searchParams.delete('segment');
+    // Apply explicit updates
+    for (const [key, value] of Object.entries(updates)) {
+      if (value && value !== 'all' && value !== '1') url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState({}, '', url.toString());
   };
 
   // Generate page numbers to display
@@ -315,10 +338,30 @@ const Index = () => {
           property="og:description"
           content={`Encontre ${companies.length}+ empresas verificadas com avaliações reais e contato direto via WhatsApp.`}
         />
+        <meta property="og:image" content="https://www.noxamag.com.br/noxa-logo.svg" />
+        <meta property="og:image:alt" content="NoxaMag - Guia de Empresas" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="NoxaMag - Guia de Empresas e Serviços" />
+        <meta name="twitter:image" content="https://www.noxamag.com.br/noxa-logo.svg" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'NoxaMag',
+            url: 'https://www.noxamag.com.br',
+            description: `Guia com ${companies.length}+ empresas verificadas. Avaliações reais e contato direto via WhatsApp.`,
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: {
+                '@type': 'EntryPoint',
+                urlTemplate: 'https://www.noxamag.com.br/?q={search_term_string}',
+              },
+              'query-input': 'required name=search_term_string',
+            },
+          })}
+        </script>
       </Helmet>
 
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
@@ -375,6 +418,20 @@ const Index = () => {
                   <p className="text-2xl md:text-4xl font-bold text-gradient">{segments.length}</p>
                   <p className="text-xs md:text-sm text-muted-foreground mt-1">Categorias</p>
                 </div>
+              </div>
+
+              {/* CTA Button */}
+              <div className="mt-8 md:mt-10">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    handleCloseHero();
+                    document.querySelector('main')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/30 glow-primary px-8 text-base"
+                >
+                  Explorar Empresas
+                </Button>
               </div>
             </div>
           </div>
