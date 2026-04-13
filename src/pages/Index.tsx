@@ -338,6 +338,8 @@ const Index = () => {
           property="og:description"
           content={`Encontre ${companies.length}+ empresas verificadas com avaliações reais e contato direto via WhatsApp.`}
         />
+        <meta property="og:image" content="https://www.noxamag.com.br/noxa-logo.svg" />
+        <meta property="og:image:alt" content="NoxaMag - Guia de Empresas" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
         <meta name="twitter:card" content="summary_large_image" />
