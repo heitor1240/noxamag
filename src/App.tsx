@@ -48,7 +48,6 @@ const App = () => (
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/contato" element={<Contact />} />
                 <Route path="/sobre" element={<About />} />
-                <Route path="/favoritos" element={<FavoritesPage />} />
                 <Route
                   path="/dashboard"
                   element={
