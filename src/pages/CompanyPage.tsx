@@ -105,6 +105,8 @@ const CompanyPage = () => {
     }
   };
 
+  const [shareSuccess, setShareSuccess] = useState(false);
+
   const handleShare = async () => {
     if (company) {
       await trackEvent(company.id, 'share_click');
@@ -117,13 +119,16 @@ const CompanyPage = () => {
             text: company.subtitle,
             url: shareUrl,
           });
+          setShareSuccess(true);
+          setTimeout(() => setShareSuccess(false), 2000);
         } catch (error) {
-          // User cancelled or error
-          console.log('Share cancelled');
+          // User cancelled
         }
       } else {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success('Link copiado para a área de transferência!');
+        setShareSuccess(true);
+        toast.success('Link copiado!');
+        setTimeout(() => setShareSuccess(false), 2000);
       }
     }
   };
