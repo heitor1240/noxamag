@@ -1,13 +1,22 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { X, MapPin, Briefcase, Map } from 'lucide-react';
+import { X, MapPin, Briefcase, Map, Check, ChevronsUpDown, Search } from 'lucide-react';
 import { STATE_NAMES } from '@/lib/brazilStates';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+
+interface Option {
+  value: string;
+  label: string;
+}
 
 interface FiltersProps {
   selectedState: string;
@@ -21,6 +30,79 @@ interface FiltersProps {
   cities: string[];
   segments: string[];
 }
+
+const SearchableSelect = ({
+  value,
+  onChange,
+  options,
+  placeholder,
+  ariaLabel,
+  icon,
+  searchPlaceholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: Option[];
+  placeholder: string;
+  ariaLabel: string;
+  icon: React.ReactNode;
+  searchPlaceholder: string;
+}) => {
+  const [open, setOpen] = useState(false);
+  const selected = options.find((o) => o.value === value);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          aria-label={ariaLabel}
+          className="w-full justify-between h-11 rounded-xl bg-background/50 border-border/50 hover:bg-background/80 focus:ring-2 focus:ring-primary/30 font-normal"
+        >
+          <div className="flex items-center gap-2 overflow-hidden">
+            {icon}
+            <span className="truncate">{selected?.label || placeholder}</span>
+          </div>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="min-w-[var(--radix-popover-trigger-width)] p-0"
+        align="start"
+        sideOffset={4}
+      >
+        <Command>
+          <CommandInput placeholder={searchPlaceholder} />
+          <CommandList>
+            <CommandEmpty>Nenhum resultado encontrado.</CommandEmpty>
+            <CommandGroup>
+              {options.map((option) => (
+                <CommandItem
+                  key={option.value}
+                  value={option.value}
+                  onSelect={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      'mr-2 h-4 w-4',
+                      value === option.value ? 'opacity-100' : 'opacity-0',
+                    )}
+                  />
+                  {option.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+};
 
 const Filters = ({
   selectedState,
@@ -37,6 +119,24 @@ const Filters = ({
   const hasFilters =
     selectedState !== 'all' || selectedCity !== 'all' || selectedSegment !== 'all';
 
+  const stateOptions: Option[] = [
+    { value: 'all', label: 'Todos os Estados' },
+    ...states.map((uf) => ({
+      value: uf,
+      label: STATE_NAMES[uf] ? `${STATE_NAMES[uf]} (${uf})` : uf,
+    })),
+  ];
+
+  const cityOptions: Option[] = [
+    { value: 'all', label: 'Todas as Cidades' },
+    ...cities.map((city) => ({ value: city, label: city })),
+  ];
+
+  const segmentOptions: Option[] = [
+    { value: 'all', label: 'Todos os Segmentos' },
+    ...segments.map((segment) => ({ value: segment, label: segment })),
+  ];
+
   return (
     <div
       className="flex flex-wrap items-center gap-3 mb-8 p-4 bg-secondary/30 rounded-2xl border border-border/50 backdrop-blur-sm"
@@ -44,69 +144,39 @@ const Filters = ({
       aria-label="Filtros de empresas"
     >
       <div className="flex-1 min-w-[170px]">
-        <Select value={selectedState} onValueChange={onStateChange}>
-          <SelectTrigger
-            className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30"
-            aria-label="Filtrar por estado"
-          >
-            <div className="flex items-center gap-2">
-              <Map className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <SelectValue placeholder="Todos os Estados" />
-            </div>
-          </SelectTrigger>
-          <SelectContent className="rounded-xl max-h-72">
-            <SelectItem value="all">Todos os Estados</SelectItem>
-            {states.map((uf) => (
-              <SelectItem key={uf} value={uf}>
-                {STATE_NAMES[uf] ? `${STATE_NAMES[uf]} (${uf})` : uf}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={selectedState}
+          onChange={onStateChange}
+          options={stateOptions}
+          placeholder="Todos os Estados"
+          ariaLabel="Filtrar por estado"
+          icon={<Map className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+          searchPlaceholder="Buscar estado..."
+        />
       </div>
 
       <div className="flex-1 min-w-[170px]">
-        <Select value={selectedCity} onValueChange={onCityChange}>
-          <SelectTrigger
-            className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30"
-            aria-label="Filtrar por cidade"
-          >
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <SelectValue placeholder="Todas as Cidades" />
-            </div>
-          </SelectTrigger>
-          <SelectContent className="rounded-xl max-h-72">
-            <SelectItem value="all">Todas as Cidades</SelectItem>
-            {cities.map((city) => (
-              <SelectItem key={city} value={city}>
-                {city}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={selectedCity}
+          onChange={onCityChange}
+          options={cityOptions}
+          placeholder="Todas as Cidades"
+          ariaLabel="Filtrar por cidade"
+          icon={<MapPin className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+          searchPlaceholder="Buscar cidade..."
+        />
       </div>
 
       <div className="flex-1 min-w-[170px]">
-        <Select value={selectedSegment} onValueChange={onSegmentChange}>
-          <SelectTrigger
-            className="bg-background/50 border-border/50 h-11 rounded-xl focus:ring-2 focus:ring-primary/30"
-            aria-label="Filtrar por segmento"
-          >
-            <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <SelectValue placeholder="Todos os Segmentos" />
-            </div>
-          </SelectTrigger>
-          <SelectContent className="rounded-xl max-h-72">
-            <SelectItem value="all">Todos os Segmentos</SelectItem>
-            {segments.map((segment) => (
-              <SelectItem key={segment} value={segment}>
-                {segment}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={selectedSegment}
+          onChange={onSegmentChange}
+          options={segmentOptions}
+          placeholder="Todos os Segmentos"
+          ariaLabel="Filtrar por segmento"
+          icon={<Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+          searchPlaceholder="Buscar segmento..."
+        />
       </div>
 
       {hasFilters && (
