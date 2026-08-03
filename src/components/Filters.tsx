@@ -51,6 +51,13 @@ const SearchableSelect = ({
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
 
+  // Keep the "all" option first, then sort alphabetically by label.
+  const sortedOptions = [...options].sort((a, b) => {
+    if (a.value === 'all') return -1;
+    if (b.value === 'all') return 1;
+    return a.label.localeCompare(b.label, 'pt-BR');
+  });
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -69,7 +76,7 @@ const SearchableSelect = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="min-w-[var(--radix-popover-trigger-width)] p-0"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[var(--radix-popover-trigger-width)] p-0"
         align="start"
         sideOffset={4}
       >
@@ -78,12 +85,15 @@ const SearchableSelect = ({
           <CommandList>
             <CommandEmpty>Nenhum resultado encontrado.</CommandEmpty>
             <CommandGroup>
-              {options.map((option) => (
+              {sortedOptions.map((option) => (
                 <CommandItem
                   key={option.value}
-                  value={option.value}
-                  onSelect={() => {
-                    onChange(option.value);
+                  value={option.label}
+                  onSelect={(currentValue) => {
+                    const selectedOption = sortedOptions.find(
+                      (o) => o.label === currentValue,
+                    );
+                    onChange(selectedOption?.value ?? currentValue);
                     setOpen(false);
                   }}
                 >
