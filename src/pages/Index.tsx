@@ -354,7 +354,7 @@ const Index = () => {
   }, [companies]);
 
   const hasActiveFilters =
-    selectedCity !== 'all' || selectedSegment !== 'all' || searchQuery !== '';
+    selectedState !== 'all' || selectedCity !== 'all' || selectedSegment !== 'all' || searchQuery !== '';
 
   return (
     <div className="min-h-screen bg-background">
