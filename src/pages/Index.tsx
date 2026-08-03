@@ -8,6 +8,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { trackPageView } from '@/hooks/useAnalytics';
 import { useCompanies, Company } from '@/hooks/useCompanies';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { getStateForCity, STATE_NAMES, sortPtBr } from '@/lib/brazilStates';
 import {
   Pagination,
   PaginationContent,
@@ -217,13 +218,18 @@ const Index = () => {
         (company.subcategories || []).some((s) => matchesString(q, s)) ||
         (company.cities || []).some((c) => matchesString(q, c));
 
-      const matchesCity =
-        selectedCity === 'all' ||
-        company.city === selectedCity ||
-        (company.cities && company.cities.includes(selectedCity));
-      const matchesSegment = selectedSegment === 'all' || company.segment === selectedSegment;
+      const companyCities = [company.city, ...(company.cities || [])]
+        .filter(Boolean)
+        .map((c) => c.trim());
 
-      return matchesSearch && matchesCity && matchesSegment;
+      const matchesCity = selectedCity === 'all' || companyCities.includes(selectedCity);
+      const matchesState =
+        selectedState === 'all' ||
+        companyCities.some((c) => getStateForCity(c) === selectedState);
+      const matchesSegment =
+        selectedSegment === 'all' || company.segment?.trim() === selectedSegment;
+
+      return matchesSearch && matchesState && matchesCity && matchesSegment;
     });
 
     // Sort by distance if location is available
@@ -278,6 +284,7 @@ const Index = () => {
   }, [currentPage, totalPages]);
 
   const handleClearFilters = () => {
+    setSelectedState('all');
     setSelectedCity('all');
     setSelectedSegment('all');
     setSearchQuery('');
@@ -477,11 +484,14 @@ const Index = () => {
         {/* Location & Filters Section */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <Filters
+            selectedState={selectedState}
             selectedCity={selectedCity}
             selectedSegment={selectedSegment}
+            onStateChange={handleStateChange}
             onCityChange={setSelectedCity}
             onSegmentChange={setSelectedSegment}
             onClearFilters={handleClearFilters}
+            states={states}
             cities={cities}
             segments={segments}
           />
