@@ -258,6 +258,7 @@ const Index = () => {
   }, [
     companies,
     searchQuery,
+    selectedState,
     selectedCity,
     selectedSegment,
     sortByDistance,
@@ -265,6 +266,7 @@ const Index = () => {
     longitude,
     calculateDistance,
   ]);
+
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredCompanies.length / CARDS_PER_PAGE);
@@ -352,7 +354,7 @@ const Index = () => {
   }, [companies]);
 
   const hasActiveFilters =
-    selectedCity !== 'all' || selectedSegment !== 'all' || searchQuery !== '';
+    selectedState !== 'all' || selectedCity !== 'all' || selectedSegment !== 'all' || searchQuery !== '';
 
   return (
     <div className="min-h-screen bg-background">
@@ -447,7 +449,7 @@ const Index = () => {
                 </div>
                 <div className="w-px h-10 md:h-12 bg-border" />
                 <div className="text-center">
-                  <p className="text-2xl md:text-4xl font-bold text-gradient">{cities.length}</p>
+                  <p className="text-2xl md:text-4xl font-bold text-gradient">{allCities.length}</p>
                   <p className="text-xs md:text-sm text-muted-foreground mt-1">Cidades</p>
                 </div>
                 <div className="w-px h-10 md:h-12 bg-border" />
