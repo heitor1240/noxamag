@@ -266,6 +266,7 @@ const Index = () => {
     calculateDistance,
   ]);
 
+
   // Pagination calculations
   const totalPages = Math.ceil(filteredCompanies.length / CARDS_PER_PAGE);
   const startIndex = (currentPage - 1) * CARDS_PER_PAGE;
