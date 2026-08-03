@@ -8,6 +8,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { trackPageView } from '@/hooks/useAnalytics';
 import { useCompanies, Company } from '@/hooks/useCompanies';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { getStateForCity, STATE_NAMES, sortPtBr } from '@/lib/brazilStates';
 import {
   Pagination,
   PaginationContent,
@@ -43,6 +44,7 @@ const Index = () => {
   } = useGeolocation();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedState, setSelectedState] = useState('all');
   const [selectedCity, setSelectedCity] = useState('all');
   const [selectedSegment, setSelectedSegment] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -63,6 +65,7 @@ const Index = () => {
     if (initializedFromQuery.current) return;
     const url = new URL(window.location.href);
     const pageParam = url.searchParams.get('page');
+    const stateParam = url.searchParams.get('state');
     const cityParam = url.searchParams.get('city');
     const segmentParam = url.searchParams.get('segment');
     const qParam = url.searchParams.get('q');
@@ -70,6 +73,7 @@ const Index = () => {
       const parsed = parseInt(pageParam, 10);
       if (!isNaN(parsed) && parsed > 0) setCurrentPage(parsed);
     }
+    if (stateParam) setSelectedState(stateParam);
     if (cityParam) setSelectedCity(cityParam);
     if (segmentParam) setSelectedSegment(segmentParam);
     if (qParam) setSearchQuery(qParam);
@@ -113,23 +117,50 @@ const Index = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete('page');
     if (searchQuery) url.searchParams.set('q', searchQuery); else url.searchParams.delete('q');
+    if (selectedState !== 'all') url.searchParams.set('state', selectedState); else url.searchParams.delete('state');
     if (selectedCity !== 'all') url.searchParams.set('city', selectedCity); else url.searchParams.delete('city');
     if (selectedSegment !== 'all') url.searchParams.set('segment', selectedSegment); else url.searchParams.delete('segment');
     window.history.replaceState({}, '', url.toString());
-  }, [searchQuery, selectedCity, selectedSegment]);
+  }, [searchQuery, selectedState, selectedCity, selectedSegment]);
 
-  const cities = useMemo(() => {
-    const allCities = new Set<string>();
+  // Todas as cidades (normalizadas, sem duplicatas por espaços)
+  const allCities = useMemo(() => {
+    const set = new Set<string>();
     companies.forEach((c) => {
-      allCities.add(c.city);
-      if (c.cities) c.cities.forEach((city) => allCities.add(city));
+      if (c.city) set.add(c.city.trim());
+      if (c.cities) c.cities.forEach((city) => city && set.add(city.trim()));
     });
-    return Array.from(allCities).sort();
+    return Array.from(set).sort(sortPtBr);
   }, [companies]);
+
+  // Estados disponíveis a partir das cidades cadastradas
+  const states = useMemo(() => {
+    const set = new Set<string>();
+    allCities.forEach((city) => {
+      const uf = getStateForCity(city);
+      if (uf) set.add(uf);
+    });
+    return Array.from(set).sort((a, b) =>
+      sortPtBr(STATE_NAMES[a] || a, STATE_NAMES[b] || b),
+    );
+  }, [allCities]);
+
+  // Cidades exibidas no filtro (limitadas ao estado selecionado)
+  const cities = useMemo(() => {
+    if (selectedState === 'all') return allCities;
+    return allCities.filter((city) => getStateForCity(city) === selectedState);
+  }, [allCities, selectedState]);
 
   const segments = useMemo(() => {
-    return Array.from(new Set(companies.map((c) => c.segment))).sort();
+    const set = new Set<string>();
+    companies.forEach((c) => c.segment && set.add(c.segment.trim()));
+    return Array.from(set).sort(sortPtBr);
   }, [companies]);
+
+  const handleStateChange = useCallback((state: string) => {
+    setSelectedState(state);
+    setSelectedCity('all');
+  }, []);
 
   const filteredCompanies = useMemo(() => {
     const normalize = (s: string) =>
@@ -187,13 +218,18 @@ const Index = () => {
         (company.subcategories || []).some((s) => matchesString(q, s)) ||
         (company.cities || []).some((c) => matchesString(q, c));
 
-      const matchesCity =
-        selectedCity === 'all' ||
-        company.city === selectedCity ||
-        (company.cities && company.cities.includes(selectedCity));
-      const matchesSegment = selectedSegment === 'all' || company.segment === selectedSegment;
+      const companyCities = [company.city, ...(company.cities || [])]
+        .filter(Boolean)
+        .map((c) => c.trim());
 
-      return matchesSearch && matchesCity && matchesSegment;
+      const matchesCity = selectedCity === 'all' || companyCities.includes(selectedCity);
+      const matchesState =
+        selectedState === 'all' ||
+        companyCities.some((c) => getStateForCity(c) === selectedState);
+      const matchesSegment =
+        selectedSegment === 'all' || company.segment?.trim() === selectedSegment;
+
+      return matchesSearch && matchesState && matchesCity && matchesSegment;
     });
 
     // Sort by distance if location is available
@@ -248,6 +284,7 @@ const Index = () => {
   }, [currentPage, totalPages]);
 
   const handleClearFilters = () => {
+    setSelectedState('all');
     setSelectedCity('all');
     setSelectedSegment('all');
     setSearchQuery('');
@@ -447,11 +484,14 @@ const Index = () => {
         {/* Location & Filters Section */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <Filters
+            selectedState={selectedState}
             selectedCity={selectedCity}
             selectedSegment={selectedSegment}
+            onStateChange={handleStateChange}
             onCityChange={setSelectedCity}
             onSegmentChange={setSelectedSegment}
             onClearFilters={handleClearFilters}
+            states={states}
             cities={cities}
             segments={segments}
           />
