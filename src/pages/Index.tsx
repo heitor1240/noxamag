@@ -64,6 +64,7 @@ const Index = () => {
     if (initializedFromQuery.current) return;
     const url = new URL(window.location.href);
     const pageParam = url.searchParams.get('page');
+    const stateParam = url.searchParams.get('state');
     const cityParam = url.searchParams.get('city');
     const segmentParam = url.searchParams.get('segment');
     const qParam = url.searchParams.get('q');
@@ -71,6 +72,7 @@ const Index = () => {
       const parsed = parseInt(pageParam, 10);
       if (!isNaN(parsed) && parsed > 0) setCurrentPage(parsed);
     }
+    if (stateParam) setSelectedState(stateParam);
     if (cityParam) setSelectedCity(cityParam);
     if (segmentParam) setSelectedSegment(segmentParam);
     if (qParam) setSearchQuery(qParam);
