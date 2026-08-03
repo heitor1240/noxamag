@@ -43,6 +43,7 @@ const Index = () => {
   } = useGeolocation();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedState, setSelectedState] = useState('all');
   const [selectedCity, setSelectedCity] = useState('all');
   const [selectedSegment, setSelectedSegment] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
