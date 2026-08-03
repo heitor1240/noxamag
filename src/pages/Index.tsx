@@ -258,6 +258,7 @@ const Index = () => {
   }, [
     companies,
     searchQuery,
+    selectedState,
     selectedCity,
     selectedSegment,
     sortByDistance,
