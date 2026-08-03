@@ -116,23 +116,50 @@ const Index = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete('page');
     if (searchQuery) url.searchParams.set('q', searchQuery); else url.searchParams.delete('q');
+    if (selectedState !== 'all') url.searchParams.set('state', selectedState); else url.searchParams.delete('state');
     if (selectedCity !== 'all') url.searchParams.set('city', selectedCity); else url.searchParams.delete('city');
     if (selectedSegment !== 'all') url.searchParams.set('segment', selectedSegment); else url.searchParams.delete('segment');
     window.history.replaceState({}, '', url.toString());
-  }, [searchQuery, selectedCity, selectedSegment]);
+  }, [searchQuery, selectedState, selectedCity, selectedSegment]);
 
-  const cities = useMemo(() => {
-    const allCities = new Set<string>();
+  // Todas as cidades (normalizadas, sem duplicatas por espaços)
+  const allCities = useMemo(() => {
+    const set = new Set<string>();
     companies.forEach((c) => {
-      allCities.add(c.city);
-      if (c.cities) c.cities.forEach((city) => allCities.add(city));
+      if (c.city) set.add(c.city.trim());
+      if (c.cities) c.cities.forEach((city) => city && set.add(city.trim()));
     });
-    return Array.from(allCities).sort();
+    return Array.from(set).sort(sortPtBr);
   }, [companies]);
+
+  // Estados disponíveis a partir das cidades cadastradas
+  const states = useMemo(() => {
+    const set = new Set<string>();
+    allCities.forEach((city) => {
+      const uf = getStateForCity(city);
+      if (uf) set.add(uf);
+    });
+    return Array.from(set).sort((a, b) =>
+      sortPtBr(STATE_NAMES[a] || a, STATE_NAMES[b] || b),
+    );
+  }, [allCities]);
+
+  // Cidades exibidas no filtro (limitadas ao estado selecionado)
+  const cities = useMemo(() => {
+    if (selectedState === 'all') return allCities;
+    return allCities.filter((city) => getStateForCity(city) === selectedState);
+  }, [allCities, selectedState]);
 
   const segments = useMemo(() => {
-    return Array.from(new Set(companies.map((c) => c.segment))).sort();
+    const set = new Set<string>();
+    companies.forEach((c) => c.segment && set.add(c.segment.trim()));
+    return Array.from(set).sort(sortPtBr);
   }, [companies]);
+
+  const handleStateChange = useCallback((state: string) => {
+    setSelectedState(state);
+    setSelectedCity('all');
+  }, []);
 
   const filteredCompanies = useMemo(() => {
     const normalize = (s: string) =>
