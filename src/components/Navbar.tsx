@@ -48,6 +48,15 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
                 Sobre
               </Button>
             </Link>
+            <Link to="/cadastro">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-primary/40 text-foreground hover:bg-primary/10"
+              >
+                Cadastre sua empresa
+              </Button>
+            </Link>
             <Link to="/contato">
               <Button
                 size="sm"

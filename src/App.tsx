@@ -58,6 +58,22 @@ const App = () => (
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="/cadastro"
+                  element={
+                    <ProtectedRoute>
+                      <CadastroEmpresa />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/painel"
+                  element={
+                    <ProtectedRoute>
+                      <PainelEmpresa />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/categoria/:segmentSlug/:citySlug" element={<CategoryPage />} />
                 <Route path="/:slug" element={<CompanyPage />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
