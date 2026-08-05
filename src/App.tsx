@@ -20,6 +20,8 @@ const Contact = lazy(() => import('./pages/Contact'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const About = lazy(() => import('./pages/About'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const CadastroEmpresa = lazy(() => import('./pages/CadastroEmpresa'));
+const PainelEmpresa = lazy(() => import('./pages/PainelEmpresa'));
 
 const PrivacyPolicyPopup = lazy(() => import('./pages/PrivacyPolicyPopup'));
 const TermsOfServicePopup = lazy(() => import('./pages/TermsOfServicePopup'));
