@@ -52,7 +52,11 @@ export default function CadastroEmpresa() {
       return;
     }
 
-    await createCompany.mutateAsync(result.data);
+    await createCompany.mutateAsync({
+      title: result.data.title!,
+      segment: result.data.segment!,
+      whatsapp_number: result.data.whatsapp_number!,
+    });
     navigate('/painel', { replace: true });
   };
 
