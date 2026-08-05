@@ -107,9 +107,29 @@ export default function Auth() {
           <div className="text-center">
             <h1 className="text-2xl font-bold text-white">{isLogin ? 'Entrar' : 'Criar conta'}</h1>
             <p className="text-white/60 mt-2">
-              {isLogin ? 'Entre para salvar favoritos e mais' : 'Crie sua conta para começar'}
+              {isLogin
+                ? 'Acesse o painel da sua empresa'
+                : 'Crie sua conta e cadastre sua empresa em versão Demo'}
             </p>
           </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full bg-white text-black hover:bg-white/90 border-white/20"
+            disabled={loading}
+            onClick={handleGoogleSignIn}
+          >
+            <FcGoogle className="mr-2 h-5 w-5" />
+            Continuar com Google
+          </Button>
+
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-white/15" />
+            <span className="text-xs text-white/40">ou</span>
+            <span className="h-px flex-1 bg-white/15" />
+          </div>
+
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
