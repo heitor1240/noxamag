@@ -49,9 +49,14 @@ export interface Company {
   longitude: number | null;
   created_at: string;
   updated_at: string;
+  plan_type: string;
+  owner_id: string | null;
 }
 
-export type CompanyInsert = Omit<Company, 'id' | 'created_at' | 'updated_at' | 'display_order'>;
+export type CompanyInsert = Omit<
+  Company,
+  'id' | 'created_at' | 'updated_at' | 'display_order' | 'plan_type' | 'owner_id'
+>;
 export type CompanyUpdate = Partial<CompanyInsert>;
 
 type CompanyRow = Tables<'companies'>;

@@ -22,6 +22,7 @@ interface CompanyCardProps {
   slug?: string;
   businessHours?: BusinessHours;
   is24h?: boolean;
+  planType?: string;
 }
 
 const CompanyCard = memo(
@@ -37,6 +38,7 @@ const CompanyCard = memo(
     slug,
     businessHours,
     is24h = false,
+    planType,
   }: CompanyCardProps) => {
     const [imageLoaded, setImageLoaded] = useState(false);
     const [imageError, setImageError] = useState(false);
@@ -104,9 +106,16 @@ const CompanyCard = memo(
         <div className="relative h-full flex flex-col p-6">
           {/* Top Section - Badge, WhatsApp, Favorite, Arrow */}
           <div className="flex items-start justify-between mb-auto">
-            <Badge className="bg-primary text-primary-foreground font-semibold shadow-lg shadow-primary/30">
-              {segment}
-            </Badge>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge className="bg-primary text-primary-foreground font-semibold shadow-lg shadow-primary/30">
+                {segment}
+              </Badge>
+              {planType === 'demo' && (
+                <Badge className="bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold backdrop-blur-sm">
+                  Demo
+                </Badge>
+              )}
+            </div>
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-full bg-emerald-500/20 backdrop-blur-sm border border-emerald-500/30 group-hover:bg-emerald-500/30 transition-colors">
                 <FaWhatsapp className="h-4 w-4 text-emerald-400" />
@@ -160,7 +169,8 @@ const CompanyCard = memo(
       prevProps.city === nextProps.city &&
       prevProps.segment === nextProps.segment &&
       prevProps.slug === nextProps.slug &&
-      prevProps.is24h === nextProps.is24h
+      prevProps.is24h === nextProps.is24h &&
+      prevProps.planType === nextProps.planType
     );
   },
 );
