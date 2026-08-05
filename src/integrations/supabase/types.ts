@@ -43,25 +43,27 @@ export type Database = {
           address: string | null
           business_hours: Json | null
           cities: string[] | null
-          city: string
+          city: string | null
           created_at: string
-          description: string
+          description: string | null
           display_order: number | null
           google_review_url: string | null
           id: string
-          image_url: string
+          image_url: string | null
           is_24h: boolean | null
           is_active: boolean | null
           keywords: string[] | null
           latitude: number | null
           longitude: number | null
+          owner_id: string | null
+          plan_type: string
           rating: number
           segment: string
           slug: string
           social_media: Json | null
           subcategories: string[] | null
           subcategory: string | null
-          subtitle: string
+          subtitle: string | null
           title: string
           updated_at: string
           website_url: string | null
@@ -71,25 +73,27 @@ export type Database = {
           address?: string | null
           business_hours?: Json | null
           cities?: string[] | null
-          city: string
+          city?: string | null
           created_at?: string
-          description: string
+          description?: string | null
           display_order?: number | null
           google_review_url?: string | null
           id?: string
-          image_url: string
+          image_url?: string | null
           is_24h?: boolean | null
           is_active?: boolean | null
           keywords?: string[] | null
           latitude?: number | null
           longitude?: number | null
+          owner_id?: string | null
+          plan_type?: string
           rating?: number
           segment: string
           slug: string
           social_media?: Json | null
           subcategories?: string[] | null
           subcategory?: string | null
-          subtitle: string
+          subtitle?: string | null
           title: string
           updated_at?: string
           website_url?: string | null
@@ -99,25 +103,27 @@ export type Database = {
           address?: string | null
           business_hours?: Json | null
           cities?: string[] | null
-          city?: string
+          city?: string | null
           created_at?: string
-          description?: string
+          description?: string | null
           display_order?: number | null
           google_review_url?: string | null
           id?: string
-          image_url?: string
+          image_url?: string | null
           is_24h?: boolean | null
           is_active?: boolean | null
           keywords?: string[] | null
           latitude?: number | null
           longitude?: number | null
+          owner_id?: string | null
+          plan_type?: string
           rating?: number
           segment?: string
           slug?: string
           social_media?: Json | null
           subcategories?: string[] | null
           subcategory?: string | null
-          subtitle?: string
+          subtitle?: string | null
           title?: string
           updated_at?: string
           website_url?: string | null
