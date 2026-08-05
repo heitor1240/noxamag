@@ -3,11 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
+import { lovable } from '@/integrations/lovable/index';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
+import { FcGoogle } from 'react-icons/fc';
 
 const authSchema = z.object({
   email: z.string().trim().email({ message: 'Email inválido' }).max(255),
@@ -33,6 +35,25 @@ export default function Auth() {
       navigate(redirectTo, { replace: true });
     }
   }, [user, navigate]);
+
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth('google', {
+        redirect_uri: window.location.origin,
+      });
+
+      if (result.error) {
+        toast({
+          title: 'Erro',
+          description: 'Não foi possível entrar com o Google.',
+          variant: 'destructive',
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,9 +126,29 @@ export default function Auth() {
           <div className="text-center">
             <h1 className="text-2xl font-bold text-white">{isLogin ? 'Entrar' : 'Criar conta'}</h1>
             <p className="text-white/60 mt-2">
-              {isLogin ? 'Entre para salvar favoritos e mais' : 'Crie sua conta para começar'}
+              {isLogin
+                ? 'Acesse o painel da sua empresa'
+                : 'Crie sua conta e cadastre sua empresa em versão Demo'}
             </p>
           </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full bg-white text-black hover:bg-white/90 border-white/20"
+            disabled={loading}
+            onClick={handleGoogleSignIn}
+          >
+            <FcGoogle className="mr-2 h-5 w-5" />
+            Continuar com Google
+          </Button>
+
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-white/15" />
+            <span className="text-xs text-white/40">ou</span>
+            <span className="h-px flex-1 bg-white/15" />
+          </div>
+
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">

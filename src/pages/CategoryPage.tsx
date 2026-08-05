@@ -272,6 +272,7 @@ const CategoryPage = () => {
                   slug={company.slug}
                   businessHours={company.business_hours}
                   is24h={company.is_24h}
+                  planType={company.plan_type}
                 />
               ))}
             </div>
