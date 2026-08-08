@@ -3,47 +3,88 @@ import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
-import { lovable } from '@/integrations/lovable/index';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Mail, KeyRound } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
+
+type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
 const authSchema = z.object({
   email: z.string().trim().email({ message: 'Email inválido' }).max(255),
   password: z.string().min(6, { message: 'Senha deve ter pelo menos 6 caracteres' }).max(72),
 });
 
+const emailSchema = z.object({
+  email: z.string().trim().email({ message: 'Email inválido' }).max(255),
+});
+
+const resetSchema = z
+  .object({
+    password: z.string().min(6, { message: 'Senha deve ter pelo menos 6 caracteres' }).max(72),
+    confirmPassword: z.string().min(6, { message: 'Senha deve ter pelo menos 6 caracteres' }).max(72),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'As senhas não coincidem',
+    path: ['confirmPassword'],
+  });
+
 export default function Auth() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
 
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, signInWithGoogle, resetPassword, updatePassword, user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const isLogin = mode === 'login';
+  const isSignup = mode === 'signup';
+  const isForgot = mode === 'forgot';
+  const isReset = mode === 'reset';
+
   useEffect(() => {
-    if (user) {
-      // Redirect back to the page the user came from, or home
+    const checkRecoveryMode = async () => {
+      const { data } = await supabase.auth.getSession();
+      const session = data.session;
+      const hash = window.location.hash;
+
+      if (hash.includes('type=recovery') || hash.includes('type=password')) {
+        setMode('reset');
+        return;
+      }
+
+      if (session?.user && session.user.aud === 'authenticated') {
+        const authEvent = new URLSearchParams(window.location.hash.slice(1)).get('type');
+        if (authEvent === 'recovery') {
+          setMode('reset');
+          return;
+        }
+      }
+    };
+
+    checkRecoveryMode();
+  }, []);
+
+  useEffect(() => {
+    if (user && !isForgot && !isReset) {
       const redirectTo = sessionStorage.getItem('authRedirect') || '/';
       sessionStorage.removeItem('authRedirect');
       navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, isForgot, isReset]);
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth('google', {
-        redirect_uri: window.location.origin,
-      });
-
-      if (result.error) {
+      const { error } = await signInWithGoogle();
+      if (error) {
         toast({
           title: 'Erro',
           description: 'Não foi possível entrar com o Google.',
@@ -55,11 +96,81 @@ export default function Auth() {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+
+    const result = emailSchema.safeParse({ email });
+    if (!result.success) {
+      const fieldErrors: { email?: string } = {};
+      result.error.errors.forEach((err) => {
+        if (err.path[0] === 'email') fieldErrors.email = err.message;
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await resetPassword(email);
+      if (error) {
+        toast({
+          title: 'Erro',
+          description: error.message,
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Email enviado!',
+          description: 'Verifique sua caixa de entrada para redefinir a senha.',
+        });
+        setMode('login');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+
+    const result = resetSchema.safeParse({ password, confirmPassword });
+    if (!result.success) {
+      const fieldErrors: { password?: string; confirmPassword?: string } = {};
+      result.error.errors.forEach((err) => {
+        if (err.path[0] === 'password') fieldErrors.password = err.message;
+        if (err.path[0] === 'confirmPassword') fieldErrors.confirmPassword = err.message;
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await updatePassword(password);
+      if (error) {
+        toast({
+          title: 'Erro',
+          description: error.message,
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Senha atualizada!',
+          description: 'Sua senha foi redefinida com sucesso.',
+        });
+        setMode('login');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
 
-    // Validate inputs
     const result = authSchema.safeParse({ email, password });
     if (!result.success) {
       const fieldErrors: { email?: string; password?: string } = {};
@@ -91,16 +202,30 @@ export default function Auth() {
           description: message,
           variant: 'destructive',
         });
-      } else if (!isLogin) {
+      } else if (isSignup) {
         toast({
           title: 'Conta criada!',
-          description: 'Você pode fazer login agora.',
+          description: 'Verifique seu email para confirmar a conta.',
         });
-        setIsLogin(true);
+        setMode('login');
       }
     } finally {
       setLoading(false);
     }
+  };
+
+  const getTitle = () => {
+    if (isLogin) return 'Entrar';
+    if (isSignup) return 'Criar conta';
+    if (isForgot) return 'Recuperar senha';
+    return 'Redefinir senha';
+  };
+
+  const getSubtitle = () => {
+    if (isLogin) return 'Acesse o painel da sua empresa';
+    if (isSignup) return 'Crie sua conta e cadastre sua empresa em versão Demo';
+    if (isForgot) return 'Digite seu email para receber um link de redefinição';
+    return 'Digite sua nova senha abaixo';
   };
 
   return (
@@ -124,83 +249,170 @@ export default function Auth() {
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-sm space-y-6">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-white">{isLogin ? 'Entrar' : 'Criar conta'}</h1>
-            <p className="text-white/60 mt-2">
-              {isLogin
-                ? 'Acesse o painel da sua empresa'
-                : 'Crie sua conta e cadastre sua empresa em versão Demo'}
-            </p>
+            <h1 className="text-2xl font-bold text-white">{getTitle()}</h1>
+            <p className="text-white/60 mt-2">{getSubtitle()}</p>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full bg-white text-black hover:bg-white/90 border-white/20"
-            disabled={loading}
-            onClick={handleGoogleSignIn}
+          {!isForgot && !isReset && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full bg-white text-black hover:bg-white/90 border-white/20"
+                disabled={loading}
+                onClick={handleGoogleSignIn}
+              >
+                <FcGoogle className="mr-2 h-5 w-5" />
+                Continuar com Google
+              </Button>
+
+              <div className="flex items-center gap-3">
+                <span className="h-px flex-1 bg-white/15" />
+                <span className="text-xs text-white/40">ou</span>
+                <span className="h-px flex-1 bg-white/15" />
+              </div>
+            </>
+          )}
+
+          <form
+            onSubmit={
+              isForgot
+                ? handleForgotPassword
+                : isReset
+                  ? handleResetPassword
+                  : handleSubmit
+            }
+            className="space-y-4"
           >
-            <FcGoogle className="mr-2 h-5 w-5" />
-            Continuar com Google
-          </Button>
+            {!isReset && (
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-white">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
+                  disabled={loading}
+                />
+                {errors.email && <p className="text-red-400 text-sm">{errors.email}</p>}
+              </div>
+            )}
 
-          <div className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-white/15" />
-            <span className="text-xs text-white/40">ou</span>
-            <span className="h-px flex-1 bg-white/15" />
-          </div>
+            {!isForgot && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-white">
+                    {isReset ? 'Nova senha' : 'Senha'}
+                  </Label>
+                  {isLogin && (
+                    <button
+                      type="button"
+                      onClick={() => setMode('forgot')}
+                      className="text-xs text-white/60 hover:text-white"
+                    >
+                      Esqueceu?
+                    </button>
+                  )}
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
+                  disabled={loading}
+                />
+                {errors.password && (
+                  <p className="text-red-400 text-sm">{errors.password}</p>
+                )}
+              </div>
+            )}
 
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-white">
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seu@email.com"
-                className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
-                disabled={loading}
-              />
-              {errors.email && <p className="text-red-400 text-sm">{errors.email}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-white">
-                Senha
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
-                disabled={loading}
-              />
-              {errors.password && <p className="text-red-400 text-sm">{errors.password}</p>}
-            </div>
+            {isReset && (
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword" className="text-white">
+                  Confirmar senha
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
+                  disabled={loading}
+                />
+                {errors.confirmPassword && (
+                  <p className="text-red-400 text-sm">{errors.confirmPassword}</p>
+                )}
+              </div>
+            )}
 
             <Button
               type="submit"
               className="w-full bg-white text-black hover:bg-white/90"
               disabled={loading}
             >
-              {loading ? 'Aguarde...' : isLogin ? 'Entrar' : 'Criar conta'}
+              {loading
+                ? 'Aguarde...'
+                : isForgot
+                  ? 'Enviar email'
+                  : isReset
+                    ? 'Redefinir senha'
+                    : isLogin
+                      ? 'Entrar'
+                      : 'Criar conta'}
             </Button>
+
+            {isForgot && (
+              <div className="flex items-center justify-center gap-2 text-white/60 text-sm">
+                <Mail className="h-4 w-4" />
+                <span>Um link será enviado para seu email</span>
+              </div>
+            )}
+
+            {isReset && (
+              <div className="flex items-center justify-center gap-2 text-white/60 text-sm">
+                <KeyRound className="h-4 w-4" />
+                <span>Sua senha será atualizada com segurança</span>
+              </div>
+            )}
           </form>
 
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-white/60 hover:text-white text-sm"
-              disabled={loading}
-            >
-              {isLogin ? 'Não tem conta? Criar agora' : 'Já tem conta? Entrar'}
-            </button>
+          <div className="text-center space-y-2">
+            {isForgot ? (
+              <button
+                type="button"
+                onClick={() => setMode('login')}
+                className="text-white/60 hover:text-white text-sm"
+                disabled={loading}
+              >
+                Voltar para o login
+              </button>
+            ) : isReset ? (
+              <button
+                type="button"
+                onClick={() => setMode('login')}
+                className="text-white/60 hover:text-white text-sm"
+                disabled={loading}
+              >
+                Voltar para o login
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMode(isLogin ? 'signup' : 'login')}
+                className="text-white/60 hover:text-white text-sm"
+                disabled={loading}
+              >
+                {isLogin ? 'Não tem conta? Criar agora' : 'Já tem conta? Entrar'}
+              </button>
+            )}
           </div>
         </div>
       </div>

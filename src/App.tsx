@@ -16,6 +16,7 @@ import Index from './pages/Index';
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const CompanyPage = lazy(() => import('./pages/CompanyPage'));
 const Auth = lazy(() => import('./pages/Auth'));
+const AuthCallback = lazy(() => import('./pages/AuthCallback'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const About = lazy(() => import('./pages/About'));
@@ -48,6 +49,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
                 <Route path="/contato" element={<Contact />} />
                 <Route path="/sobre" element={<About />} />
                 <Route

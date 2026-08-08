@@ -8,6 +8,8 @@ export interface DemoCompanyInput {
   title: string;
   segment: string;
   whatsapp_number: string;
+  image_url?: string;
+  description?: string;
 }
 
 /** Empresa do usuário logado (1 por conta) */
@@ -57,8 +59,8 @@ export function useCreateDemoCompany() {
           segment: input.segment.trim(),
           whatsapp_number: input.whatsapp_number.replace(/\D/g, ''),
           subtitle: `${input.segment.trim()} — perfil em versão Demo`,
-          description: '',
-          image_url: '',
+          description: input.description?.trim() || '',
+          image_url: input.image_url || '',
           city: '',
           slug,
           owner_id: user.id,
@@ -100,6 +102,8 @@ export function useUpdateMyCompany() {
       whatsapp_number: string;
       subtitle: string;
       city: string;
+      image_url: string;
+      description: string;
     }>) => {
       const { data, error } = await supabase
         .from('companies')

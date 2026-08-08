@@ -2,12 +2,15 @@ import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { ArrowLeft, Building2, Loader2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Building2, Loader2, Sparkles, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useCreateDemoCompany } from '@/hooks/useMyCompany';
+import { uploadCompanyImage } from '@/hooks/useCompanies';
+import { toast } from 'sonner';
 
 const schema = z.object({
   title: z.string().trim().min(2, 'Informe o nome da empresa').max(100),
@@ -27,7 +30,25 @@ export default function CadastroEmpresa() {
   const [title, setTitle] = useState('');
   const [segment, setSegment] = useState('');
   const [phone, setPhone] = useState('');
+  const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setImageFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setPreviewUrl('');
+  };
 
   useEffect(() => {
     if (myCompany) navigate('/painel', { replace: true });
@@ -52,12 +73,27 @@ export default function CadastroEmpresa() {
       return;
     }
 
-    await createCompany.mutateAsync({
-      title: result.data.title!,
-      segment: result.data.segment!,
-      whatsapp_number: result.data.whatsapp_number!,
-    });
-    navigate('/painel', { replace: true });
+    setIsUploading(true);
+    try {
+      let image_url = '';
+      if (imageFile) {
+        image_url = await uploadCompanyImage(imageFile);
+      }
+
+      await createCompany.mutateAsync({
+        title: result.data.title!,
+        segment: result.data.segment!,
+        whatsapp_number: result.data.whatsapp_number!,
+        image_url,
+        description,
+      });
+      navigate('/painel', { replace: true });
+    } catch (error) {
+      console.error(error);
+      toast.error('Erro ao processar o cadastro.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   if (isLoading) {
@@ -113,9 +149,51 @@ export default function CadastroEmpresa() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ex: Padaria Central"
-                disabled={createCompany.isPending}
+                disabled={createCompany.isPending || isUploading}
               />
               {errors.title && <p className="text-destructive text-sm">{errors.title}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Logo da Empresa (Opcional)</Label>
+              <div className="flex items-center gap-4">
+                {previewUrl ? (
+                  <div className="relative w-20 h-20 rounded-lg overflow-hidden border">
+                    <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="absolute top-1 right-1 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 transition-colors"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center bg-muted/50">
+                    <Building2 className="h-8 w-8 text-muted-foreground/50" />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <Label
+                    htmlFor="logo-upload"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md cursor-pointer transition-colors text-sm font-medium"
+                  >
+                    <Upload className="h-4 w-4" />
+                    Escolher imagem
+                  </Label>
+                  <Input
+                    id="logo-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageChange}
+                    disabled={createCompany.isPending || isUploading}
+                  />
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Recomendado: 400x400px. JPG, PNG ou WEBP.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -125,7 +203,7 @@ export default function CadastroEmpresa() {
                 value={segment}
                 onChange={(e) => setSegment(e.target.value)}
                 placeholder="Ex: Alimentação"
-                disabled={createCompany.isPending}
+                disabled={createCompany.isPending || isUploading}
               />
               {errors.segment && <p className="text-destructive text-sm">{errors.segment}</p>}
             </div>
@@ -138,15 +216,35 @@ export default function CadastroEmpresa() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="(47) 99999-0000"
-                disabled={createCompany.isPending}
+                disabled={createCompany.isPending || isUploading}
               />
               {errors.whatsapp_number && (
                 <p className="text-destructive text-sm">{errors.whatsapp_number}</p>
               )}
             </div>
 
-            <Button type="submit" className="w-full" disabled={createCompany.isPending}>
-              {createCompany.isPending ? 'Criando...' : 'Criar empresa Demo'}
+            <div className="space-y-2">
+              <Label htmlFor="description">Descrição (Opcional)</Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Fale um pouco sobre a sua empresa..."
+                disabled={createCompany.isPending || isUploading}
+                className="resize-none"
+                rows={3}
+              />
+            </div>
+
+            <Button type="submit" className="w-full" disabled={createCompany.isPending || isUploading}>
+              {createCompany.isPending || isUploading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Criando perfil...
+                </>
+              ) : (
+                'Criar empresa Demo'
+              )}
             </Button>
           </form>
         </div>

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   BarChart3,
+  Building2,
   Crown,
   Download,
   Images,
@@ -13,15 +14,20 @@ import {
   MessageCircle,
   Plug,
   Sparkles,
+  Upload,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useUpdateMyCompany } from '@/hooks/useMyCompany';
 import { getUpgradeUrl } from '@/config/demo';
 import { generateCompanyUrl } from '@/lib/slugify';
+import { uploadCompanyImage } from '@/hooks/useCompanies';
+import { toast } from 'sonner';
 
 const LOCKED_FEATURES = [
   { icon: BarChart3, title: 'Relatórios avançados', desc: 'Visitas, cliques e origem dos leads.' },
@@ -40,6 +46,11 @@ export default function PainelEmpresa() {
   const [segment, setSegment] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
+  const [description, setDescription] = useState('');
+  
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     if (company) {
@@ -47,8 +58,23 @@ export default function PainelEmpresa() {
       setSegment(company.segment ?? '');
       setPhone(company.whatsapp_number ?? '');
       setCity(company.city ?? '');
+      setDescription(company.description ?? '');
+      setPreviewUrl(company.image_url ?? '');
     }
   }, [company]);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setImageFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setPreviewUrl('');
+  };
 
   useEffect(() => {
     if (!isLoading && !company) navigate('/cadastro', { replace: true });
@@ -65,15 +91,33 @@ export default function PainelEmpresa() {
   const isDemo = company.plan_type === 'demo';
   const upgradeUrl = getUpgradeUrl(company.title);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateCompany.mutate({
-      id: company.id,
-      title: title.trim(),
-      segment: segment.trim(),
-      whatsapp_number: phone.replace(/\D/g, ''),
-      city: city.trim(),
-    });
+    
+    setIsUploading(true);
+    try {
+      let image_url = company?.image_url || '';
+      
+      if (imageFile) {
+        image_url = await uploadCompanyImage(imageFile);
+      } else if (!previewUrl) {
+        image_url = ''; // if user removed it
+      }
+
+      await updateCompany.mutateAsync({
+        id: company!.id,
+        title: title.trim(),
+        segment: segment.trim(),
+        whatsapp_number: phone.replace(/\D/g, ''),
+        city: city.trim(),
+        description: description.trim(),
+        image_url,
+      });
+    } catch (err) {
+      toast.error('Erro ao salvar as alterações.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -170,8 +214,68 @@ export default function PainelEmpresa() {
               <Label htmlFor="phone">Telefone / WhatsApp</Label>
               <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
-            <Button type="submit" disabled={updateCompany.isPending}>
-              {updateCompany.isPending ? 'Salvando...' : 'Salvar alterações'}
+            <div className="space-y-2">
+              <Label htmlFor="description">Descrição</Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Fale um pouco sobre a sua empresa..."
+                className="resize-none"
+                rows={3}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Logo da Empresa</Label>
+              <div className="flex items-center gap-4">
+                {previewUrl ? (
+                  <div className="relative w-20 h-20 rounded-lg overflow-hidden border">
+                    <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="absolute top-1 right-1 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 transition-colors"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center bg-muted/50">
+                    <Building2 className="h-8 w-8 text-muted-foreground/50" />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <Label
+                    htmlFor="logo-upload"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md cursor-pointer transition-colors text-sm font-medium"
+                  >
+                    <Upload className="h-4 w-4" />
+                    Escolher imagem
+                  </Label>
+                  <Input
+                    id="logo-upload"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageChange}
+                    disabled={updateCompany.isPending || isUploading}
+                  />
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Recomendado: 400x400px. JPG, PNG ou WEBP.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <Button type="submit" disabled={updateCompany.isPending || isUploading}>
+              {updateCompany.isPending || isUploading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                'Salvar alterações'
+              )}
             </Button>
           </form>
         </section>

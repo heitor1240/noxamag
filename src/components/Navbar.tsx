@@ -1,9 +1,32 @@
-import { Search } from 'lucide-react';
+import { Search, User as UserIcon, LogOut, Trash2, LayoutDashboard } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ThemeToggle from '@/components/ThemeToggle';
 import VoiceSearch from '@/components/VoiceSearch';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { supabase } from '@/integrations/supabase/client';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 interface NavbarProps {
   searchQuery: string;
@@ -11,6 +34,35 @@ interface NavbarProps {
 }
 
 const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      // @ts-expect-error - delete_user RPC is created manually in Supabase and might not be in the generated types yet
+      const { error } = await supabase.rpc('delete_user');
+      if (error) throw error;
+
+      await signOut();
+      toast.success('Conta apagada com sucesso.');
+      navigate('/');
+    } catch (err) {
+      console.error(err);
+      toast.error('Erro ao apagar a conta. Verifique se o código SQL foi executado no Supabase.');
+    } finally {
+      setIsDeleting(false);
+      setIsAlertOpen(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/');
+  };
+
   return (
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
       <div className="container mx-auto px-4 py-4">
@@ -38,6 +90,17 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
 
           {/* LINKS */}
           <div className="flex items-center gap-2">
+
+            <Link to="/cadastro">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-black text-foreground hover:border-primary"
+              >
+                Cadastre sua empresa
+              </Button>
+            </Link>
+
             <ThemeToggle />
             <Link to="/sobre">
               <Button
@@ -48,15 +111,61 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
                 Sobre
               </Button>
             </Link>
-            <Link to="/cadastro">
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-primary/40 text-foreground hover:bg-primary/10"
-              >
-                Cadastre sua empresa
-              </Button>
-            </Link>
+
+            {user && (
+              <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="rounded-full bg-secondary/50 hover:bg-secondary">
+                      <UserIcon className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">Minha Conta</p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                          {user.email}
+                        </p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate('/painel')} className="cursor-pointer">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Ver Perfil / Painel</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Sair</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <AlertDialogTrigger asChild>
+                      <DropdownMenuItem className="text-destructive focus:text-destructive cursor-pointer">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        <span>Apagar Conta</span>
+                      </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Você tem certeza absoluta?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação não pode ser desfeita. Isso excluirá permanentemente sua conta, o perfil da sua empresa e removerá todos os seus dados dos nossos servidores.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+                    <Button variant="destructive" onClick={handleDeleteAccount} disabled={isDeleting}>
+                      {isDeleting ? 'Apagando...' : 'Sim, apagar conta'}
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+
             <Link to="/contato">
               <Button
                 size="sm"
