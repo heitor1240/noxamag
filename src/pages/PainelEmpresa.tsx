@@ -46,8 +46,12 @@ export default function PainelEmpresa() {
   const [segment, setSegment] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
+  const [address, setAddress] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [googleReviewUrl, setGoogleReviewUrl] = useState('');
   const [description, setDescription] = useState('');
-  
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
@@ -58,6 +62,10 @@ export default function PainelEmpresa() {
       setSegment(company.segment ?? '');
       setPhone(company.whatsapp_number ?? '');
       setCity(company.city ?? '');
+      setAddress(company.address ?? '');
+      setWebsiteUrl(company.website_url ?? '');
+      setInstagramUrl(company.social_media?.instagram ?? '');
+      setGoogleReviewUrl(company.google_review_url ?? '');
       setDescription(company.description ?? '');
       setPreviewUrl(company.image_url ?? '');
     }
@@ -89,6 +97,8 @@ export default function PainelEmpresa() {
   }
 
   const isDemo = company.plan_type === 'demo';
+  const isPendingReview = company.review_status === 'pending';
+  const isRejected = company.review_status === 'rejected';
   const upgradeUrl = getUpgradeUrl(company.title);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -110,8 +120,15 @@ export default function PainelEmpresa() {
         segment: segment.trim(),
         whatsapp_number: phone.replace(/\D/g, ''),
         city: city.trim(),
+        address: address.trim(),
+        website_url: websiteUrl.trim(),
+        google_review_url: googleReviewUrl.trim(),
         description: description.trim(),
         image_url,
+        social_media: {
+          ...(company.social_media || {}),
+          ...(instagramUrl.trim() ? { instagram: instagramUrl.trim() } : {}),
+        },
       });
     } catch (err) {
       toast.error('Erro ao salvar as alterações.');
@@ -166,6 +183,20 @@ export default function PainelEmpresa() {
           </Button>
         </div>
 
+        {isPendingReview && (
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-100">
+            <strong>Empresa em análise.</strong> Sua empresa será revisada em até 24 horas. Caso não
+            atenda aos pré-requisitos, enviaremos um e-mail com o motivo e as orientações para
+            corrigir.
+          </div>
+        )}
+
+        {isRejected && company.rejection_reason && (
+          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-900 dark:text-red-100">
+            <strong>Cadastro não aprovado.</strong> {company.rejection_reason}
+          </div>
+        )}
+
         <header className="space-y-2">
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-3xl font-bold text-foreground">{company.title}</h1>
@@ -180,10 +211,15 @@ export default function PainelEmpresa() {
             )}
           </div>
           <p className="text-muted-foreground text-sm">
-            {user?.email} ·{' '}
-            <Link to={generateCompanyUrl(company.slug)} className="text-primary hover:underline">
-              ver perfil público
-            </Link>
+            {user?.email}
+            {!isPendingReview && !isRejected && (
+              <>
+                {' · '}
+                <Link to={generateCompanyUrl(company.slug)} className="text-primary hover:underline">
+                  ver perfil público
+                </Link>
+              </>
+            )}
           </p>
         </header>
 
@@ -210,9 +246,49 @@ export default function PainelEmpresa() {
                 />
               </div>
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="phone">Telefone / WhatsApp</Label>
+                <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="websiteUrl">Site / Link</Label>
+                <Input
+                  id="websiteUrl"
+                  value={websiteUrl}
+                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                  placeholder="https://www.suaempresa.com.br"
+                />
+              </div>
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Telefone / WhatsApp</Label>
-              <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Label htmlFor="address">Endereço</Label>
+              <Input
+                id="address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Rua das Flores, 123 - Centro"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="instagramUrl">Instagram</Label>
+                <Input
+                  id="instagramUrl"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder="https://instagram.com/suaempresa"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="googleReviewUrl">Google Reviews</Label>
+                <Input
+                  id="googleReviewUrl"
+                  value={googleReviewUrl}
+                  onChange={(e) => setGoogleReviewUrl(e.target.value)}
+                  placeholder="https://maps.google.com/?q=sua+empresa"
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="description">Descrição</Label>

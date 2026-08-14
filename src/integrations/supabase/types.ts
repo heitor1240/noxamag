@@ -44,6 +44,7 @@ export type Database = {
           business_hours: Json | null
           cities: string[] | null
           city: string | null
+          contact_email: string | null
           created_at: string
           description: string | null
           display_order: number | null
@@ -58,6 +59,8 @@ export type Database = {
           owner_id: string | null
           plan_type: string
           rating: number
+          rejection_reason: string | null
+          review_status: string
           segment: string
           slug: string
           social_media: Json | null
@@ -88,6 +91,8 @@ export type Database = {
           owner_id?: string | null
           plan_type?: string
           rating?: number
+          rejection_reason?: string | null
+          review_status?: string
           segment: string
           slug: string
           social_media?: Json | null
@@ -118,6 +123,8 @@ export type Database = {
           owner_id?: string | null
           plan_type?: string
           rating?: number
+          rejection_reason?: string | null
+          review_status?: string
           segment?: string
           slug?: string
           social_media?: Json | null

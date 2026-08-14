@@ -10,6 +10,58 @@ export interface DemoCompanyInput {
   whatsapp_number: string;
   image_url?: string;
   description?: string;
+  city?: string;
+  address?: string;
+  instagram_url?: string;
+  google_review_url?: string;
+  website_url?: string;
+  contact_email?: string;
+}
+
+export function buildDemoCompanyPayload(
+  input: DemoCompanyInput & { slug: string; owner_id?: string },
+): {
+  title: string;
+  segment: string;
+  whatsapp_number: string;
+  subtitle: string;
+  description: string;
+  image_url: string;
+  city: string;
+  address: string | null;
+  google_review_url: string | null;
+  website_url: string | null;
+  slug: string;
+  owner_id?: string;
+  plan_type: 'demo';
+  is_active: boolean;
+  social_media: Record<string, string> | null;
+} {
+  const phone = input.whatsapp_number.replace(/\D/g, '');
+  const socialMedia: Record<string, string> = {};
+
+  const instagramUrl = input.instagram_url?.trim();
+  if (instagramUrl) socialMedia.instagram = instagramUrl;
+
+  return {
+    title: input.title.trim(),
+    segment: input.segment.trim(),
+    whatsapp_number: phone,
+    subtitle: `${input.segment.trim()} — perfil em versão Demo`,
+    description: input.description?.trim() || '',
+    image_url: input.image_url || '',
+    city: input.city?.trim() || '',
+    address: input.address?.trim() || null,
+    google_review_url: input.google_review_url?.trim() || null,
+    website_url: input.website_url?.trim() || null,
+    slug: input.slug,
+    owner_id: input.owner_id,
+    plan_type: 'demo',
+    review_status: 'pending',
+    is_active: false,
+    social_media: Object.keys(socialMedia).length > 0 ? socialMedia : null,
+    contact_email: input.contact_email?.trim() || input.owner_id || null,
+  };
 }
 
 /** Empresa do usuário logado (1 por conta) */
@@ -51,22 +103,16 @@ export function useCreateDemoCompany() {
       if (!user) throw new Error('Você precisa estar logado.');
 
       const slug = await buildUniqueSlug(input.title);
+      const payload = buildDemoCompanyPayload({
+        ...input,
+        slug,
+        owner_id: user.id,
+        contact_email: user.email || input.contact_email || '',
+      });
 
       const { data, error } = await supabase
         .from('companies')
-        .insert({
-          title: input.title.trim(),
-          segment: input.segment.trim(),
-          whatsapp_number: input.whatsapp_number.replace(/\D/g, ''),
-          subtitle: `${input.segment.trim()} — perfil em versão Demo`,
-          description: input.description?.trim() || '',
-          image_url: input.image_url || '',
-          city: '',
-          slug,
-          owner_id: user.id,
-          plan_type: 'demo',
-          is_active: true,
-        })
+        .insert(payload)
         .select()
         .single();
 
@@ -102,8 +148,12 @@ export function useUpdateMyCompany() {
       whatsapp_number: string;
       subtitle: string;
       city: string;
+      address: string;
+      google_review_url: string;
+      website_url: string;
       image_url: string;
       description: string;
+      social_media: Record<string, string>;
     }>) => {
       const { data, error } = await supabase
         .from('companies')

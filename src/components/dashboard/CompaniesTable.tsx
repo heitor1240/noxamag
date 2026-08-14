@@ -37,7 +37,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Pencil, Trash2, Plus, Loader2, GripVertical, Search } from 'lucide-react';
+import { Pencil, Trash2, Plus, Loader2, GripVertical, Search, Star, Crown } from 'lucide-react';
 import {
   Company,
   CompanyInsert,
@@ -52,12 +52,14 @@ import { CompanyForm } from './CompanyForm';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { ProfileQualityBadge } from './ProfileQualityBadge';
+import { sendCompanyReviewEmail } from '@/lib/companyReviewEmails';
 
 interface SortableRowProps {
   company: Company;
   onEdit: (company: Company) => void;
   onDelete: (company: Company) => void;
   onToggleActive: (company: Company) => void;
+  onPromoteToPremium: (company: Company) => Promise<void> | void;
   isTogglingActive: boolean;
 }
 
@@ -66,6 +68,7 @@ function SortableRow({
   onEdit,
   onDelete,
   onToggleActive,
+  onPromoteToPremium,
   isTogglingActive,
 }: SortableRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -101,8 +104,17 @@ function SortableRow({
         />
       </TableCell>
       <TableCell className="font-medium">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {company.title}
+          {company.plan_type === 'demo' ? (
+            <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-xs">
+              Demo
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="text-xs">
+              Premium
+            </Badge>
+          )}
           {!company.is_active && (
             <Badge variant="secondary" className="text-xs">
               Suspenso
@@ -123,7 +135,16 @@ function SortableRow({
         />
       </TableCell>
       <TableCell className="text-right">
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 flex-wrap">
+          {company.plan_type === 'demo' && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onPromoteToPremium(company)}
+            >
+              Premium
+            </Button>
+          )}
           <Button variant="ghost" size="icon" onClick={() => onEdit(company)}>
             <Pencil className="h-4 w-4" />
           </Button>
@@ -154,6 +175,22 @@ export function CompaniesTable() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const demoCompanies = useMemo(
+    () => companies?.filter((company) => company.plan_type === 'demo' && company.review_status !== 'rejected') ?? [],
+    [companies],
+  );
+
+  const pendingCompanies = useMemo(
+    () => companies?.filter((company) => company.review_status === 'pending') ?? [],
+    [companies],
+  );
+
+  const averageDemoRating =
+    demoCompanies.length > 0
+      ? demoCompanies.reduce((sum, company) => sum + Number(company.rating || 0), 0) /
+        demoCompanies.length
+      : 0;
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -211,6 +248,58 @@ export function CompaniesTable() {
     await toggleActive.mutateAsync({ id: company.id, is_active: !company.is_active });
   };
 
+  const handlePromoteToPremium = async (company: Company) => {
+    await updateCompany.mutateAsync({
+      id: company.id,
+      plan_type: 'premium',
+      review_status: 'approved',
+      is_active: true,
+      subtitle: company.subtitle || `${company.segment} — perfil premium`,
+    });
+
+    const emailAddress = company.contact_email || userEmailFromCompany(company);
+    if (emailAddress) {
+      await sendCompanyReviewEmail({
+        companyName: company.title,
+        contactEmail: emailAddress,
+        type: 'approved',
+      }).catch(() => undefined);
+    }
+  };
+
+  const handleRejectCompany = async (company: Company) => {
+    const reason = window.prompt(
+      'Descreva o motivo da rejeição para o usuário:',
+      'Não atendemos aos pré-requisitos exigidos para aprovação.',
+    );
+
+    if (reason === null) return;
+
+    const finalReason = reason.trim() || 'Não atendemos aos pré-requisitos exigidos para aprovação.';
+
+    await updateCompany.mutateAsync({
+      id: company.id,
+      review_status: 'rejected',
+      rejection_reason: finalReason,
+      is_active: false,
+    });
+
+    const emailAddress = company.contact_email || userEmailFromCompany(company);
+    if (emailAddress) {
+      await sendCompanyReviewEmail({
+        companyName: company.title,
+        contactEmail: emailAddress,
+        type: 'rejected',
+        reason: finalReason,
+      }).catch(() => undefined);
+    }
+  };
+
+  const userEmailFromCompany = (company: Company) => {
+    if (company.contact_email) return company.contact_email;
+    return '';
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -249,6 +338,128 @@ export function CompaniesTable() {
 
   return (
     <div className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Empresas em demo</p>
+          <div className="mt-2 flex items-center gap-2">
+            <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/30">{demoCompanies.length}</Badge>
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Em análise</p>
+          <div className="mt-2 flex items-center gap-2">
+            <Badge className="bg-blue-500/15 text-blue-600 border-blue-500/30">{pendingCompanies.length}</Badge>
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Média de avaliação</p>
+          <div className="mt-2 flex items-center gap-2 font-semibold text-foreground">
+            <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+            {demoCompanies.length > 0 ? `${averageDemoRating.toFixed(1)}/5` : '0.0/5'}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Controle premium</p>
+          <div className="mt-2 flex items-center gap-2 text-foreground font-medium">
+            <Crown className="h-4 w-4 text-primary" />
+            {companies?.filter((company) => company.plan_type !== 'demo').length ?? 0}
+          </div>
+        </div>
+      </div>
+
+      {pendingCompanies.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold">Empresas em análise</h3>
+            <Badge variant="outline" className="text-xs">
+              {pendingCompanies.length} pendentes
+            </Badge>
+          </div>
+
+          <div className="space-y-3">
+            {pendingCompanies.map((company) => (
+              <div
+                key={company.id}
+                className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="font-medium text-foreground">{company.title}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {company.city || 'Cidade não informada'} • {company.segment}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-xs rounded-full bg-blue-500/10 px-2 py-1 text-blue-700 dark:text-blue-300">
+                    Aguardando revisão
+                  </span>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handlePromoteToPremium(company)}
+                      disabled={updateCompany.isPending}
+                    >
+                      Aprovar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleRejectCompany(company)}
+                      disabled={updateCompany.isPending}
+                    >
+                      Rejeitar
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {demoCompanies.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold">Avaliação de empresas demo</h3>
+            <Badge variant="outline" className="text-xs">
+              {demoCompanies.length} em revisão
+            </Badge>
+          </div>
+
+          <div className="space-y-3">
+            {demoCompanies.map((company) => (
+              <div
+                key={company.id}
+                className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="font-medium text-foreground">{company.title}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {company.city} • {company.segment}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1 rounded-full bg-yellow-500/10 px-2 py-1 text-sm font-medium text-yellow-600">
+                    <Star className="h-3.5 w-3.5 fill-yellow-500" />
+                    {Number(company.rating || 0).toFixed(1)}/5
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handlePromoteToPremium(company)}
+                    disabled={updateCompany.isPending}
+                  >
+                    Tornar Premium
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-xl font-semibold">Empresas Cadastradas</h2>
@@ -305,6 +516,7 @@ export function CompaniesTable() {
                       onEdit={handleEdit}
                       onDelete={handleDeleteClick}
                       onToggleActive={handleToggleActive}
+                      onPromoteToPremium={handlePromoteToPremium}
                       isTogglingActive={toggleActive.isPending}
                     />
                   ))}

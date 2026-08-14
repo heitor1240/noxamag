@@ -22,6 +22,8 @@ export interface SocialMedia {
   pinterest?: string;
 }
 
+export type CompanyReviewStatus = 'pending' | 'approved' | 'rejected';
+
 export interface Company {
   id: string;
   title: string;
@@ -50,14 +52,21 @@ export interface Company {
   created_at: string;
   updated_at: string;
   plan_type: string;
+  review_status: CompanyReviewStatus;
+  rejection_reason: string | null;
+  contact_email: string | null;
   owner_id: string | null;
 }
 
 export type CompanyInsert = Omit<
   Company,
   'id' | 'created_at' | 'updated_at' | 'display_order' | 'plan_type' | 'owner_id'
->;
-export type CompanyUpdate = Partial<CompanyInsert>;
+> & {
+  review_status?: CompanyReviewStatus;
+  rejection_reason?: string | null;
+  contact_email?: string | null;
+};
+export type CompanyUpdate = Partial<CompanyInsert & Pick<Company, 'plan_type'>>;
 
 type CompanyRow = Tables<'companies'>;
 
@@ -72,6 +81,9 @@ const transformCompany = (data: CompanyRow): Company => ({
   is_24h: data.is_24h ?? false,
   latitude: data.latitude ?? null,
   longitude: data.longitude ?? null,
+  review_status: (data.review_status ?? 'approved') as CompanyReviewStatus,
+  rejection_reason: data.rejection_reason ?? null,
+  contact_email: data.contact_email ?? null,
 });
 
 export function useCompanies(includeInactive = false) {
@@ -84,7 +96,7 @@ export function useCompanies(includeInactive = false) {
         .order('display_order', { ascending: true });
 
       if (!includeInactive) {
-        query = query.eq('is_active', true);
+        query = query.eq('is_active', true).neq('review_status', 'pending').neq('review_status', 'rejected');
       }
 
       const { data, error } = await query;
@@ -120,6 +132,7 @@ export function useCreateCompany() {
     mutationFn: async (company: CompanyInsert) => {
       const dbCompany = {
         ...company,
+        review_status: company.review_status ?? 'approved',
         business_hours: company.business_hours as unknown as Json,
         social_media: company.social_media as unknown as Json,
       };

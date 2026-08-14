@@ -15,10 +15,15 @@ import { toast } from 'sonner';
 const schema = z.object({
   title: z.string().trim().min(2, 'Informe o nome da empresa').max(100),
   segment: z.string().trim().min(2, 'Informe o segmento').max(60),
+  city: z.string().trim().min(2, 'Informe a cidade').max(100).optional().or(z.literal('')),
+  address: z.string().trim().max(300).optional().or(z.literal('')),
   whatsapp_number: z
     .string()
     .trim()
     .regex(/^\d{10,13}$/, 'Informe o telefone com DDD (somente números)'),
+  instagram_url: z.string().trim().url('URL inválida').optional().or(z.literal('')),
+  google_review_url: z.string().trim().url('URL inválida').optional().or(z.literal('')),
+  website_url: z.string().trim().url('URL inválida').optional().or(z.literal('')),
 });
 
 export default function CadastroEmpresa() {
@@ -29,7 +34,12 @@ export default function CadastroEmpresa() {
 
   const [title, setTitle] = useState('');
   const [segment, setSegment] = useState('');
+  const [city, setCity] = useState('');
+  const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [googleReviewUrl, setGoogleReviewUrl] = useState('');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   
@@ -61,7 +71,12 @@ export default function CadastroEmpresa() {
     const result = schema.safeParse({
       title,
       segment,
+      city,
+      address,
       whatsapp_number: phone.replace(/\D/g, ''),
+      instagram_url: instagramUrl,
+      google_review_url: googleReviewUrl,
+      website_url: websiteUrl,
     });
 
     if (!result.success) {
@@ -84,9 +99,17 @@ export default function CadastroEmpresa() {
         title: result.data.title!,
         segment: result.data.segment!,
         whatsapp_number: result.data.whatsapp_number!,
+        city: result.data.city || '',
+        address: result.data.address || '',
+        instagram_url: result.data.instagram_url || '',
+        google_review_url: result.data.google_review_url || '',
+        website_url: result.data.website_url || '',
+        contact_email: user?.email || '',
         image_url,
         description,
       });
+
+      toast.success('Cadastro enviado para análise. Em até 24h sua empresa será revisada.');
       navigate('/painel', { replace: true });
     } catch (error) {
       console.error(error);
@@ -208,19 +231,89 @@ export default function CadastroEmpresa() {
               {errors.segment && <p className="text-destructive text-sm">{errors.segment}</p>}
             </div>
 
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="city">Cidade</Label>
+                <Input
+                  id="city"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Ex: Balneário Camboriú"
+                  disabled={createCompany.isPending || isUploading}
+                />
+                {errors.city && <p className="text-destructive text-sm">{errors.city}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Telefone / WhatsApp</Label>
+                <Input
+                  id="phone"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="(47) 99999-0000"
+                  disabled={createCompany.isPending || isUploading}
+                />
+                {errors.whatsapp_number && (
+                  <p className="text-destructive text-sm">{errors.whatsapp_number}</p>
+                )}
+              </div>
+            </div>
+
             <div className="space-y-2">
-              <Label htmlFor="phone">Telefone / WhatsApp</Label>
+              <Label htmlFor="address">Endereço</Label>
               <Input
-                id="phone"
-                inputMode="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="(47) 99999-0000"
+                id="address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Rua das Flores, 123 - Centro"
                 disabled={createCompany.isPending || isUploading}
               />
-              {errors.whatsapp_number && (
-                <p className="text-destructive text-sm">{errors.whatsapp_number}</p>
+              {errors.address && <p className="text-destructive text-sm">{errors.address}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="websiteUrl">Site / Link do Instagram</Label>
+              <Input
+                id="websiteUrl"
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+                placeholder="https://www.seusite.com.br"
+                disabled={createCompany.isPending || isUploading}
+              />
+              {errors.website_url && (
+                <p className="text-destructive text-sm">{errors.website_url}</p>
               )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="instagramUrl">Instagram</Label>
+                <Input
+                  id="instagramUrl"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder="https://instagram.com/suaempresa"
+                  disabled={createCompany.isPending || isUploading}
+                />
+                {errors.instagram_url && (
+                  <p className="text-destructive text-sm">{errors.instagram_url}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="googleReviewUrl">Google Reviews</Label>
+                <Input
+                  id="googleReviewUrl"
+                  value={googleReviewUrl}
+                  onChange={(e) => setGoogleReviewUrl(e.target.value)}
+                  placeholder="https://maps.google.com/?q=sua+empresa"
+                  disabled={createCompany.isPending || isUploading}
+                />
+                {errors.google_review_url && (
+                  <p className="text-destructive text-sm">{errors.google_review_url}</p>
+                )}
+              </div>
             </div>
 
             <div className="space-y-2">
