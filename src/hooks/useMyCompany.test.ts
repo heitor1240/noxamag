@@ -4,12 +4,59 @@ import {
   updateDemoCompanySchema,
   updatePremiumCompanySchema,
 } from '../../api/_lib/companySchemas';
+import {
+  createCompanyProductSchema,
+  updateCompanyProductRequestSchema,
+} from '../../api/_lib/productSchemas';
 import { requireAuthenticatedUser } from '../../api/_lib/auth';
 
 describe('company API request schemas', () => {
   it('rejects requests without a bearer token', async () => {
     await expect(requireAuthenticatedUser({ headers: {} })).rejects.toMatchObject({
       status: 401,
+    });
+  });
+
+  describe('company product API request schemas', () => {
+    it('accepts a product with optional catalog details', () => {
+      const result = createCompanyProductSchema.safeParse({
+        name: 'Café especial',
+        description: 'Torra média',
+        price: 29.9,
+        image_url: 'https://example.com/cafe.jpg',
+        is_active: true,
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it('rejects negative prices and client-supplied ownership fields', () => {
+      expect(
+        createCompanyProductSchema.safeParse({
+          name: 'Café especial',
+          price: -1,
+        }).success,
+      ).toBe(false);
+      expect(
+        createCompanyProductSchema.safeParse({
+          name: 'Café especial',
+          company_id: 'company-id',
+        }).success,
+      ).toBe(false);
+    });
+
+    it('requires at least one editable product field for updates', () => {
+      expect(
+        updateCompanyProductRequestSchema.safeParse({
+          id: '550e8400-e29b-41d4-a716-446655440000',
+        }).success,
+      ).toBe(false);
+      expect(
+        updateCompanyProductRequestSchema.safeParse({
+          id: '550e8400-e29b-41d4-a716-446655440000',
+          is_active: false,
+        }).success,
+      ).toBe(true);
     });
   });
 

@@ -12,8 +12,15 @@ import CompanyCard from '@/components/CompanyCard';
 import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
 import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
+import { CompanyProductsDisplay } from '@/components/CompanyProductsDisplay';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 // Lazy load map component for better performance
 const CompanyMap = lazy(() => import('@/components/CompanyMap'));
@@ -21,7 +28,11 @@ const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 
 // Similar companies component
-function SimilarCompanies({ currentCompany }: { currentCompany: import('@/hooks/useCompanies').Company }) {
+function SimilarCompanies({
+  currentCompany,
+}: {
+  currentCompany: import('@/hooks/useCompanies').Company;
+}) {
   const { data: companies = [] } = useCompanies();
 
   const similar = useMemo(() => {
@@ -54,7 +65,7 @@ function SimilarCompanies({ currentCompany }: { currentCompany: import('@/hooks/
             slug={company.slug}
             businessHours={company.business_hours}
             is24h={company.is_24h}
-                  planType={company.plan_type}
+            planType={company.plan_type}
           />
         ))}
       </div>
@@ -172,7 +183,7 @@ const CompanyPage = () => {
   const segmentName = company.segment;
   const companyName = company.title;
 
-  const citiesAll = (company.cities && company.cities.length > 0) ? company.cities : [company.city];
+  const citiesAll = company.cities && company.cities.length > 0 ? company.cities : [company.city];
   const mainCity = citiesAll[0] || company.city;
   const additionalCities = citiesAll.slice(1).filter((c) => c && c !== mainCity);
 
@@ -281,13 +292,12 @@ const CompanyPage = () => {
           longitude: company.longitude,
         },
       }),
-    aggregateRating:
-      company.rating
-        ? {
-            '@type': 'AggregateRating',
-            ratingValue: Number(company.rating).toFixed(1),
-          }
-        : undefined,
+    aggregateRating: company.rating
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: Number(company.rating).toFixed(1),
+        }
+      : undefined,
     priceRange: '$$',
     currenciesAccepted: 'BRL',
     paymentAccepted: 'Dinheiro, Cartão de Crédito, Cartão de Débito, PIX',
@@ -723,6 +733,12 @@ const CompanyPage = () => {
               {company.description}
             </p>
           </div>
+
+          {['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
+            company.is_active &&
+            company.review_status === 'approved' && (
+              <CompanyProductsDisplay companyId={company.id} />
+            )}
 
           {/* Interactive Map */}
           {company.latitude && company.longitude && (

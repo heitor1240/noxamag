@@ -12,6 +12,7 @@ import {
   Lock,
   LogOut,
   MessageCircle,
+  PackagePlus,
   Plug,
   Sparkles,
   Upload,
@@ -25,6 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useUpdateMyCompany } from '@/hooks/useMyCompany';
 import { PremiumCompanyEditor } from '@/components/dashboard/PremiumCompanyEditor';
+import { CompanyProductsManager } from '@/components/dashboard/CompanyProductsManager';
 import { getUpgradeUrl } from '@/config/demo';
 import { generateCompanyUrl } from '@/lib/slugify';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
@@ -43,7 +45,16 @@ function getSocialMediaUrls(value: Json | null | undefined): Record<string, stri
 
 const LOCKED_FEATURES = [
   { icon: BarChart3, title: 'Relatórios avançados', desc: 'Visitas, cliques e origem dos leads.' },
-  { icon: Images, title: 'Galeria de fotos e vídeos', desc: 'Mostre seu espaço e seus produtos.' },
+  {
+    icon: PackagePlus,
+    title: 'Catálogo de produtos',
+    desc: 'Adicione produtos sem limite de quantidade.',
+  },
+  {
+    icon: Images,
+    title: 'Galeria de fotos e vídeos',
+    desc: 'Mostre o espaço e o ambiente da empresa.',
+  },
   { icon: Download, title: 'Exportação de dados', desc: 'Baixe seus contatos em CSV.' },
   { icon: Plug, title: 'Integrações via API', desc: 'Conecte com seu CRM e automações.' },
 ];
@@ -381,6 +392,8 @@ export default function PainelEmpresa() {
             onSave={(updates) => updateCompany.mutateAsync(updates).then(() => undefined)}
           />
         )}
+
+        {isPremium && user && <CompanyProductsManager companyId={company.id} ownerId={user.id} />}
 
         {/* Recursos bloqueados */}
         {isDemo && (
