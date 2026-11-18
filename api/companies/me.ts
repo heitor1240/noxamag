@@ -1,17 +1,17 @@
-import type { TablesInsert, TablesUpdate } from '../../src/integrations/supabase/types';
-import { slugify } from '../../src/lib/slugify';
+import type { TablesInsert, TablesUpdate } from '../../src/integrations/supabase/types.js';
+import { slugify } from '../../src/lib/slugify.js';
 import {
   ApiError,
   requireAuthenticatedUser,
   sendApiError,
   type ApiRequest,
   type ApiResponse,
-} from '../_lib/auth';
+} from '../_lib/auth.js';
 import {
   createDemoCompanySchema,
   updateDemoCompanySchema,
   updatePremiumCompanySchema,
-} from '../_lib/companySchemas';
+} from '../_lib/companySchemas.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!['GET', 'POST', 'PATCH'].includes(req.method || '')) {

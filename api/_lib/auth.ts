@@ -1,6 +1,6 @@
 import { createClient, type User } from '@supabase/supabase-js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Database } from '../../src/integrations/supabase/types';
+import type { Database } from '../../src/integrations/supabase/types.js';
 
 export interface ApiRequest extends IncomingMessage {
   body?: unknown;
