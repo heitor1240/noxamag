@@ -24,10 +24,22 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useUpdateMyCompany } from '@/hooks/useMyCompany';
+import { PremiumCompanyEditor } from '@/components/dashboard/PremiumCompanyEditor';
 import { getUpgradeUrl } from '@/config/demo';
 import { generateCompanyUrl } from '@/lib/slugify';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
+import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+
+function getSocialMediaUrls(value: Json | null | undefined): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string',
+    ),
+  );
+}
 
 const LOCKED_FEATURES = [
   { icon: BarChart3, title: 'Relatórios avançados', desc: 'Visitas, cliques e origem dos leads.' },
@@ -64,7 +76,7 @@ export default function PainelEmpresa() {
       setCity(company.city ?? '');
       setAddress(company.address ?? '');
       setWebsiteUrl(company.website_url ?? '');
-      setInstagramUrl(company.social_media?.instagram ?? '');
+      setInstagramUrl(getSocialMediaUrls(company.social_media).instagram || '');
       setGoogleReviewUrl(company.google_review_url ?? '');
       setDescription(company.description ?? '');
       setPreviewUrl(company.image_url ?? '');
@@ -97,25 +109,29 @@ export default function PainelEmpresa() {
   }
 
   const isDemo = company.plan_type === 'demo';
+  const isPremium =
+    ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
+    company.is_active &&
+    company.review_status === 'approved';
   const isPendingReview = company.review_status === 'pending';
   const isRejected = company.review_status === 'rejected';
   const upgradeUrl = getUpgradeUrl(company.title);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     setIsUploading(true);
     try {
       let image_url = company?.image_url || '';
-      
+
       if (imageFile) {
-        image_url = await uploadCompanyImage(imageFile);
+        if (!user) throw new Error('Sessão encerrada. Entre novamente para enviar a imagem.');
+        image_url = await uploadCompanyImage(imageFile, user.id);
       } else if (!previewUrl) {
         image_url = ''; // if user removed it
       }
 
       await updateCompany.mutateAsync({
-        id: company!.id,
         title: title.trim(),
         segment: segment.trim(),
         whatsapp_number: phone.replace(/\D/g, ''),
@@ -125,10 +141,12 @@ export default function PainelEmpresa() {
         google_review_url: googleReviewUrl.trim(),
         description: description.trim(),
         image_url,
-        social_media: {
-          ...(company.social_media || {}),
-          ...(instagramUrl.trim() ? { instagram: instagramUrl.trim() } : {}),
-        },
+        social_media: (() => {
+          const socialMedia = getSocialMediaUrls(company.social_media);
+          if (instagramUrl.trim()) socialMedia.instagram = instagramUrl.trim();
+          else delete socialMedia.instagram;
+          return socialMedia;
+        })(),
       });
     } catch (err) {
       toast.error('Erro ao salvar as alterações.');
@@ -215,7 +233,10 @@ export default function PainelEmpresa() {
             {!isPendingReview && !isRejected && (
               <>
                 {' · '}
-                <Link to={generateCompanyUrl(company.slug)} className="text-primary hover:underline">
+                <Link
+                  to={generateCompanyUrl(company.slug)}
+                  className="text-primary hover:underline"
+                >
                   ver perfil público
                 </Link>
               </>
@@ -355,6 +376,14 @@ export default function PainelEmpresa() {
             </Button>
           </form>
         </section>
+
+        {isPremium && (
+          <PremiumCompanyEditor
+            company={company}
+            isSaving={updateCompany.isPending}
+            onSave={(updates) => updateCompany.mutateAsync(updates).then(() => undefined)}
+          />
+        )}
 
         {/* Recursos bloqueados */}
         {isDemo && (

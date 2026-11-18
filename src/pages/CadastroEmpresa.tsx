@@ -42,7 +42,7 @@ export default function CadastroEmpresa() {
   const [googleReviewUrl, setGoogleReviewUrl] = useState('');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
@@ -92,7 +92,8 @@ export default function CadastroEmpresa() {
     try {
       let image_url = '';
       if (imageFile) {
-        image_url = await uploadCompanyImage(imageFile);
+        if (!user) throw new Error('Sessão encerrada. Entre novamente para enviar a imagem.');
+        image_url = await uploadCompanyImage(imageFile, user.id);
       }
 
       await createCompany.mutateAsync({
@@ -104,7 +105,6 @@ export default function CadastroEmpresa() {
         instagram_url: result.data.instagram_url || '',
         google_review_url: result.data.google_review_url || '',
         website_url: result.data.website_url || '',
-        contact_email: user?.email || '',
         image_url,
         description,
       });
@@ -329,7 +329,11 @@ export default function CadastroEmpresa() {
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={createCompany.isPending || isUploading}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={createCompany.isPending || isUploading}
+            >
               {createCompany.isPending || isUploading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

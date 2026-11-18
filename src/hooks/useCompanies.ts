@@ -60,7 +60,15 @@ export interface Company {
 
 export type CompanyInsert = Omit<
   Company,
-  'id' | 'created_at' | 'updated_at' | 'display_order' | 'plan_type' | 'owner_id'
+  | 'id'
+  | 'created_at'
+  | 'updated_at'
+  | 'display_order'
+  | 'plan_type'
+  | 'owner_id'
+  | 'review_status'
+  | 'rejection_reason'
+  | 'contact_email'
 > & {
   review_status?: CompanyReviewStatus;
   rejection_reason?: string | null;
@@ -96,7 +104,10 @@ export function useCompanies(includeInactive = false) {
         .order('display_order', { ascending: true });
 
       if (!includeInactive) {
-        query = query.eq('is_active', true).neq('review_status', 'pending').neq('review_status', 'rejected');
+        query = query
+          .eq('is_active', true)
+          .neq('review_status', 'pending')
+          .neq('review_status', 'rejected');
       }
 
       const { data, error } = await query;
@@ -256,9 +267,9 @@ export function useReorderCompanies() {
   });
 }
 
-export async function uploadCompanyImage(file: File): Promise<string> {
+export async function uploadCompanyImage(file: File, ownerId?: string): Promise<string> {
   const fileExt = file.name.split('.').pop();
-  const fileName = `${crypto.randomUUID()}.${fileExt}`;
+  const fileName = `${ownerId ? `${ownerId}/` : ''}${crypto.randomUUID()}.${fileExt}`;
 
   const { error } = await supabase.storage.from('company-images').upload(fileName, file);
 
