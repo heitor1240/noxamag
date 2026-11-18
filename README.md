@@ -6,4 +6,4 @@ O login, cadastro, OAuth e recuperação de senha continuam no Supabase Auth. As
 
 Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nas variáveis de ambiente do projeto na Vercel. Para desenvolvimento local com as funções, use `npx vercel dev` na raiz do projeto; `npm run dev` inicia somente o Vite.
 
-Empresas ativas nos planos `premium`, `pro` ou `enterprise` podem editar o perfil completo no painel. Ao implantar as mudanças desse acesso, aplique também a migration `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql` no Supabase.
+Empresas nos planos `premium`, `pro` ou `enterprise` podem editar o perfil completo no painel, mesmo enquanto aguardam aprovação; a aprovação e a ativação continuam controlando a publicação do perfil. Ao implantar as mudanças desse acesso, aplique também a migration `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql` no Supabase.

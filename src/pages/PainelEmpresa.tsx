@@ -109,10 +109,7 @@ export default function PainelEmpresa() {
   }
 
   const isDemo = company.plan_type === 'demo';
-  const isPremium =
-    ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
-    company.is_active &&
-    company.review_status === 'approved';
+  const isPremium = ['premium', 'pro', 'enterprise'].includes(company.plan_type);
   const isPendingReview = company.review_status === 'pending';
   const isRejected = company.review_status === 'rejected';
   const upgradeUrl = getUpgradeUrl(company.title);

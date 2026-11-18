@@ -94,17 +94,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
     const { data: company, error: companyError } = await supabase
       .from('companies')
-      .select('plan_type, is_active, review_status')
+      .select('plan_type')
       .eq('owner_id', user.id)
       .maybeSingle();
 
     if (companyError) throw companyError;
     if (!company) throw new ApiError('Empresa não encontrada.', 404);
 
-    const isPremium =
-      ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
-      company.is_active &&
-      company.review_status === 'approved';
+    const isPremium = ['premium', 'pro', 'enterprise'].includes(company.plan_type);
     const parsed = isPremium
       ? updatePremiumCompanySchema.safeParse(req.body)
       : updateDemoCompanySchema.safeParse(req.body);

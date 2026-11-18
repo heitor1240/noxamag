@@ -8,9 +8,7 @@ DECLARE
   submitted_social_media jsonb := NEW.social_media;
   owner_is_admin boolean := public.has_role(auth.uid(), 'admin'::app_role);
   owner_has_premium boolean :=
-    OLD.plan_type IN ('premium', 'pro', 'enterprise')
-    AND OLD.is_active
-    AND OLD.review_status = 'approved';
+    OLD.plan_type IN ('premium', 'pro', 'enterprise');
 BEGIN
   IF owner_is_admin THEN
     RETURN NEW;
@@ -47,6 +45,9 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+DROP POLICY IF EXISTS "Owners can upload company profile images" ON storage.objects;
+DROP POLICY IF EXISTS "Proprietários podem carregar imagens de perfil da empresa" ON storage.objects;
 
 CREATE POLICY "Owners can upload company profile images"
 ON storage.objects
