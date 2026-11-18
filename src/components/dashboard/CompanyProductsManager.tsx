@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ImagePlus, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Eye, ImagePlus, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
@@ -13,6 +13,13 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -49,6 +56,7 @@ export function CompanyProductsManager({ companyId, ownerId }: CompanyProductsMa
   const deleteProduct = useDeleteCompanyProduct(companyId);
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<CompanyProduct | null>(null);
+  const [productToPreview, setProductToPreview] = useState<CompanyProduct | null>(null);
   const [productToDelete, setProductToDelete] = useState<CompanyProduct | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -326,6 +334,15 @@ export function CompanyProductsManager({ companyId, ownerId }: CompanyProductsMa
                       type="button"
                       variant="ghost"
                       size="sm"
+                      onClick={() => setProductToPreview(product)}
+                    >
+                      <Eye className="mr-1 h-3.5 w-3.5" />
+                      Visualizar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => startEditing(product)}
                     >
                       <Pencil className="mr-1 h-3.5 w-3.5" />
@@ -348,6 +365,50 @@ export function CompanyProductsManager({ companyId, ownerId }: CompanyProductsMa
           </div>
         </div>
       )}
+
+      <Dialog
+        open={Boolean(productToPreview)}
+        onOpenChange={(open) => {
+          if (!open) setProductToPreview(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          {productToPreview && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="pr-6 text-left text-xl">
+                  {productToPreview.name}
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Prévia do produto {productToPreview.name}
+                </DialogDescription>
+              </DialogHeader>
+              {productToPreview.image_url && (
+                <img
+                  src={productToPreview.image_url}
+                  alt={productToPreview.name}
+                  className="max-h-[55vh] w-full rounded-lg bg-muted object-contain"
+                />
+              )}
+              {productToPreview.description && (
+                <p className="whitespace-pre-line text-sm text-muted-foreground">
+                  {productToPreview.description}
+                </p>
+              )}
+              {productToPreview.price !== null && (
+                <p className="text-lg font-semibold text-primary">
+                  {formatPrice(productToPreview.price)}
+                </p>
+              )}
+              {!productToPreview.is_active && (
+                <p className="text-sm text-muted-foreground">
+                  Este produto está oculto do perfil público.
+                </p>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog
         open={Boolean(productToDelete)}
