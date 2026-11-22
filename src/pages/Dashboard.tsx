@@ -24,6 +24,7 @@ import {
   Star,
   MapPin,
   Share2,
+  Package,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -50,6 +51,7 @@ import { useCompanies } from '@/hooks/useCompanies';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { CompaniesTable } from '@/components/dashboard/CompaniesTable';
+import { AdminCompanyProductsManager } from '@/components/dashboard/AdminCompanyProductsManager';
 
 const periodOptions = [
   { value: '7', label: 'Últimos 7 dias' },
@@ -152,6 +154,10 @@ const Dashboard = () => {
             <TabsTrigger value="companies" className="gap-2">
               <Building2 className="h-4 w-4" />
               Empresas
+            </TabsTrigger>
+            <TabsTrigger value="products" className="gap-2">
+              <Package className="h-4 w-4" />
+              Produtos
             </TabsTrigger>
           </TabsList>
 
@@ -492,6 +498,10 @@ const Dashboard = () => {
           {/* Companies Tab */}
           <TabsContent value="companies">
             <CompaniesTable />
+          </TabsContent>
+
+          <TabsContent value="products">
+            <AdminCompanyProductsManager companies={companies} />
           </TabsContent>
         </Tabs>
       </div>

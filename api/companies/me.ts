@@ -41,6 +41,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         throw new ApiError('Os dados enviados para o cadastro são inválidos.', 400);
       }
 
+      const { data: existingCompany, error: existingCompanyError } = await supabase
+        .from('companies')
+        .select('id')
+        .eq('owner_id', user.id)
+        .maybeSingle();
+
+      if (existingCompanyError) throw existingCompanyError;
+      if (existingCompany) {
+        throw new ApiError('Esta conta já possui uma empresa cadastrada.', 409);
+      }
+
       const input = parsed.data;
       const baseSlug = slugify(input.title) || 'empresa';
       const { data: matchingCompanies, error: slugError } = await supabase

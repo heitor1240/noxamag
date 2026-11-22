@@ -60,6 +60,7 @@ interface SortableRowProps {
   onDelete: (company: Company) => void;
   onToggleActive: (company: Company) => void;
   onPromoteToPremium: (company: Company) => Promise<void> | void;
+  onRemovePremium: (company: Company) => Promise<void> | void;
   isTogglingActive: boolean;
 }
 
@@ -69,6 +70,7 @@ function SortableRow({
   onDelete,
   onToggleActive,
   onPromoteToPremium,
+  onRemovePremium,
   isTogglingActive,
 }: SortableRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -142,7 +144,16 @@ function SortableRow({
               size="sm"
               onClick={() => onPromoteToPremium(company)}
             >
-              Premium
+              Tornar Premium
+            </Button>
+          )}
+          {company.plan_type !== 'demo' && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onRemovePremium(company)}
+            >
+              Remover Premium
             </Button>
           )}
           <Button variant="ghost" size="icon" onClick={() => onEdit(company)}>
@@ -248,6 +259,25 @@ export function CompaniesTable() {
     await toggleActive.mutateAsync({ id: company.id, is_active: !company.is_active });
   };
 
+  const handleApproveCompany = async (company: Company) => {
+    await updateCompany.mutateAsync({
+      id: company.id,
+      plan_type: 'demo',
+      review_status: 'approved',
+      rejection_reason: null,
+      is_active: true,
+    });
+
+    const emailAddress = company.contact_email || userEmailFromCompany(company);
+    if (emailAddress) {
+      await sendCompanyReviewEmail({
+        companyName: company.title,
+        contactEmail: emailAddress,
+        type: 'approved',
+      }).catch(() => undefined);
+    }
+  };
+
   const handlePromoteToPremium = async (company: Company) => {
     await updateCompany.mutateAsync({
       id: company.id,
@@ -265,6 +295,16 @@ export function CompaniesTable() {
         type: 'approved',
       }).catch(() => undefined);
     }
+  };
+
+  const handleRemovePremium = async (company: Company) => {
+    await updateCompany.mutateAsync({
+      id: company.id,
+      plan_type: 'demo',
+      review_status: 'approved',
+      is_active: true,
+      subtitle: `${company.segment} — perfil em versão Demo`,
+    });
   };
 
   const handleRejectCompany = async (company: Company) => {
@@ -397,7 +437,7 @@ export function CompaniesTable() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handlePromoteToPremium(company)}
+                      onClick={() => handleApproveCompany(company)}
                       disabled={updateCompany.isPending}
                     >
                       Aprovar
@@ -517,6 +557,7 @@ export function CompaniesTable() {
                       onDelete={handleDeleteClick}
                       onToggleActive={handleToggleActive}
                       onPromoteToPremium={handlePromoteToPremium}
+                      onRemovePremium={handleRemovePremium}
                       isTogglingActive={toggleActive.isPending}
                     />
                   ))}

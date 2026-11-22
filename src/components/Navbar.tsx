@@ -27,6 +27,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useMyCompany } from '@/hooks/useMyCompany';
 
 interface NavbarProps {
   searchQuery: string;
@@ -35,6 +36,7 @@ interface NavbarProps {
 
 const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
   const { user, signOut } = useAuth();
+  const { data: myCompany } = useMyCompany();
   const navigate = useNavigate();
   const [isDeleting, setIsDeleting] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -91,13 +93,13 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
           {/* LINKS */}
           <div className="flex items-center gap-2">
 
-            <Link to="/cadastro">
+            <Link to={user ? (myCompany ? '/painel' : '/cadastro') : '/cadastro'}>
               <Button
                 variant="outline"
                 size="sm"
                 className="border-black text-foreground hover:border-primary"
               >
-                Cadastre sua empresa
+                {user ? (myCompany ? 'Minha empresa' : 'Cadastre sua empresa') : 'Cadastre sua empresa'}
               </Button>
             </Link>
 
