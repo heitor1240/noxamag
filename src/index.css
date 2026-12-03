@@ -181,12 +181,24 @@ All colors MUST be HSL.
   .card-premium {
     box-shadow: var(--shadow-card);
     transition: var(--transition-smooth);
-    will-change: transform, box-shadow;
   }
 
   .card-premium:hover {
     box-shadow: var(--shadow-card-hover);
     transform: translateY(-2px);
+  }
+
+  #seo-fallback {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: auto;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  body.app-ready #seo-fallback {
+    display: none;
   }
 
   /* GPU acceleration for animations */

@@ -85,7 +85,6 @@ const CompanyCard = memo(
             className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
-            style={{ willChange: 'transform' }}
           />
         )}
 
@@ -112,7 +111,7 @@ const CompanyCard = memo(
               </Badge>
               {planType === 'demo' && (
                 <Badge className="bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold backdrop-blur-sm">
-                  Demo
+                  Plano gratuito
                 </Badge>
               )}
             </div>
@@ -164,11 +163,14 @@ const CompanyCard = memo(
     return (
       prevProps.id === nextProps.id &&
       prevProps.title === nextProps.title &&
+      prevProps.subtitle === nextProps.subtitle &&
       prevProps.imageUrl === nextProps.imageUrl &&
       prevProps.rating === nextProps.rating &&
       prevProps.city === nextProps.city &&
+      prevProps.cities === nextProps.cities &&
       prevProps.segment === nextProps.segment &&
       prevProps.slug === nextProps.slug &&
+      prevProps.businessHours === nextProps.businessHours &&
       prevProps.is24h === nextProps.is24h &&
       prevProps.planType === nextProps.planType
     );

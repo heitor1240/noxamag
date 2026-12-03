@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ThemeProvider } from './contexts/ThemeContext';
 
@@ -37,8 +37,18 @@ const PageLoader = () => (
   </div>
 );
 
+const SeoFallbackVisibility = () => {
+  useEffect(() => {
+    document.body.classList.add('app-ready');
+    return () => document.body.classList.remove('app-ready');
+  }, []);
+
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <SeoFallbackVisibility />
     <ThemeProvider>
       <AuthProvider>
         <TooltipProvider>

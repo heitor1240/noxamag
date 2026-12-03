@@ -71,7 +71,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
         <div className="flex flex-col items-center gap-4 sm:gap-0 sm:flex-row sm:items-center sm:justify-between">
           {/* LOGO */}
           <Link to="/" className="flex items-baseline gap-1 group">
-            <h1 className="text-3xl font-bold tracking-tighter text-foreground">noxa</h1>
+            <span className="text-3xl font-bold tracking-tighter text-foreground">noxa</span>
             <span className="text-xs font-semibold text-muted-foreground -translate-y-1">mag</span>
           </Link>
 

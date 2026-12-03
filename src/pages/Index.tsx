@@ -6,7 +6,7 @@ import CompanyCardSkeleton from '@/components/CompanyCardSkeleton';
 import Filters from '@/components/Filters';
 import ScrollToTop from '@/components/ScrollToTop';
 import { trackPageView } from '@/hooks/useAnalytics';
-import { useCompanies, Company } from '@/hooks/useCompanies';
+import { usePublicCompanies, PublicCompany } from '@/hooks/useCompanies';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { getStateForCity, STATE_NAMES, sortPtBr } from '@/lib/brazilStates';
 import {
@@ -31,7 +31,7 @@ const Footer = lazy(() => import('@/components/Footer'));
 const CARDS_PER_PAGE = 30;
 
 const Index = () => {
-  const { data: companies = [], isLoading } = useCompanies();
+  const { data: companies = [], isLoading } = usePublicCompanies();
   const initializedFromQuery = useRef(false);
   const {
     latitude,
@@ -79,19 +79,6 @@ const Index = () => {
     if (qParam) setSearchQuery(qParam);
     initializedFromQuery.current = true;
   }, []);
-
-  // Request geolocation on mount (if not already granted)
-  useEffect(() => {
-    const hasAskedBefore = localStorage.getItem('geoAsked');
-    if (!hasAskedBefore && !latitude) {
-      // Delay to not overwhelm user immediately
-      const timer = setTimeout(() => {
-        requestPermission();
-        localStorage.setItem('geoAsked', 'true');
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [latitude, requestPermission]);
 
   // Enable sort by distance when location is available
   useEffect(() => {
@@ -251,7 +238,7 @@ const Index = () => {
           if (b.distance !== null) return 1;
           // Maintain original order for companies without coordinates
           return 0;
-        }) as Company[];
+        }) as PublicCompany[];
     }
 
     return filtered;

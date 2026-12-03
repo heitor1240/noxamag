@@ -97,6 +97,7 @@ export function useCreateDemoCompany() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-company'] });
       queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company'] });
       toast.success('Empresa criada em versão Demo!');
     },
     onError: (error: unknown) => {
@@ -118,6 +119,7 @@ export function useUpdateMyCompany() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-company'] });
       queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company'] });
       toast.success('Dados atualizados!');
     },
     onError: () => toast.error('Erro ao atualizar os dados'),

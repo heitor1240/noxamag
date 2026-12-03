@@ -22,6 +22,15 @@ const SUPABASE_KEY =
   env.SUPABASE_ANON_KEY ||
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const RESERVED_SLUGS = new Set([
+  'auth',
+  'contato',
+  'sobre',
+  'dashboard',
+  'cadastro',
+  'painel',
+  'categoria',
+]);
 
 async function fetchCompanies() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -67,7 +76,10 @@ function slugify(text) {
 }
 
 async function buildSitemap() {
-  const companies = await fetchCompanies();
+  const companies = (await fetchCompanies()).filter(
+    (company) =>
+      /^[a-z0-9-]+$/.test(company.slug) && !RESERVED_SLUGS.has(company.slug),
+  );
 
   const staticUrls = [
     { loc: `${SITE_URL}/`, changefreq: 'daily', priority: '1.0' },

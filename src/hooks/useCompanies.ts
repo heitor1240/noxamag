@@ -58,6 +58,36 @@ export interface Company {
   owner_id: string | null;
 }
 
+export type PublicCompany = Pick<
+  Company,
+  | 'id'
+  | 'title'
+  | 'subtitle'
+  | 'description'
+  | 'image_url'
+  | 'rating'
+  | 'whatsapp_number'
+  | 'city'
+  | 'cities'
+  | 'segment'
+  | 'subcategory'
+  | 'subcategories'
+  | 'website_url'
+  | 'google_review_url'
+  | 'address'
+  | 'business_hours'
+  | 'social_media'
+  | 'is_active'
+  | 'is_24h'
+  | 'keywords'
+  | 'slug'
+  | 'display_order'
+  | 'latitude'
+  | 'longitude'
+  | 'plan_type'
+  | 'review_status'
+>;
+
 export type CompanyInsert = Omit<
   Company,
   | 'id'
@@ -78,6 +108,9 @@ export type CompanyUpdate = Partial<CompanyInsert & Pick<Company, 'plan_type'>>;
 
 type CompanyRow = Tables<'companies'>;
 
+const PUBLIC_COMPANY_COLUMNS =
+  'id, title, subtitle, description, image_url, rating, whatsapp_number, city, cities, segment, subcategory, subcategories, website_url, google_review_url, address, business_hours, social_media, is_active, is_24h, keywords, slug, display_order, latitude, longitude, plan_type, review_status' as const;
+
 const transformCompany = (data: CompanyRow): Company => ({
   ...data,
   business_hours: (data.business_hours || {}) as unknown as BusinessHours,
@@ -92,6 +125,37 @@ const transformCompany = (data: CompanyRow): Company => ({
   review_status: (data.review_status ?? 'approved') as CompanyReviewStatus,
   rejection_reason: data.rejection_reason ?? null,
   contact_email: data.contact_email ?? null,
+});
+
+const transformPublicCompany = (
+  data: Pick<CompanyRow, keyof PublicCompany>,
+): PublicCompany => ({
+  id: data.id,
+  title: data.title,
+  subtitle: data.subtitle ?? '',
+  description: data.description ?? '',
+  image_url: data.image_url ?? '',
+  rating: data.rating ?? 0,
+  whatsapp_number: data.whatsapp_number ?? '',
+  city: data.city ?? '',
+  cities: (data.cities || []) as string[],
+  segment: data.segment ?? '',
+  subcategory: data.subcategory ?? null,
+  subcategories: (data.subcategories || []) as string[],
+  website_url: data.website_url ?? null,
+  google_review_url: data.google_review_url ?? null,
+  address: data.address ?? null,
+  business_hours: (data.business_hours || {}) as unknown as BusinessHours,
+  social_media: (data.social_media || {}) as SocialMedia,
+  is_active: data.is_active ?? true,
+  is_24h: data.is_24h ?? false,
+  keywords: (data.keywords || []) as string[],
+  slug: data.slug ?? '',
+  display_order: data.display_order ?? 0,
+  latitude: data.latitude ?? null,
+  longitude: data.longitude ?? null,
+  plan_type: data.plan_type ?? 'demo',
+  review_status: (data.review_status ?? 'approved') as CompanyReviewStatus,
 });
 
 export function useCompanies(includeInactive = false) {
@@ -118,6 +182,24 @@ export function useCompanies(includeInactive = false) {
   });
 }
 
+export function usePublicCompanies() {
+  return useQuery({
+    queryKey: ['companies', 'public'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('companies')
+        .select(PUBLIC_COMPANY_COLUMNS)
+        .eq('is_active', true)
+        .eq('review_status', 'approved')
+        .order('display_order', { ascending: true });
+
+      if (error) throw error;
+      return (data || []).map(transformPublicCompany);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useCompany(slug: string | undefined) {
   return useQuery({
     queryKey: ['company', slug],
@@ -125,14 +207,17 @@ export function useCompany(slug: string | undefined) {
       if (!slug) return null;
       const { data, error } = await supabase
         .from('companies')
-        .select('*')
+        .select(PUBLIC_COMPANY_COLUMNS)
         .eq('slug', slug)
+        .eq('is_active', true)
+        .eq('review_status', 'approved')
         .single();
 
       if (error) throw error;
-      return transformCompany(data);
+      return transformPublicCompany(data);
     },
     enabled: !!slug,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -155,6 +240,7 @@ export function useCreateCompany() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company'] });
       toast.success('Empresa criada com sucesso!');
     },
     onError: (error) => {
@@ -208,6 +294,7 @@ export function useDeleteCompany() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company'] });
       toast.success('Empresa excluída com sucesso!');
     },
     onError: (error) => {
@@ -234,6 +321,7 @@ export function useToggleCompanyActive() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company'] });
       toast.success(data.is_active ? 'Empresa ativada!' : 'Empresa suspensa!');
     },
     onError: (error) => {
@@ -258,6 +346,7 @@ export function useReorderCompanies() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
+      queryClient.invalidateQueries({ queryKey: ['company'] });
       toast.success('Ordem atualizada!');
     },
     onError: (error) => {

@@ -1,10 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState, lazy, Suspense, useMemo } from 'react';
+import { useEffect, useState, lazy, Suspense, useMemo, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useCompany, useCompanies } from '@/hooks/useCompanies';
+import { useCompany, usePublicCompanies, type PublicCompany } from '@/hooks/useCompanies';
 import { slugify } from '@/lib/slugify';
 import { trackEvent } from '@/hooks/useAnalytics';
 import Footer from '@/components/Footer';
@@ -28,13 +28,77 @@ const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 const SITE_URL = 'https://www.noxamag.com';
 
+function DeferredCompanyMap({
+  latitude,
+  longitude,
+  companyName,
+  address,
+  onDirectionsClick,
+}: {
+  latitude: number;
+  longitude: number;
+  companyName: string;
+  address?: string;
+  onDirectionsClick: () => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (!('IntersectionObserver' in window)) {
+      setIsNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' },
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section ref={containerRef} className="mb-8">
+      <h2 className="text-xl font-semibold text-foreground mb-4">Localização</h2>
+      {isNearViewport ? (
+        <Suspense
+          fallback={
+            <div className="h-[300px] md:h-[400px] rounded-xl bg-muted animate-pulse flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          }
+        >
+          <CompanyMap
+            latitude={latitude}
+            longitude={longitude}
+            companyName={companyName}
+            address={address}
+            onDirectionsClick={onDirectionsClick}
+          />
+        </Suspense>
+      ) : (
+        <div className="h-[300px] md:h-[400px] rounded-xl bg-muted" aria-hidden="true" />
+      )}
+    </section>
+  );
+}
+
 // Similar companies component
 function SimilarCompanies({
   currentCompany,
 }: {
-  currentCompany: import('@/hooks/useCompanies').Company;
+  currentCompany: PublicCompany;
 }) {
-  const { data: companies = [] } = useCompanies();
+  const { data: companies = [] } = usePublicCompanies();
 
   const similar = useMemo(() => {
     return companies
@@ -329,7 +393,7 @@ const CompanyPage = () => {
         {/* Logo centralizada */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-baseline gap-1">
           <Link to="/">
-            <h1 className="text-3xl font-bold tracking-tighter text-foreground">noxa</h1>
+            <span className="text-3xl font-bold tracking-tighter text-foreground">noxa</span>
           </Link>
           <span className="text-xs font-medium text-muted-foreground -translate-y-1">mag</span>
         </div>
@@ -342,6 +406,8 @@ const CompanyPage = () => {
             <img
               src={company.image_url}
               alt={company.title}
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -450,25 +516,14 @@ const CompanyPage = () => {
             )}
 
           {/* Interactive Map */}
-          {company.latitude && company.longitude && (
-            <div className="mb-8">
-              <h2 className="text-xl font-semibold text-foreground mb-4">Localização</h2>
-              <Suspense
-                fallback={
-                  <div className="h-[300px] md:h-[400px] rounded-xl bg-muted animate-pulse flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                  </div>
-                }
-              >
-                <CompanyMap
-                  latitude={company.latitude}
-                  longitude={company.longitude}
-                  companyName={company.title}
-                  address={company.address || undefined}
-                  onDirectionsClick={handleDirectionsClick}
-                />
-              </Suspense>
-            </div>
+          {company.latitude != null && company.longitude != null && (
+            <DeferredCompanyMap
+              latitude={company.latitude}
+              longitude={company.longitude}
+              companyName={company.title}
+              address={company.address || undefined}
+              onDirectionsClick={handleDirectionsClick}
+            />
           )}
 
           {/* Action Buttons */}

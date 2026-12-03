@@ -8,6 +8,7 @@
     "dev:vercel": "vercel dev --listen 127.0.0.1:3000",
     "prebuild": "npm run sitemap",
     "build": "vite build",
+    "postbuild": "node scripts/prerender-directory.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",

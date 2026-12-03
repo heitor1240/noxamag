@@ -9,13 +9,13 @@ import CompanyCardSkeleton from '@/components/CompanyCardSkeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFavorites } from '@/hooks/useFavorites';
-import { useCompanies } from '@/hooks/useCompanies';
+import { usePublicCompanies } from '@/hooks/useCompanies';
 import { useState } from 'react';
 
 const FavoritesPage = () => {
   const { user, loading: authLoading } = useAuth();
   const { data: favorites = [], isLoading: favoritesLoading } = useFavorites();
-  const { data: companies = [], isLoading: companiesLoading } = useCompanies();
+  const { data: companies = [], isLoading: companiesLoading } = usePublicCompanies();
   const [searchQuery, setSearchQuery] = useState('');
 
   const isLoading = authLoading || favoritesLoading || companiesLoading;

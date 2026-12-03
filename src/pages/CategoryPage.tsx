@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { useCompanies } from '@/hooks/useCompanies';
+import { usePublicCompanies } from '@/hooks/useCompanies';
 import CompanyCard from '@/components/CompanyCard';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -13,7 +13,7 @@ const SITE_URL = 'https://www.noxamag.com';
 
 const CategoryPage = () => {
   const { segmentSlug, citySlug } = useParams<{ segmentSlug: string; citySlug: string }>();
-  const { data: companies = [], isLoading } = useCompanies();
+  const { data: companies = [], isLoading } = usePublicCompanies();
   const initialQ =
     typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('q') || ''
