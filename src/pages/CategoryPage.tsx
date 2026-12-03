@@ -9,6 +9,8 @@ import { ArrowLeft, Building2, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
+const SITE_URL = 'https://www.noxamag.com';
+
 const CategoryPage = () => {
   const { segmentSlug, citySlug } = useParams<{ segmentSlug: string; citySlug: string }>();
   const { data: companies = [], isLoading } = useCompanies();
@@ -93,17 +95,9 @@ const CategoryPage = () => {
     .join(' ');
 
   // SEO
-  const pageTitle = `${segmentDisplay} em ${cityDisplay} | Melhores Empresas - NoxaMag`;
-  const pageDescription = `Encontre as melhores empresas de ${segmentDisplay} em ${cityDisplay}. Veja avaliações, contatos via WhatsApp, endereços e horários de funcionamento. Lista atualizada em 2026.`;
-  const keywords = [
-    `${segmentDisplay} ${cityDisplay}`,
-    `melhor ${segmentDisplay} ${cityDisplay}`,
-    `${segmentDisplay} perto de mim`,
-    `empresas de ${segmentDisplay}`,
-    `${segmentDisplay} telefone`,
-    `${segmentDisplay} whatsapp`,
-    `onde encontrar ${segmentDisplay} em ${cityDisplay}`,
-  ].join(', ');
+  const pageTitle = `Empresas de ${segmentDisplay} em ${cityDisplay} | NoxaMag`;
+  const pageDescription = `Encontre ${filteredCompanies.length} empresas de ${segmentDisplay} em ${cityDisplay}. Consulte perfis, informações e formas de contato com negócios locais.`;
+  const canonicalUrl = `${SITE_URL}/categoria/${segmentSlug}/${citySlug}`;
 
   // JSON-LD
   const jsonLd = {
@@ -119,17 +113,12 @@ const CategoryPage = () => {
         '@type': 'LocalBusiness',
         name: company.title,
         description: company.subtitle,
-        image: company.image_url,
+        url: `${SITE_URL}/${company.slug}`,
+        ...(company.image_url ? { image: company.image_url } : {}),
         address: {
           '@type': 'PostalAddress',
           addressLocality: company.city,
           addressCountry: 'BR',
-        },
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: company.rating,
-          bestRating: '5',
-          ratingCount: Math.floor(Math.random() * 50) + 10,
         },
       },
     })),
@@ -143,19 +132,19 @@ const CategoryPage = () => {
         '@type': 'ListItem',
         position: 1,
         name: 'Início',
-        item: 'https://noxamag.com',
+        item: `${SITE_URL}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: segmentDisplay,
-        item: `https://noxamag.com/categoria/${segmentSlug}`,
+        item: `${SITE_URL}/categoria/${segmentSlug}`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: cityDisplay,
-        item: `https://noxamag.com/categoria/${segmentSlug}/${citySlug}`,
+        item: canonicalUrl,
       },
     ],
   };
@@ -165,27 +154,13 @@ const CategoryPage = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
-        <meta name="keywords" content={keywords} />
-        <meta name="robots" content="index, follow" />
-        <link
-          rel="canonical"
-          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
+        <meta
+          name="robots"
+          content={!isLoading && filteredCompanies.length === 0 ? 'noindex, follow' : 'index, follow'}
         />
-        <link
-          rel="alternate"
-          hrefLang="pt-BR"
-          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
-        />
-        <link
-          rel="alternate"
-          hrefLang="pt"
-          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
-        />
-        <link
-          rel="alternate"
-          hrefLang="x-default"
-          href={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
-        />
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="pt-BR" href={canonicalUrl} />
+        <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
 
         {/* Open Graph */}
         <meta property="og:title" content={pageTitle} />
@@ -193,14 +168,16 @@ const CategoryPage = () => {
         <meta property="og:type" content="website" />
         <meta
           property="og:url"
-          content={`https://www.noxamag.com.br/categoria/${segmentSlug}/${citySlug}`}
+          content={canonicalUrl}
         />
+        <meta property="og:image" content={`${SITE_URL}/noxa-logo.svg`} />
         <meta property="og:locale" content="pt_BR" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
+        <meta name="twitter:image" content={`${SITE_URL}/noxa-logo.svg`} />
 
         {/* JSON-LD */}
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>

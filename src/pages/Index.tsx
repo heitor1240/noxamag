@@ -346,56 +346,50 @@ const Index = () => {
     return pages;
   };
 
-  // Generate dynamic SEO keywords from companies
-  const seoKeywords = useMemo(() => {
-    const cities = [...new Set(companies.map((c) => c.city))];
-    const segments = [...new Set(companies.map((c) => c.segment))];
-    return [...segments.slice(0, 10), ...cities.slice(0, 5)].join(', ');
-  }, [companies]);
-
   const hasActiveFilters =
     selectedState !== 'all' || selectedCity !== 'all' || selectedSegment !== 'all' || searchQuery !== '';
 
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>NoxaMag - Guia de Empresas e Serviços | Encontre as Melhores Empresas</title>
+        <title>NoxaMag | Encontre empresas e serviços perto de você</title>
         <meta
           name="description"
-          content={`Encontre ${companies.length}+ empresas verificadas: restaurantes, salões, dentistas, oficinas e mais. Avaliações reais e contato direto via WhatsApp.`}
+          content="Encontre empresas e serviços por categoria e cidade. Consulte perfis, localização e formas de contato com negócios locais."
         />
-        <meta name="keywords" content={seoKeywords} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
-        <link rel="canonical" href="https://www.noxamag.com.br/" />
-        <link rel="alternate" hrefLang="pt-BR" href="https://www.noxamag.com.br/" />
-        <link rel="alternate" hrefLang="pt" href="https://www.noxamag.com.br/" />
-        <link rel="alternate" hrefLang="x-default" href="https://www.noxamag.com.br/" />
-        <meta property="og:title" content="NoxaMag - Guia de Empresas e Serviços" />
+        <link rel="canonical" href="https://www.noxamag.com/" />
+        <link rel="alternate" hrefLang="pt-BR" href="https://www.noxamag.com/" />
+        <link rel="alternate" hrefLang="pt" href="https://www.noxamag.com/" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.noxamag.com/" />
+        <meta property="og:title" content="NoxaMag | Encontre empresas e serviços perto de você" />
         <meta
           property="og:description"
-          content={`Encontre ${companies.length}+ empresas verificadas com avaliações reais e contato direto via WhatsApp.`}
+          content="Encontre empresas e serviços por categoria e cidade. Consulte perfis, localização e formas de contato."
         />
-        <meta property="og:image" content="https://www.noxamag.com.br/noxa-logo.svg" />
+        <meta property="og:url" content="https://www.noxamag.com/" />
+        <meta property="og:image" content="https://www.noxamag.com/noxa-logo.svg" />
         <meta property="og:image:alt" content="NoxaMag - Guia de Empresas" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="NoxaMag - Guia de Empresas e Serviços" />
-        <meta name="twitter:image" content="https://www.noxamag.com.br/noxa-logo.svg" />
+        <meta name="twitter:title" content="NoxaMag | Encontre empresas e serviços perto de você" />
+        <meta name="twitter:image" content="https://www.noxamag.com/noxa-logo.svg" />
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebSite',
             name: 'NoxaMag',
-            url: 'https://www.noxamag.com.br',
-            description: `Guia com ${companies.length}+ empresas verificadas. Avaliações reais e contato direto via WhatsApp.`,
+            url: 'https://www.noxamag.com',
+            description:
+              'Encontre empresas e serviços por categoria e cidade. Consulte perfis, localização e formas de contato.',
             potentialAction: {
               '@type': 'SearchAction',
               target: {
                 '@type': 'EntryPoint',
-                urlTemplate: 'https://www.noxamag.com.br/?q={search_term_string}',
+                urlTemplate: 'https://www.noxamag.com/?q={search_term_string}',
               },
               'query-input': 'required name=search_term_string',
             },

@@ -35,7 +35,7 @@ const Contact = () => {
           content="Fale com a Noxa Mag e acelere seu posicionamento digital."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.noxamag.com.br/contato" />
+        <meta property="og:url" content="https://www.noxamag.com/contato" />
         <meta property="og:image" content="/noxa-logo.svg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Contato | Noxa Mag" />

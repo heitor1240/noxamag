@@ -125,7 +125,7 @@ const Dashboard = () => {
       <Helmet>
         <title>Dashboard | NoxaMag</title>
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href="https://www.noxamag.com.br/dashboard" />
+        <link rel="canonical" href="https://www.noxamag.com/dashboard" />
       </Helmet>
       <div className="container mx-auto px-4 py-8">
         {/* Header */}

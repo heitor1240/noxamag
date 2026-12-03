@@ -228,12 +228,24 @@ export default function Auth() {
     return 'Digite sua nova senha abaixo';
   };
 
+  const getAuthDescription = () => {
+    if (isLogin) return 'Acesse sua conta NoxaMag para gerenciar o perfil e as informações da sua empresa.';
+    if (isSignup) return 'Crie sua conta NoxaMag para cadastrar e divulgar sua empresa.';
+    if (isForgot) return 'Solicite um link seguro para redefinir a senha da sua conta NoxaMag.';
+    return 'Defina uma nova senha para acessar sua conta NoxaMag.';
+  };
+
   return (
     <div className="min-h-screen bg-black flex flex-col">
       <Helmet>
-        <title>Entrar | NoxaMag</title>
+        <title>{getTitle()} | NoxaMag</title>
+        <meta name="description" content={getAuthDescription()} />
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href="https://www.noxamag.com.br/auth" />
+        <link rel="canonical" href="https://www.noxamag.com/auth" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={`${getTitle()} | NoxaMag`} />
+        <meta property="og:description" content={getAuthDescription()} />
+        <meta property="og:url" content="https://www.noxamag.com/auth" />
       </Helmet>
       <div className="p-4">
         <Button

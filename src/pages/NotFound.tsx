@@ -14,7 +14,7 @@ const NotFound = () => {
       <Helmet>
         <title>Página não encontrada | NoxaMag</title>
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href="https://www.noxamag.com.br/404" />
+        <link rel="canonical" href="https://www.noxamag.com/404" />
       </Helmet>
       <div className="text-center">
         <h1 className="mb-4 text-4xl font-bold">404</h1>

@@ -1,6 +1,5 @@
 User-agent: *
-Disallow: /auth
 Disallow: /dashboard
 Allow: /
 
-Sitemap: https://www.noxamag.com.br/sitemap.xml
+Sitemap: https://www.noxamag.com/sitemap.xml

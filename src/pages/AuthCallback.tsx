@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { Helmet } from 'react-helmet-async';
 import { Loader2 } from 'lucide-react';
 
 export default function AuthCallback() {
@@ -75,6 +76,10 @@ export default function AuthCallback() {
 
   return (
     <div className="min-h-screen bg-black flex items-center justify-center">
+      <Helmet>
+        <title>Autenticando | NoxaMag</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <div className="text-center space-y-4 max-w-sm px-4">
         <Loader2 className="h-10 w-10 animate-spin text-white mx-auto" />
         <h2 className="text-xl font-semibold text-white">Autenticando...</h2>

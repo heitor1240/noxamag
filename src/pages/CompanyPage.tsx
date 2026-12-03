@@ -26,6 +26,7 @@ import {
 const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 
 const MAX_VISIBLE_SUBCATEGORIES = 3;
+const SITE_URL = 'https://www.noxamag.com';
 
 // Similar companies component
 function SimilarCompanies({
@@ -156,6 +157,10 @@ const CompanyPage = () => {
   if (!company) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+        <Helmet>
+          <title>Empresa não encontrada | NoxaMag</title>
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
         <h1 className="text-2xl font-bold text-foreground mb-4">Empresa não encontrada</h1>
         <p className="text-muted-foreground mb-8">
           A empresa que você procura não existe ou foi removida.
@@ -178,7 +183,6 @@ const CompanyPage = () => {
   const visibleSubcategories = uniqueSubcategories.slice(0, MAX_VISIBLE_SUBCATEGORIES);
   const hiddenCount = uniqueSubcategories.length - MAX_VISIBLE_SUBCATEGORIES;
 
-  // Enhanced SEO titles and descriptions for maximum search visibility
   const cityName = company.city;
   const segmentName = company.segment;
   const companyName = company.title;
@@ -187,305 +191,68 @@ const CompanyPage = () => {
   const mainCity = citiesAll[0] || company.city;
   const additionalCities = citiesAll.slice(1).filter((c) => c && c !== mainCity);
 
-  // Multiple title variations for different search intents
-  const pageTitle = `${companyName} | Melhor ${segmentName} em ${cityName} ⭐ ${Number(company.rating).toFixed(1)}/5 | NoxaMag`;
+  const companySummary = (company.description || company.subtitle || '').replace(/\s+/g, ' ').trim();
+  const descriptionText = `${companyName} - ${segmentName} em ${cityName}. ${companySummary || `Confira contato e informações de ${companyName} na NoxaMag.`}`;
+  const pageDescription = descriptionText.length > 160
+    ? `${descriptionText.slice(0, 157).trimEnd()}...`
+    : descriptionText;
+  const pageTitle = `${companyName} | ${segmentName} em ${cityName} | NoxaMag`;
+  const pageUrl = `${SITE_URL}/${company.slug}`;
+  const imageUrl = company.image_url && /^https?:\/\//i.test(company.image_url)
+    ? company.image_url
+    : `${SITE_URL}/noxa-logo.svg`;
+  const companySocialLinks = Object.values(company.social_media || {}).filter(
+    (url): url is string => Boolean(url),
+  );
 
-  // Rich description with call-to-action and location
-  const shortDesc =
-    company.description.length > 120
-      ? company.description.substring(0, 120) + '...'
-      : company.description;
-  const pageDescription = `${companyName} - ${segmentName} em ${cityName}. ${shortDesc} ⭐ Avaliação ${Number(company.rating).toFixed(1)}/5. Contato via WhatsApp. Encontre os melhores serviços na NoxaMag!`;
-
-  const origin =
-    typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://www.noxamag.com.br';
-  const pageUrl = `${origin}/${company.slug}`;
-
-  // Comprehensive keywords for maximum search coverage
-  const allKeywords = [
-    // Company specific
-    companyName,
-    `${companyName} ${cityName}`,
-    `${companyName} telefone`,
-    `${companyName} whatsapp`,
-    `${companyName} contato`,
-    `${companyName} endereço`,
-    `${companyName} horário`,
-    `${companyName} avaliação`,
-
-    // Segment + City combinations
-    segmentName,
-    `${segmentName} ${cityName}`,
-    `${segmentName} em ${cityName}`,
-    `melhor ${segmentName} ${cityName}`,
-    `melhor ${segmentName} em ${cityName}`,
-    `${segmentName} perto de mim`,
-    `${segmentName} mais próximo`,
-    `${segmentName} aberto agora`,
-    `${segmentName} 24 horas`,
-    `${segmentName} delivery`,
-    `${segmentName} online`,
-    `${segmentName} barato`,
-    `${segmentName} qualidade`,
-    `${segmentName} recomendado`,
-    `${segmentName} top`,
-    `${segmentName} confiável`,
-
-    // Location variations
-    cityName,
-    `empresas ${cityName}`,
-    `serviços ${cityName}`,
-    `onde encontrar ${segmentName}`,
-    `procurando ${segmentName}`,
-
-    // Subcategories and keywords from company
-    ...uniqueSubcategories,
-    ...(company.keywords || []),
-
-    // Action keywords
-    `contratar ${segmentName}`,
-    `orçamento ${segmentName}`,
-    `preço ${segmentName}`,
-    `valor ${segmentName}`,
-
-    // Brazil specific
-    `${segmentName} brasil`,
-    `${segmentName} br`,
-  ];
-  const keywords = [...new Set(allKeywords)].join(', ');
-
-  // Schema.org LocalBusiness - Enhanced for better ranking
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    '@id': pageUrl,
+    '@id': `${pageUrl}#business`,
     name: companyName,
-    alternateName: `${companyName} - ${segmentName}`,
-    description: company.description,
-    keywords,
-    knowsAbout: [...uniqueSubcategories, ...(company.keywords || [])],
-    image: {
-      '@type': 'ImageObject',
-      url: company.image_url,
-      width: 1200,
-      height: 630,
-    },
-    logo: company.image_url,
-    url: pageUrl,
-    telephone: company.whatsapp_number,
-    email: `contato@${slugify(companyName)}.com.br`,
+    url: company.website_url || pageUrl,
+    image: imageUrl,
+    ...(company.description ? { description: company.description } : {}),
+    ...(company.whatsapp_number ? { telephone: company.whatsapp_number } : {}),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: company.address || '',
+      ...(company.address ? { streetAddress: company.address } : {}),
       addressLocality: cityName,
-      addressRegion: cityName,
-      addressCountry: 'BR',
-      postalCode: '',
-    },
-    ...(company.latitude &&
-      company.longitude && {
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: company.latitude,
-          longitude: company.longitude,
-        },
-      }),
-    aggregateRating: company.rating
-      ? {
-          '@type': 'AggregateRating',
-          ratingValue: Number(company.rating).toFixed(1),
-        }
-      : undefined,
-    priceRange: '$$',
-    currenciesAccepted: 'BRL',
-    paymentAccepted: 'Dinheiro, Cartão de Crédito, Cartão de Débito, PIX',
-    areaServed: {
-      '@type': 'City',
-      name: cityName,
       addressCountry: 'BR',
     },
-    serviceArea: {
-      '@type': 'GeoCircle',
-      geoMidpoint:
-        company.latitude && company.longitude
-          ? {
-              '@type': 'GeoCoordinates',
-              latitude: company.latitude,
-              longitude: company.longitude,
-            }
-          : undefined,
-      geoRadius: '50000',
-    },
-    openingHoursSpecification: company.is_24h
+    ...(company.latitude != null && company.longitude != null
       ? {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-          opens: '00:00',
-          closes: '23:59',
-        }
-      : undefined,
-    sameAs: Object.values(company.social_media || {}).filter(Boolean),
-    potentialAction: [
-      {
-        '@type': 'CommunicateAction',
-        target: `https://wa.me/${company.whatsapp_number}`,
-        name: 'Contato via WhatsApp',
-      },
-      {
-        '@type': 'ViewAction',
-        target: pageUrl,
-        name: `Ver ${companyName}`,
-      },
-    ],
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: `Serviços de ${segmentName}`,
-      itemListElement: uniqueSubcategories.map((sub, index) => ({
-        '@type': 'Offer',
-        position: index + 1,
-        itemOffered: {
-          '@type': 'Service',
-          name: sub,
-          provider: {
-            '@type': 'LocalBusiness',
-            name: companyName,
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: company.latitude,
+            longitude: company.longitude,
           },
-        },
-      })),
-    },
-  };
-
-  // FAQ Schema for the company
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `Qual o telefone/WhatsApp de ${companyName}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `O WhatsApp de ${companyName} é ${company.whatsapp_number}. Você pode entrar em contato diretamente pelo link: wa.me/${company.whatsapp_number}`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `Onde fica ${companyName}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `${companyName} está localizada em ${cityName}${company.address ? `, no endereço: ${company.address}` : ''}. Acesse o perfil completo para ver como chegar.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `${companyName} é boa? Qual a avaliação?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Sim! ${companyName} possui avaliação de ${Number(company.rating).toFixed(1)} de 5 estrelas. É uma das melhores opções de ${segmentName} em ${cityName}.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `Quais serviços ${companyName} oferece?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `${companyName} oferece serviços de ${segmentName}${uniqueSubcategories.length > 0 ? `, incluindo: ${uniqueSubcategories.join(', ')}` : ''}. ${company.description.substring(0, 100)}...`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `${companyName} funciona 24 horas?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: company.is_24h
-            ? `Sim! ${companyName} funciona 24 horas por dia, 7 dias por semana.`
-            : `${companyName} possui horário de funcionamento específico. Acesse o perfil para ver os horários detalhados.`,
-        },
-      },
-    ],
-  };
-
-  // Service Schema
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: `${segmentName} - ${companyName}`,
-    description: company.description,
-    provider: {
-      '@type': 'LocalBusiness',
-      name: companyName,
-      image: company.image_url,
-    },
-    areaServed: {
-      '@type': 'City',
-      name: cityName,
-    },
-    serviceType: segmentName,
-    category: uniqueSubcategories.join(', ') || segmentName,
-  };
-
-  // Product Schema (for discoverability)
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: `${segmentName} em ${cityName} - ${companyName}`,
-    description: company.description,
-    image: company.image_url,
-    brand: {
-      '@type': 'Brand',
-      name: companyName,
-    },
-    aggregateRating: company.rating
-      ? {
-          '@type': 'AggregateRating',
-          ratingValue: Number(company.rating).toFixed(1),
         }
-      : undefined,
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      priceCurrency: 'BRL',
-      seller: {
-        '@type': 'Organization',
-        name: companyName,
-      },
-    },
+      : {}),
+    ...(company.is_24h
+      ? {
+          openingHoursSpecification: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: '00:00',
+            closes: '23:59',
+          },
+        }
+      : {}),
+    ...(companySocialLinks.length > 0 ? { sameAs: companySocialLinks } : {}),
   };
 
+  const categoryUrl = `${SITE_URL}/categoria/${slugify(segmentName)}/${slugify(cityName)}`;
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Início',
-        item: 'https://www.noxamag.com.br/',
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: segmentName,
-        item: `https://www.noxamag.com.br/?segment=${slugify(segmentName)}`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: cityName,
-        item: `https://www.noxamag.com.br/?city=${slugify(cityName)}`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 4,
-        name: companyName,
-        item: pageUrl,
-      },
+      { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: `${segmentName} em ${cityName}`, item: categoryUrl },
+      { '@type': 'ListItem', position: 3, name: companyName, item: pageUrl },
     ],
   };
 
-  // WebPage Schema
   const webPageSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -496,22 +263,10 @@ const CompanyPage = () => {
     isPartOf: {
       '@type': 'WebSite',
       name: 'NoxaMag',
-      url: 'https://www.noxamag.com.br',
+      url: SITE_URL,
     },
-    about: {
-      '@type': 'LocalBusiness',
-      name: companyName,
-    },
-    mainEntity: {
-      '@type': 'LocalBusiness',
-      name: companyName,
-    },
-    speakable: {
-      '@type': 'SpeakableSpecification',
-      cssSelector: ['h1', 'h2', '.description'],
-    },
+    mainEntity: { '@id': `${pageUrl}#business` },
   };
-
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
@@ -522,87 +277,41 @@ const CompanyPage = () => {
           name="robots"
           content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         />
-        <meta
-          name="googlebot"
-          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-        />
-        <meta name="bingbot" content="index, follow" />
-        <meta name="keywords" content={keywords} />
-
-        {/* Geographic & Location */}
         <meta name="geo.region" content="BR" />
         <meta name="geo.placename" content={cityName} />
-        {company.latitude && company.longitude && (
+        {company.latitude != null && company.longitude != null && (
           <>
             <meta name="geo.position" content={`${company.latitude};${company.longitude}`} />
             <meta name="ICBM" content={`${company.latitude}, ${company.longitude}`} />
           </>
         )}
-        <meta name="DC.coverage" content={`${cityName}, Brasil`} />
-
-        {/* Language & Localization */}
-        <meta httpEquiv="content-language" content="pt-BR" />
-        <meta name="language" content="Portuguese" />
-        <meta name="audience" content="all" />
-        <meta name="distribution" content="global" />
-
-        {/* Author & Publisher */}
         <meta name="author" content={companyName} />
         <meta name="publisher" content="NoxaMag" />
-        <meta name="copyright" content={`${companyName} - NoxaMag`} />
 
-        {/* Open Graph - Enhanced for Social Sharing */}
-        <meta
-          property="og:title"
-          content={`${companyName} | Melhor ${segmentName} em ${cityName} ⭐ ${Number(company.rating).toFixed(1)}/5`}
-        />
+        <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
-        <meta property="og:image" content={company.image_url} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" content={imageUrl} />
         <meta property="og:image:alt" content={`${companyName} - ${segmentName} em ${cityName}`} />
         <meta property="og:url" content={pageUrl} />
-        <meta property="og:type" content="business.business" />
+        <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
-        <meta property="og:locale:alternate" content="en_US" />
-        <meta property="og:locale:alternate" content="es_ES" />
-        <meta property="og:site_name" content="NoxaMag - Guia de Empresas do Brasil" />
+        <meta property="og:site_name" content="NoxaMag" />
         <meta property="business:contact_data:street_address" content={company.address || ''} />
         <meta property="business:contact_data:locality" content={cityName} />
-        <meta property="business:contact_data:region" content={cityName} />
         <meta property="business:contact_data:country_name" content="Brazil" />
-        <meta property="business:contact_data:phone_number" content={company.whatsapp_number} />
-        <meta property="place:location:latitude" content={company.latitude?.toString() || ''} />
-        <meta property="place:location:longitude" content={company.longitude?.toString() || ''} />
 
-        {/* Twitter Card - Enhanced */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@noxamag" />
-        <meta name="twitter:creator" content="@noxamag" />
-        <meta name="twitter:title" content={`${companyName} | ${segmentName} em ${cityName} ⭐`} />
+        <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta name="twitter:image" content={company.image_url} />
+        <meta name="twitter:image" content={imageUrl} />
         <meta name="twitter:image:alt" content={`${companyName} - ${segmentName}`} />
-        <meta name="twitter:label1" content="Avaliação" />
-        <meta name="twitter:data1" content={`${Number(company.rating).toFixed(1)}/5 ⭐`} />
-        <meta name="twitter:label2" content="Localização" />
-        <meta name="twitter:data2" content={cityName} />
 
-        {/* Canonical URL & Hreflang */}
         <link rel="canonical" href={pageUrl} />
         <link rel="alternate" hrefLang="pt-BR" href={pageUrl} />
-        <link rel="alternate" hrefLang="pt" href={pageUrl} />
         <link rel="alternate" hrefLang="x-default" href={pageUrl} />
 
-        {/* Preconnect for performance */}
-        <link rel="preconnect" href="https://www.google.com" />
-        <link rel="preconnect" href="https://wa.me" />
-
-        {/* Schema.org Structured Data - Multiple schemas for maximum visibility */}
         <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(productSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(webPageSchema)}</script>
       </Helmet>

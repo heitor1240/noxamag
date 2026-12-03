@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { loadEnv } from 'vite';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,9 +10,18 @@ const projectRoot = path.resolve(__dirname, '..');
 const publicDir = path.join(projectRoot, 'public');
 const sitemapPath = path.join(publicDir, 'sitemap.xml');
 
-const SITE_URL = process.env.SITE_URL || 'https://www.noxamag.com.br';
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const env = loadEnv('production', projectRoot, '');
+const SITE_URL = process.env.SITE_URL || env.SITE_URL || 'https://www.noxamag.com';
+const SUPABASE_URL =
+  process.env.SUPABASE_URL ||
+  env.SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  env.VITE_SUPABASE_URL;
+const SUPABASE_KEY =
+  process.env.SUPABASE_ANON_KEY ||
+  env.SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 async function fetchCompanies() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -22,8 +32,9 @@ async function fetchCompanies() {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     const { data, error } = await supabase
       .from('companies')
-      .select('slug, updated_at, is_active, city, segment')
-      .eq('is_active', true);
+      .select('slug, updated_at, is_active, review_status, city, cities, segment')
+      .eq('is_active', true)
+      .eq('review_status', 'approved');
     if (error) {
       console.warn('[sitemap] Supabase error:', error.message);
       return [];
@@ -62,7 +73,6 @@ async function buildSitemap() {
     { loc: `${SITE_URL}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${SITE_URL}/sobre`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${SITE_URL}/contato`, changefreq: 'monthly', priority: '0.6' },
-    { loc: `${SITE_URL}/favoritos`, changefreq: 'weekly', priority: '0.5' },
   ];
 
   const companyUrls = companies.map((c) => ({
@@ -75,17 +85,21 @@ async function buildSitemap() {
   const categoryUrls = [];
   const seenCats = new Set();
   for (const c of companies) {
-    if (!c.segment || !c.city) continue;
+    if (!c.segment) continue;
     const seg = slugify(c.segment);
-    const city = slugify(c.city);
-    const loc = `${SITE_URL}/categoria/${seg}/${city}`;
-    if (!seenCats.has(loc)) {
-      seenCats.add(loc);
-      categoryUrls.push({
-        loc,
-        changefreq: 'weekly',
-        priority: '0.7',
-      });
+    const companyCities = new Set([c.city, ...(c.cities || [])].filter(Boolean));
+    for (const companyCity of companyCities) {
+      const city = slugify(companyCity);
+      if (!city) continue;
+      const loc = `${SITE_URL}/categoria/${seg}/${city}`;
+      if (!seenCats.has(loc)) {
+        seenCats.add(loc);
+        categoryUrls.push({
+          loc,
+          changefreq: 'weekly',
+          priority: '0.7',
+        });
+      }
     }
   }
 
