@@ -42,6 +42,7 @@ export type Database = {
           created_at: string;
           description: string | null;
           display_order: number | null;
+          gallery_items: Json;
           google_review_url: string | null;
           id: string;
           image_url: string | null;
@@ -76,6 +77,7 @@ export type Database = {
           contact_email?: string | null;
           description?: string | null;
           display_order?: number | null;
+          gallery_items?: Json;
           google_review_url?: string | null;
           id?: string;
           image_url?: string | null;
@@ -110,6 +112,7 @@ export type Database = {
           contact_email?: string | null;
           description?: string | null;
           display_order?: number | null;
+          gallery_items?: Json;
           google_review_url?: string | null;
           id?: string;
           image_url?: string | null;

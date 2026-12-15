@@ -1,7 +1,19 @@
 import { useParams, Link } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Film,
+  Globe,
+  Images,
+  Loader2,
+  MapPin,
+  Navigation,
+  Play,
+  Share2,
+  Star,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCompany, useCompanies } from '@/hooks/useCompanies';
@@ -14,6 +26,11 @@ import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
 import { CompanyProductsDisplay } from '@/components/CompanyProductsDisplay';
 import {
+  getCompanyGalleryVideoEmbedUrl,
+  getCompanyGalleryVideoThumbnailUrl,
+  type CompanyGalleryItem,
+} from '@/lib/companyGallery';
+import {
   getCompanyProfileStyle,
   normalizeCompanyProfileSettings,
   type ProfileSectionId,
@@ -22,6 +39,7 @@ import { toast } from 'sonner';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -32,6 +50,121 @@ const CompanyMap = lazy(() => import('@/components/CompanyMap'));
 
 const MAX_VISIBLE_SUBCATEGORIES = 3;
 const SITE_URL = 'https://www.noxamag.com';
+
+function CompanyGallerySection({
+  items,
+  companyName,
+}: {
+  items: CompanyGalleryItem[];
+  companyName: string;
+}) {
+  const [selectedItem, setSelectedItem] = useState<CompanyGalleryItem | null>(null);
+
+  if (items.length === 0) return null;
+
+  return (
+    <section className="mb-8" aria-labelledby="company-gallery-heading">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-primary">
+            <Images className="h-5 w-5" />
+            <span className="text-xs font-semibold uppercase tracking-[0.16em]">
+              Um olhar por dentro
+            </span>
+          </div>
+          <h2 id="company-gallery-heading" className="text-2xl font-semibold text-foreground">
+            Galeria de fotos e vídeos
+          </h2>
+        </div>
+        <span className="hidden text-sm text-muted-foreground sm:inline">
+          {items.length} {items.length === 1 ? 'registro' : 'registros'}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {items.map((item, index) => {
+          const thumbnailUrl =
+            item.type === 'video' ? getCompanyGalleryVideoThumbnailUrl(item.url) : null;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSelectedItem(item)}
+              aria-label={`Visualizar ${item.type === 'image' ? 'foto' : 'vídeo'} ${index + 1}`}
+              className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {item.type === 'image' ? (
+                <img
+                  src={item.url}
+                  alt={`${companyName}, foto ${index + 1}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : thumbnailUrl ? (
+                <img
+                  src={thumbnailUrl}
+                  alt={`Prévia do vídeo ${index + 1} de ${companyName}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-card text-primary">
+                  <Film className="h-10 w-10" />
+                </div>
+              )}
+              {item.type === 'video' && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-white transition-colors group-hover:bg-black/40">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/55">
+                    <Play className="ml-0.5 h-5 w-5 fill-current" />
+                  </span>
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <Dialog
+        open={Boolean(selectedItem)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedItem(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedItem?.type === 'video' ? 'Vídeo da empresa' : 'Foto da empresa'}
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Conteúdo da galeria de {companyName}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedItem?.type === 'image' ? (
+            <img
+              src={selectedItem.url}
+              alt={`${companyName}, foto ampliada`}
+              className="max-h-[75vh] w-full rounded-lg bg-muted object-contain"
+            />
+          ) : selectedItem?.type === 'video' ? (
+            <div className="aspect-video overflow-hidden rounded-lg bg-black">
+              <iframe
+                src={getCompanyGalleryVideoEmbedUrl(selectedItem.url) || undefined}
+                title={`Vídeo de ${companyName}`}
+                className="h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
 
 // Similar companies component
 function SimilarCompanies({
@@ -214,6 +347,11 @@ const CompanyPage = () => {
     ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
     company.is_active &&
     company.review_status === 'approved';
+  const hasPublicGallery =
+    ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
+    company.is_active &&
+    company.review_status === 'approved' &&
+    company.gallery_items.length > 0;
   const hasCoordinates = company.latitude != null && company.longitude != null;
   const profileBadges = (
     <div className="flex flex-wrap gap-2">
@@ -263,6 +401,9 @@ const CompanyPage = () => {
           {company.description}
         </p>
       </section>
+    ) : null,
+    gallery: hasPublicGallery ? (
+      <CompanyGallerySection items={company.gallery_items} companyName={company.title} />
     ) : null,
     products: hasPublicProducts ? <CompanyProductsDisplay companyId={company.id} /> : null,
     location:

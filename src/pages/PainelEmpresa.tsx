@@ -28,9 +28,11 @@ import { useMyCompany, useUpdateMyCompany } from '@/hooks/useMyCompany';
 import { PremiumCompanyEditor } from '@/components/dashboard/PremiumCompanyEditor';
 import { CompanyProductsManager } from '@/components/dashboard/CompanyProductsManager';
 import { CompanyProfileCustomizer } from '@/components/dashboard/CompanyProfileCustomizer';
+import { CompanyGalleryManager } from '@/components/dashboard/CompanyGalleryManager';
 import { getUpgradeUrl } from '@/config/demo';
 import { generateCompanyUrl } from '@/lib/slugify';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
+import { normalizeCompanyGalleryItems } from '@/lib/companyGallery';
 import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 
@@ -415,6 +417,13 @@ export default function PainelEmpresa() {
           isSaving={updateCompany.isPending}
           onSave={(profile_settings) => updateCompany.mutate({ profile_settings })}
         />
+
+        {isPremium && (
+          <CompanyGalleryManager
+            companyId={company.id}
+            galleryItems={normalizeCompanyGalleryItems(company.gallery_items)}
+          />
+        )}
 
         {isPremium && (
           <PremiumCompanyEditor

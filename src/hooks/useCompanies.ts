@@ -6,6 +6,12 @@ import {
   normalizeCompanyProfileSettings,
   type CompanyProfileSettings,
 } from '@/lib/companyProfileSettings';
+import {
+  COMPANY_GALLERY_IMAGE_TYPES,
+  MAX_COMPANY_GALLERY_IMAGE_SIZE,
+  normalizeCompanyGalleryItems,
+  type CompanyGalleryItem,
+} from '@/lib/companyGallery';
 
 export interface DayHours {
   open: string;
@@ -57,6 +63,7 @@ export interface Company {
   updated_at: string;
   plan_type: string;
   profile_settings: CompanyProfileSettings;
+  gallery_items: CompanyGalleryItem[];
   review_status: CompanyReviewStatus;
   rejection_reason: string | null;
   contact_email: string | null;
@@ -75,8 +82,10 @@ export type CompanyInsert = Omit<
   | 'rejection_reason'
   | 'contact_email'
   | 'profile_settings'
+  | 'gallery_items'
 > & {
   profile_settings?: CompanyProfileSettings;
+  gallery_items?: CompanyGalleryItem[];
   review_status?: CompanyReviewStatus;
   rejection_reason?: string | null;
   contact_email?: string | null;
@@ -100,6 +109,7 @@ const transformCompany = (data: CompanyRow): Company => ({
   rejection_reason: data.rejection_reason ?? null,
   contact_email: data.contact_email ?? null,
   profile_settings: normalizeCompanyProfileSettings(data.profile_settings),
+  gallery_items: normalizeCompanyGalleryItems(data.gallery_items),
 });
 
 export function useCompanies(includeInactive = false) {
@@ -288,6 +298,43 @@ export async function uploadCompanyImage(file: File, ownerId?: string): Promise<
   } = supabase.storage.from('company-images').getPublicUrl(fileName);
 
   return publicUrl;
+}
+
+export async function uploadCompanyGalleryImage(file: File, companyId: string): Promise<string> {
+  if (!COMPANY_GALLERY_IMAGE_TYPES.some((type) => type === file.type)) {
+    throw new Error('Use uma foto JPG, PNG ou WEBP.');
+  }
+  if (file.size > MAX_COMPANY_GALLERY_IMAGE_SIZE) {
+    throw new Error('Cada foto da galeria pode ter no máximo 5 MB.');
+  }
+
+  const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+  const filePath = `gallery/${companyId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage
+    .from('company-gallery')
+    .upload(filePath, file, { contentType: file.type, cacheControl: '31536000' });
+
+  if (error) throw error;
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from('company-gallery').getPublicUrl(filePath);
+
+  return publicUrl;
+}
+
+export async function deleteCompanyGalleryImage(imageUrl: string, companyId: string): Promise<void> {
+  const url = new URL(imageUrl);
+  const bucketUrl = new URL(supabase.storage.from('company-gallery').getPublicUrl('').data.publicUrl);
+  const bucketPath = `${bucketUrl.pathname.replace(/\/$/, '')}/`;
+
+  if (url.origin !== bucketUrl.origin || !url.pathname.startsWith(bucketPath)) return;
+
+  const objectPath = decodeURIComponent(url.pathname.slice(bucketPath.length));
+  if (!objectPath.startsWith(`gallery/${companyId}/`)) return;
+
+  const { error } = await supabase.storage.from('company-gallery').remove([objectPath]);
+  if (error) throw error;
 }
 
 export async function deleteCompanyImage(imageUrl: string): Promise<void> {

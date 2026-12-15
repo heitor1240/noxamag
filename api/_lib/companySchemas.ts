@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { companyGalleryItemsSchema } from '../../src/lib/companyGallery.js';
 import { companyProfileSettingsSchema } from '../../src/lib/companyProfileSettings.js';
 
 const httpsUrl = z
@@ -84,6 +85,7 @@ export const updateDemoCompanySchema = z
 export const updatePremiumCompanySchema = z
   .object({
     ...baseCompanyUpdateFields,
+    gallery_items: companyGalleryItemsSchema,
     subtitle: optionalText(200),
     cities: stringList(40),
     subcategory: z.string().trim().max(100).nullable(),

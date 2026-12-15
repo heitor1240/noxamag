@@ -5,6 +5,7 @@ export const PROFILE_SECTION_IDS = [
   'social',
   'businessHours',
   'description',
+  'gallery',
   'products',
   'location',
   'contact',
@@ -32,15 +33,23 @@ export const companyProfileSettingsSchema = z
       .nullable(),
     sectionOrder: z
       .array(profileSectionSchema)
-      .length(PROFILE_SECTION_IDS.length)
-      .refine((sections) => new Set(sections).size === PROFILE_SECTION_IDS.length),
+      .min(PROFILE_SECTION_IDS.length - 1)
+      .max(PROFILE_SECTION_IDS.length)
+      .refine((sections) => new Set(sections).size === sections.length),
     hiddenSections: z
       .array(profileSectionSchema)
       .max(PROFILE_SECTION_IDS.length - 1)
       .refine((sections) => new Set(sections).size === sections.length)
       .refine((sections) => !sections.includes('contact')),
   })
-  .strict();
+  .strict()
+  .transform((settings) => {
+    const sectionOrder = [...settings.sectionOrder];
+    for (const section of PROFILE_SECTION_IDS) {
+      if (!sectionOrder.includes(section)) sectionOrder.push(section);
+    }
+    return { ...settings, sectionOrder };
+  });
 
 export type CompanyProfileSettings = z.infer<typeof companyProfileSettingsSchema>;
 
@@ -57,6 +66,7 @@ export const PROFILE_SECTION_LABELS: Record<ProfileSectionId, string> = {
   social: 'Redes sociais',
   businessHours: 'Horário de funcionamento',
   description: 'Sobre a empresa',
+  gallery: 'Galeria de fotos',
   products: 'Produtos',
   location: 'Localização',
   contact: 'Contato',

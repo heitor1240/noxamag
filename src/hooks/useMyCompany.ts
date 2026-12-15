@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
 import type { BusinessHours, SocialMedia } from '@/hooks/useCompanies';
 import type { CompanyProfileSettings } from '@/lib/companyProfileSettings';
+import type { CompanyGalleryItem } from '@/lib/companyGallery';
 import { toast } from 'sonner';
 
 export interface DemoCompanyInput {
@@ -44,6 +45,7 @@ export interface MyCompanyUpdate {
   description?: string;
   social_media?: SocialMedia | null;
   profile_settings?: CompanyProfileSettings;
+  gallery_items?: CompanyGalleryItem[];
 }
 
 async function requestOwnCompany(

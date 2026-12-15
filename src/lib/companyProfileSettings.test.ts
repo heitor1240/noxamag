@@ -42,4 +42,19 @@ describe('company profile settings', () => {
       primaryColor: '#a64b2a',
     });
   });
+
+  it('adds the gallery to previously saved section orders without reordering them', () => {
+    const savedBeforeGallery = {
+      theme: 'warm',
+      primaryColor: null,
+      accentColor: null,
+      sectionOrder: ['social', 'description', 'businessHours', 'products', 'location', 'contact'],
+      hiddenSections: [],
+    };
+
+    expect(normalizeCompanyProfileSettings(savedBeforeGallery).sectionOrder).toEqual([
+      ...savedBeforeGallery.sectionOrder,
+      'gallery',
+    ]);
+  });
 });
