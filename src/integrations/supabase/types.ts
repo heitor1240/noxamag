@@ -52,6 +52,7 @@ export type Database = {
           longitude: number | null;
           owner_id: string | null;
           plan_type: string;
+          profile_settings: Json;
           rating: number;
           rejection_reason: string | null;
           review_status: string;
@@ -85,6 +86,7 @@ export type Database = {
           longitude?: number | null;
           owner_id?: string | null;
           plan_type?: string;
+          profile_settings?: Json;
           rating?: number;
           rejection_reason?: string | null;
           review_status?: string;
@@ -118,6 +120,7 @@ export type Database = {
           longitude?: number | null;
           owner_id?: string | null;
           plan_type?: string;
+          profile_settings?: Json;
           rating?: number;
           rejection_reason?: string | null;
           review_status?: string;

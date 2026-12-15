@@ -9,6 +9,7 @@ import {
   updateCompanyProductRequestSchema,
 } from '../../api/_lib/productSchemas';
 import { requireAuthenticatedUser } from '../../api/_lib/auth';
+import { DEFAULT_COMPANY_PROFILE_SETTINGS } from '../lib/companyProfileSettings';
 
 describe('company API request schemas', () => {
   it('rejects requests without a bearer token', async () => {
@@ -90,8 +91,24 @@ describe('company API request schemas', () => {
     const result = updateDemoCompanySchema.safeParse({
       business_hours: { monday: { open: '08:00', close: '18:00' } },
     });
-
     expect(result.success).toBe(false);
+  });
+
+  it('accepts profile customization for demo companies and rejects unsafe section settings', () => {
+    expect(
+      updateDemoCompanySchema.safeParse({
+        profile_settings: DEFAULT_COMPANY_PROFILE_SETTINGS,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      updateDemoCompanySchema.safeParse({
+        profile_settings: {
+          ...DEFAULT_COMPANY_PROFILE_SETTINGS,
+          hiddenSections: ['contact'],
+        },
+      }).success,
+    ).toBe(false);
   });
 
   it('accepts the full profile fields available to a premium company', () => {

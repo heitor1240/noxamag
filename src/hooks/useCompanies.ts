@@ -2,6 +2,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Json, Tables } from '@/integrations/supabase/types';
+import {
+  normalizeCompanyProfileSettings,
+  type CompanyProfileSettings,
+} from '@/lib/companyProfileSettings';
 
 export interface DayHours {
   open: string;
@@ -52,6 +56,7 @@ export interface Company {
   created_at: string;
   updated_at: string;
   plan_type: string;
+  profile_settings: CompanyProfileSettings;
   review_status: CompanyReviewStatus;
   rejection_reason: string | null;
   contact_email: string | null;
@@ -69,7 +74,9 @@ export type CompanyInsert = Omit<
   | 'review_status'
   | 'rejection_reason'
   | 'contact_email'
+  | 'profile_settings'
 > & {
+  profile_settings?: CompanyProfileSettings;
   review_status?: CompanyReviewStatus;
   rejection_reason?: string | null;
   contact_email?: string | null;
@@ -92,6 +99,7 @@ const transformCompany = (data: CompanyRow): Company => ({
   review_status: (data.review_status ?? 'approved') as CompanyReviewStatus,
   rejection_reason: data.rejection_reason ?? null,
   contact_email: data.contact_email ?? null,
+  profile_settings: normalizeCompanyProfileSettings(data.profile_settings),
 });
 
 export function useCompanies(includeInactive = false) {

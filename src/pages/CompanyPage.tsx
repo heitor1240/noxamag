@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState, lazy, Suspense, useMemo } from 'react';
+import { useEffect, useState, lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Star, Globe, MapPin, Loader2, Navigation, Share2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,11 @@ import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
 import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
 import { CompanyProductsDisplay } from '@/components/CompanyProductsDisplay';
+import {
+  getCompanyProfileStyle,
+  normalizeCompanyProfileSettings,
+  type ProfileSectionId,
+} from '@/lib/companyProfileSettings';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -204,6 +209,111 @@ const CompanyPage = () => {
   const companySocialLinks = Object.values(company.social_media || {}).filter(
     (url): url is string => Boolean(url),
   );
+  const profileSettings = normalizeCompanyProfileSettings(company.profile_settings);
+  const hasPublicProducts =
+    ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
+    company.is_active &&
+    company.review_status === 'approved';
+  const hasCoordinates = company.latitude != null && company.longitude != null;
+
+  const profileSections: Partial<Record<ProfileSectionId, ReactNode>> = {
+    social:
+      companySocialLinks.length > 0 && (
+        <section className="mb-8" aria-labelledby="company-social-heading">
+          <h2 id="company-social-heading" className="mb-4 text-xl font-semibold text-foreground">
+            Redes sociais
+          </h2>
+          <SocialMediaIcons socialMedia={company.social_media || {}} />
+        </section>
+      ),
+    businessHours:
+      company.business_hours && Object.keys(company.business_hours).length > 0 && (
+        <section className="mb-8" aria-labelledby="company-hours-heading">
+          <h2 id="company-hours-heading" className="mb-4 text-xl font-semibold text-foreground">
+            Horário de funcionamento
+          </h2>
+          <BusinessHoursModal businessHours={company.business_hours} />
+        </section>
+      ),
+    description: company.description?.trim() ? (
+      <section className="mb-8" aria-labelledby="company-description-heading">
+        <h2 id="company-description-heading" className="mb-4 text-xl font-semibold text-foreground">
+          Sobre a empresa
+        </h2>
+        <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+          {company.description}
+        </p>
+      </section>
+    ) : null,
+    products: hasPublicProducts ? <CompanyProductsDisplay companyId={company.id} /> : null,
+    location:
+      hasCoordinates || company.address ? (
+        <section className="mb-8" aria-labelledby="company-location-heading">
+          <h2 id="company-location-heading" className="mb-4 text-xl font-semibold text-foreground">
+            Localização
+          </h2>
+          {company.address && (
+            <p className="mb-4 text-sm text-muted-foreground">{company.address}</p>
+          )}
+          {hasCoordinates && (
+            <Suspense
+              fallback={
+                <div className="flex h-[300px] items-center justify-center rounded-xl bg-muted md:h-[400px]">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+              }
+            >
+              <CompanyMap
+                latitude={company.latitude!}
+                longitude={company.longitude!}
+                companyName={company.title}
+                address={company.address || undefined}
+                onDirectionsClick={handleDirectionsClick}
+              />
+            </Suspense>
+          )}
+          {company.address && (
+            <Button onClick={handleDirectionsClick} variant="outline" className="mt-4">
+              <Navigation className="mr-2 h-5 w-5" />
+              Como chegar
+            </Button>
+          )}
+        </section>
+      ) : null,
+    contact: (
+      <section className="mb-8 flex flex-col gap-4" aria-label="Contato da empresa">
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <Button
+            onClick={handleWhatsAppClick}
+            className="flex-1 bg-green-600 text-white hover:bg-green-700"
+          >
+            <FaWhatsapp className="mr-2 h-5 w-5" />
+            Entrar em contato via WhatsApp
+          </Button>
+          {company.website_url && (
+            <Button onClick={handleWebsiteClick} variant="outline" className="flex-1">
+              <Globe className="mr-2 h-5 w-5" />
+              Visitar site
+            </Button>
+          )}
+        </div>
+        {company.google_review_url && (
+          <Button
+            onClick={handleGoogleReviewClick}
+            variant="outline"
+            className="w-full border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700"
+          >
+            <FaGoogle className="mr-2 h-5 w-5" />
+            Avaliar no Google
+          </Button>
+        )}
+      </section>
+    ),
+  };
+  const visibleProfileSections = profileSettings.sectionOrder
+    .filter((section) => !profileSettings.hiddenSections.includes(section))
+    .map((section) => profileSections[section])
+    .filter((section): section is ReactNode => Boolean(section));
 
   const localBusinessSchema = {
     '@context': 'https://schema.org',
@@ -268,7 +378,7 @@ const CompanyPage = () => {
     mainEntity: { '@id': `${pageUrl}#business` },
   };
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" style={getCompanyProfileStyle(profileSettings)}>
       <Helmet>
         <html lang="pt-BR" />
         <title>{pageTitle}</title>
@@ -412,7 +522,6 @@ const CompanyPage = () => {
                 </span>
                 <span className="text-muted-foreground">/ 5.0</span>
               </div>
-              <SocialMediaIcons socialMedia={company.social_media || {}} />
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="outline">{company.segment}</Badge>
@@ -428,83 +537,7 @@ const CompanyPage = () => {
             </div>
           </div>
 
-          {/* Business Hours */}
-          {company.business_hours && Object.keys(company.business_hours).length > 0 && (
-            <div className="mb-8">
-              <BusinessHoursModal businessHours={company.business_hours} />
-            </div>
-          )}
-
-          {/* Description */}
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold text-foreground mb-4">Sobre a empresa</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
-              {company.description}
-            </p>
-          </div>
-
-          {['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
-            company.is_active &&
-            company.review_status === 'approved' && (
-              <CompanyProductsDisplay companyId={company.id} />
-            )}
-
-          {/* Interactive Map */}
-          {company.latitude && company.longitude && (
-            <div className="mb-8">
-              <h2 className="text-xl font-semibold text-foreground mb-4">Localização</h2>
-              <Suspense
-                fallback={
-                  <div className="h-[300px] md:h-[400px] rounded-xl bg-muted animate-pulse flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                  </div>
-                }
-              >
-                <CompanyMap
-                  latitude={company.latitude}
-                  longitude={company.longitude}
-                  companyName={company.title}
-                  address={company.address || undefined}
-                  onDirectionsClick={handleDirectionsClick}
-                />
-              </Suspense>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                onClick={handleWhatsAppClick}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-              >
-                <FaWhatsapp className="h-5 w-5 mr-2" />
-                Entrar em contato via WhatsApp
-              </Button>
-              {company.website_url && (
-                <Button onClick={handleWebsiteClick} variant="outline" className="flex-1">
-                  <Globe className="h-5 w-5 mr-2" />
-                  Visitar site
-                </Button>
-              )}
-            </div>
-            {company.google_review_url && (
-              <Button
-                onClick={handleGoogleReviewClick}
-                variant="outline"
-                className="w-full border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700"
-              >
-                <FaGoogle className="h-5 w-5 mr-2" />
-                Avaliar no Google
-              </Button>
-            )}
-            {company.address && (
-              <Button onClick={handleDirectionsClick} variant="outline" className="w-full">
-                <Navigation className="h-5 w-5 mr-2" />
-                Como Chegar
-              </Button>
-            )}
-          </div>
+          {visibleProfileSections}
         </div>
       </main>
 

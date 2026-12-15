@@ -5,31 +5,30 @@ export async function getCompanyForUser(
   supabase: SupabaseClient<Database>,
   user: User,
 ): Promise<Tables<'companies'> | null> {
-  const { data: ownedCompany, error: ownedCompanyError } = await supabase
-    .from('companies')
-    .select('*')
-    .eq('owner_id', user.id)
-    .maybeSingle();
+  const [ownedResult, accessResult] = await Promise.all([
+    supabase.from('companies').select('*').eq('owner_id', user.id).maybeSingle(),
+    user.email
+      ? supabase
+          .from('company_access')
+          .select('company_id')
+          .eq('email', user.email.toLowerCase())
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
 
-  if (ownedCompanyError) throw ownedCompanyError;
-  if (ownedCompany) return ownedCompany;
-  if (!user.email) return null;
+  if (ownedResult.error) throw ownedResult.error;
+  if (accessResult.error) throw accessResult.error;
 
-  const { data: access, error: accessError } = await supabase
-    .from('company_access')
-    .select('company_id')
-    .eq('email', user.email.toLowerCase())
-    .maybeSingle();
+  if (accessResult.data) {
+    const { data: assignedCompany, error: assignedCompanyError } = await supabase
+      .from('companies')
+      .select('*')
+      .eq('id', accessResult.data.company_id)
+      .maybeSingle();
 
-  if (accessError) throw accessError;
-  if (!access) return null;
+    if (assignedCompanyError) throw assignedCompanyError;
+    if (assignedCompany) return assignedCompany;
+  }
 
-  const { data: company, error: companyError } = await supabase
-    .from('companies')
-    .select('*')
-    .eq('id', access.company_id)
-    .maybeSingle();
-
-  if (companyError) throw companyError;
-  return company;
+  return ownedResult.data;
 }

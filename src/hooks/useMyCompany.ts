@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
 import type { BusinessHours, SocialMedia } from '@/hooks/useCompanies';
+import type { CompanyProfileSettings } from '@/lib/companyProfileSettings';
 import { toast } from 'sonner';
 
 export interface DemoCompanyInput {
@@ -42,6 +43,7 @@ export interface MyCompanyUpdate {
   image_url?: string;
   description?: string;
   social_media?: SocialMedia | null;
+  profile_settings?: CompanyProfileSettings;
 }
 
 async function requestOwnCompany(
@@ -62,6 +64,13 @@ async function requestOwnCompany(
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
+
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(
+      'A API /api/companies/me não retornou JSON. No desenvolvimento local, execute "npm run dev:vercel" em vez de "npm run dev".',
+    );
+  }
+
   const result = (await response.json()) as OwnCompanyResponse;
 
   if (!response.ok) {

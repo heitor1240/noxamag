@@ -27,6 +27,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useUpdateMyCompany } from '@/hooks/useMyCompany';
 import { PremiumCompanyEditor } from '@/components/dashboard/PremiumCompanyEditor';
 import { CompanyProductsManager } from '@/components/dashboard/CompanyProductsManager';
+import { CompanyProfileCustomizer } from '@/components/dashboard/CompanyProfileCustomizer';
 import { getUpgradeUrl } from '@/config/demo';
 import { generateCompanyUrl } from '@/lib/slugify';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
@@ -62,7 +63,14 @@ const LOCKED_FEATURES = [
 export default function PainelEmpresa() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const { data: company, isLoading } = useMyCompany();
+  const {
+    data: company,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useMyCompany();
   const updateCompany = useUpdateMyCompany();
 
   const [title, setTitle] = useState('');
@@ -108,8 +116,25 @@ export default function PainelEmpresa() {
   };
 
   useEffect(() => {
-    if (!isLoading && !company) navigate('/cadastro', { replace: true });
-  }, [isLoading, company, navigate]);
+    if (!isLoading && !isError && !company) navigate('/cadastro', { replace: true });
+  }, [isLoading, isError, company, navigate]);
+
+  if (isError) {
+    return (
+      <div
+        className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4 text-center"
+        role="alert"
+      >
+        <p className="text-foreground">Não foi possível carregar o acesso da empresa.</p>
+        <p className="text-sm text-muted-foreground">
+          {error instanceof Error ? error.message : 'Tente novamente em instantes.'}
+        </p>
+        <Button onClick={() => void refetch()} disabled={isFetching}>
+          {isFetching ? 'Tentando novamente...' : 'Tentar novamente'}
+        </Button>
+      </div>
+    );
+  }
 
   if (isLoading || !company) {
     return (
@@ -384,6 +409,12 @@ export default function PainelEmpresa() {
             </Button>
           </form>
         </section>
+
+        <CompanyProfileCustomizer
+          company={company}
+          isSaving={updateCompany.isPending}
+          onSave={(profile_settings) => updateCompany.mutate({ profile_settings })}
+        />
 
         {isPremium && (
           <PremiumCompanyEditor

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { companyProfileSettingsSchema } from '../../src/lib/companyProfileSettings.js';
 
 const httpsUrl = z
   .string()
@@ -51,6 +52,7 @@ const baseCompanyUpdateFields = {
   google_review_url: optionalUrl,
   image_url: optionalUrl,
   description: optionalText(5000),
+  profile_settings: companyProfileSettingsSchema,
 };
 
 export const createDemoCompanySchema = z
