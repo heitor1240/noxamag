@@ -1,5 +1,6 @@
 import { metric } from '@vercel/functions';
 import type { TablesInsert, TablesUpdate } from '../../../src/integrations/supabase/types.js';
+import { getCompanyForUser } from '../../_lib/companyAccess.js';
 import {
   ApiError,
   requireAuthenticatedUser,
@@ -29,13 +30,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
 
     const { supabase, user } = await requireAuthenticatedUser(req);
-    const { data: company, error: companyError } = await supabase
-      .from('companies')
-      .select('id, plan_type')
-      .eq('owner_id', user.id)
-      .maybeSingle();
-
-    if (companyError) throw companyError;
+    const company = await getCompanyForUser(supabase, user);
     if (!company) throw new ApiError('Empresa não encontrada.', 404);
     if (!PAID_PLANS.includes(company.plan_type)) {
       throw new ApiError('O catálogo de produtos está disponível nos planos Premium.', 403);

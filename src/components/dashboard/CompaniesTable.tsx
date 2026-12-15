@@ -37,7 +37,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Pencil, Trash2, Plus, Loader2, GripVertical, Search, Star, Crown } from 'lucide-react';
+import {
+  Pencil,
+  Trash2,
+  Plus,
+  Loader2,
+  GripVertical,
+  Search,
+  Star,
+  Crown,
+  Mail,
+} from 'lucide-react';
 import {
   Company,
   CompanyInsert,
@@ -53,10 +63,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { ProfileQualityBadge } from './ProfileQualityBadge';
 import { sendCompanyReviewEmail } from '@/lib/companyReviewEmails';
+import { CompanyAccessDialog } from './CompanyAccessDialog';
 
 interface SortableRowProps {
   company: Company;
   onEdit: (company: Company) => void;
+  onManageAccess: (company: Company) => void;
   onDelete: (company: Company) => void;
   onToggleActive: (company: Company) => void;
   onPromoteToPremium: (company: Company) => Promise<void> | void;
@@ -67,6 +79,7 @@ interface SortableRowProps {
 function SortableRow({
   company,
   onEdit,
+  onManageAccess,
   onDelete,
   onToggleActive,
   onPromoteToPremium,
@@ -156,6 +169,15 @@ function SortableRow({
               Remover Premium
             </Button>
           )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onManageAccess(company)}
+            aria-label={`Gerenciar acesso de ${company.title}`}
+            title="Acesso do cliente"
+          >
+            <Mail className="h-4 w-4" />
+          </Button>
           <Button variant="ghost" size="icon" onClick={() => onEdit(company)}>
             <Pencil className="h-4 w-4" />
           </Button>
@@ -183,6 +205,7 @@ export function CompaniesTable() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
+  const [companyForAccess, setCompanyForAccess] = useState<Company | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -554,6 +577,7 @@ export function CompaniesTable() {
                       key={company.id}
                       company={company}
                       onEdit={handleEdit}
+                      onManageAccess={setCompanyForAccess}
                       onDelete={handleDeleteClick}
                       onToggleActive={handleToggleActive}
                       onPromoteToPremium={handlePromoteToPremium}
@@ -575,6 +599,14 @@ export function CompaniesTable() {
         company={editingCompany}
         onSubmit={handleFormSubmit}
         isLoading={createCompany.isPending || updateCompany.isPending}
+      />
+
+      <CompanyAccessDialog
+        company={companyForAccess}
+        open={companyForAccess !== null}
+        onOpenChange={(open) => {
+          if (!open) setCompanyForAccess(null);
+        }}
       />
 
       {/* Delete Confirmation Dialog */}

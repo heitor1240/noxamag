@@ -1,5 +1,7 @@
+import { metric } from '@vercel/functions';
 import type { TablesInsert, TablesUpdate } from '../../src/integrations/supabase/types.js';
 import { slugify } from '../../src/lib/slugify.js';
+import { getCompanyForUser } from '../_lib/companyAccess.js';
 import {
   ApiError,
   requireAuthenticatedUser,
@@ -14,9 +16,15 @@ import {
 } from '../_lib/companySchemas.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
+  const method = ['GET', 'POST', 'PATCH'].includes(req.method || '') ? req.method! : 'other';
+  const startedAt = performance.now();
+  let outcome: 'success' | 'failure' = 'failure';
+
   if (!['GET', 'POST', 'PATCH'].includes(req.method || '')) {
     res.setHeader('Allow', 'GET, POST, PATCH');
     res.status(405).json({ error: 'Método não permitido.' });
+    metric('company.requests', 1, { method, outcome });
+    metric('company.duration_ms', performance.now() - startedAt, { method });
     return;
   }
 
@@ -24,14 +32,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const { supabase, user } = await requireAuthenticatedUser(req);
 
     if (req.method === 'GET') {
-      const { data, error } = await supabase
-        .from('companies')
-        .select('*')
-        .eq('owner_id', user.id)
-        .maybeSingle();
-
-      if (error) throw error;
-      res.status(200).json({ company: data });
+      const company = await getCompanyForUser(supabase, user);
+      outcome = 'success';
+      res.status(200).json({ company });
       return;
     }
 
@@ -41,13 +44,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         throw new ApiError('Os dados enviados para o cadastro são inválidos.', 400);
       }
 
-      const { data: existingCompany, error: existingCompanyError } = await supabase
-        .from('companies')
-        .select('id')
-        .eq('owner_id', user.id)
-        .maybeSingle();
-
-      if (existingCompanyError) throw existingCompanyError;
+      const existingCompany = await getCompanyForUser(supabase, user);
       if (existingCompany) {
         throw new ApiError('Esta conta já possui uma empresa cadastrada.', 409);
       }
@@ -99,17 +96,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       }
       if (error) throw error;
 
+      outcome = 'success';
       res.status(201).json({ company: data });
       return;
     }
 
-    const { data: company, error: companyError } = await supabase
-      .from('companies')
-      .select('plan_type')
-      .eq('owner_id', user.id)
-      .maybeSingle();
-
-    if (companyError) throw companyError;
+    const company = await getCompanyForUser(supabase, user);
     if (!company) throw new ApiError('Empresa não encontrada.', 404);
 
     const isPremium = ['premium', 'pro', 'enterprise'].includes(company.plan_type);
@@ -127,15 +119,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const { data, error } = await supabase
       .from('companies')
       .update(updates)
-      .eq('owner_id', user.id)
+      .eq('id', company.id)
       .select()
       .maybeSingle();
 
     if (error) throw error;
     if (!data) throw new ApiError('Empresa não encontrada.', 404);
 
+    outcome = 'success';
     res.status(200).json({ company: data });
   } catch (error) {
     sendApiError(res, error);
+  } finally {
+    metric('company.requests', 1, { method, outcome });
+    metric('company.duration_ms', performance.now() - startedAt, { method });
   }
 }

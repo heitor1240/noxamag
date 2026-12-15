@@ -134,6 +134,32 @@ export type Database = {
         };
         Relationships: [];
       };
+      company_access: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          email: string;
+        };
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          email: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          email?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'company_access_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: true;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       company_products: {
         Row: {
           company_id: string;
