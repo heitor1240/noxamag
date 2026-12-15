@@ -26,4 +26,20 @@ describe('company profile settings', () => {
       }),
     ).toEqual(DEFAULT_COMPANY_PROFILE_SETTINGS);
   });
+
+  it('adds the default hero layout to previously saved settings', () => {
+    const savedBeforeLayoutOption = {
+      theme: 'warm',
+      primaryColor: '#a64b2a',
+      accentColor: null,
+      sectionOrder: [...DEFAULT_COMPANY_PROFILE_SETTINGS.sectionOrder],
+      hiddenSections: ['social'],
+    };
+
+    expect(normalizeCompanyProfileSettings(savedBeforeLayoutOption)).toMatchObject({
+      heroLayout: 'cover',
+      theme: 'warm',
+      primaryColor: '#a64b2a',
+    });
+  });
 });

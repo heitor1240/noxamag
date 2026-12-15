@@ -15,6 +15,7 @@ import {
   COMPANY_PROFILE_THEMES,
   COMPANY_PROFILE_THEME_IDS,
   DEFAULT_COMPANY_PROFILE_SETTINGS,
+  PROFILE_PRESENTATION_PRESETS,
   PROFILE_SECTION_IDS,
   PROFILE_SECTION_LABELS,
   getCompanyProfileStyle,
@@ -75,6 +76,15 @@ export function CompanyProfileCustomizer({
   );
   const themePreset = COMPANY_PROFILE_THEMES[settings.theme];
   const previewStyle = getCompanyProfileStyle(settings);
+  const applyPresentationPreset = (preset: (typeof PROFILE_PRESENTATION_PRESETS)[string]) => {
+    setSettings((current) => ({
+      ...current,
+      heroLayout: preset.heroLayout,
+      theme: preset.theme,
+      primaryColor: preset.primaryColor,
+      accentColor: preset.accentColor,
+    }));
+  };
 
   return (
     <section className="space-y-6 rounded-2xl border border-border p-6">
@@ -88,6 +98,79 @@ export function CompanyProfileCustomizer({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
+          <div className="space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold">Estilos prontos</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Escolha uma direção visual e depois personalize cores e conteúdo.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {Object.entries(PROFILE_PRESENTATION_PRESETS).map(([id, preset]) => {
+                const isActive =
+                  settings.heroLayout === preset.heroLayout &&
+                  settings.theme === preset.theme &&
+                  settings.primaryColor === preset.primaryColor &&
+                  settings.accentColor === preset.accentColor;
+                const presetStyle = getCompanyProfileStyle({
+                  ...DEFAULT_COMPANY_PROFILE_SETTINGS,
+                  ...preset,
+                });
+
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => applyPresentationPreset(preset)}
+                    className={`rounded-xl border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      isActive
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <div
+                      className="mb-2 overflow-hidden rounded-lg border border-border bg-background"
+                      style={presetStyle}
+                    >
+                      {preset.heroLayout === 'editorial' ? (
+                        <div className="grid h-16 grid-cols-2">
+                          <div className="bg-primary/20" />
+                          <div className="flex flex-col justify-center gap-1 p-2">
+                            <span className="h-1.5 w-10 rounded-full bg-primary" />
+                            <span className="h-1 w-14 rounded-full bg-muted-foreground/30" />
+                            <span className="h-1 w-8 rounded-full bg-muted-foreground/30" />
+                          </div>
+                        </div>
+                      ) : preset.heroLayout === 'compact' ? (
+                        <div className="flex h-16">
+                          <div className="w-1/3 bg-primary/20" />
+                          <div className="flex flex-1 flex-col justify-center gap-1 p-2">
+                            <span className="h-1.5 w-12 rounded-full bg-primary" />
+                            <span className="h-1 w-16 rounded-full bg-muted-foreground/30" />
+                            <span className="h-1 w-8 rounded-full bg-muted-foreground/30" />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative flex h-16 items-end bg-muted p-2">
+                          <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-black/70" />
+                          <div className="relative flex w-full flex-col gap-1">
+                            <span className="h-1.5 w-12 rounded-full bg-primary" />
+                            <span className="h-1 w-16 rounded-full bg-white/70" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <span className="block text-xs font-semibold">{preset.label}</span>
+                    <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">
+                      {preset.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="profile-theme">Tema do perfil</Label>
             <Select
@@ -260,24 +343,68 @@ export function CompanyProfileCustomizer({
               }`}
               style={previewStyle}
             >
-              <div className="bg-card p-4">
-                <Badge className="mb-2">{company.segment}</Badge>
-                <h4 className="text-lg font-bold">{company.title}</h4>
-                <p className="text-sm text-muted-foreground">{company.subtitle || company.city}</p>
-                <span className="mt-2 inline-flex rounded-full bg-accent px-2 py-1 text-xs text-accent-foreground">
-                  Destaque do perfil
-                </span>
-                <button
-                  type="button"
-                  className="mt-4 w-full rounded-md px-3 py-2 text-sm font-semibold"
-                  style={{
-                    backgroundColor: 'hsl(var(--primary))',
-                    color: 'hsl(var(--primary-foreground))',
-                  }}
-                >
-                  Entrar em contato
-                </button>
-              </div>
+              {settings.heroLayout === 'editorial' ? (
+                <div className="grid grid-cols-2 bg-card">
+                  <div className="min-h-36 bg-primary/15" />
+                  <div className="flex flex-col justify-center p-3">
+                    <Badge className="mb-2 w-fit">{company.segment}</Badge>
+                    <h4 className="text-sm font-bold">{company.title}</h4>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {company.subtitle || company.city}
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-3 rounded-md px-2 py-1.5 text-xs font-semibold"
+                      style={{
+                        backgroundColor: 'hsl(var(--primary))',
+                        color: 'hsl(var(--primary-foreground))',
+                      }}
+                    >
+                      Entrar em contato
+                    </button>
+                  </div>
+                </div>
+              ) : settings.heroLayout === 'compact' ? (
+                <div className="flex bg-card">
+                  <div className="w-1/3 shrink-0 bg-primary/15" />
+                  <div className="flex flex-col justify-center p-3">
+                    <Badge className="mb-2 w-fit">{company.segment}</Badge>
+                    <h4 className="text-sm font-bold">{company.title}</h4>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {company.subtitle || company.city}
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-3 rounded-md px-2 py-1.5 text-xs font-semibold"
+                      style={{
+                        backgroundColor: 'hsl(var(--primary))',
+                        color: 'hsl(var(--primary-foreground))',
+                      }}
+                    >
+                      Entrar em contato
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="relative flex min-h-40 flex-col justify-end bg-muted p-4">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/40 to-black/70" />
+                  <div className="relative text-white">
+                    <Badge className="mb-2">{company.segment}</Badge>
+                    <h4 className="text-lg font-bold">{company.title}</h4>
+                    <p className="text-sm text-white/80">{company.subtitle || company.city}</p>
+                    <button
+                      type="button"
+                      className="mt-3 rounded-md px-3 py-2 text-xs font-semibold"
+                      style={{
+                        backgroundColor: 'hsl(var(--primary))',
+                        color: 'hsl(var(--primary-foreground))',
+                      }}
+                    >
+                      Entrar em contato
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="space-y-2 p-4">
                 {visibleSections.map((section) => (
                   <div

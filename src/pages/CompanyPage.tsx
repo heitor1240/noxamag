@@ -215,6 +215,25 @@ const CompanyPage = () => {
     company.is_active &&
     company.review_status === 'approved';
   const hasCoordinates = company.latitude != null && company.longitude != null;
+  const profileBadges = (
+    <div className="flex flex-wrap gap-2">
+      <Badge className="bg-primary/90 text-primary-foreground">{company.segment}</Badge>
+      {visibleSubcategories.map((sub) => (
+        <Badge
+          key={sub}
+          variant="outline"
+          className="border-white/30 bg-black/30 text-white"
+        >
+          {sub}
+        </Badge>
+      ))}
+      {hiddenCount > 0 && (
+        <Badge variant="outline" className="border-white/30 bg-black/30 text-white">
+          +{hiddenCount}
+        </Badge>
+      )}
+    </div>
+  );
 
   const profileSections: Partial<Record<ProfileSectionId, ReactNode>> = {
     social:
@@ -447,36 +466,59 @@ const CompanyPage = () => {
 
       <main className="container mx-auto px-4 pb-12">
         <div className="max-w-4xl mx-auto">
-          {/* Hero Image */}
-          <div className="relative h-[300px] md:h-[400px] rounded-xl overflow-hidden mb-8">
-            <img
-              src={company.image_url}
-              alt={company.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6">
-              <div className="flex flex-wrap gap-2 mb-3">
-                <Badge className="bg-primary/90 text-primary-foreground">{company.segment}</Badge>
-                {visibleSubcategories.map((sub) => (
-                  <Badge
-                    key={sub}
-                    variant="outline"
-                    className="bg-black/30 text-white border-white/30"
-                  >
-                    {sub}
-                  </Badge>
-                ))}
-                {hiddenCount > 0 && (
-                  <Badge variant="outline" className="bg-black/30 text-white border-white/30">
-                    +{hiddenCount}
-                  </Badge>
-                )}
+          {profileSettings.heroLayout === 'editorial' ? (
+            <section className="mb-8 grid overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[1.1fr_0.9fr]">
+              <div className="relative min-h-[240px] md:min-h-[400px]">
+                <img
+                  src={company.image_url}
+                  alt={company.title}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{company.title}</h1>
-              <p className="text-white/90">{company.subtitle}</p>
+              <div className="flex flex-col justify-center p-6 md:p-10">
+                <div className="mb-4">{profileBadges}</div>
+                <h1 className="mb-2 text-3xl font-bold text-foreground md:text-5xl">
+                  {company.title}
+                </h1>
+                <p className="text-lg text-muted-foreground">{company.subtitle}</p>
+                <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4 text-primary" />
+                  {mainCity}
+                </div>
+              </div>
+            </section>
+          ) : profileSettings.heroLayout === 'compact' ? (
+            <section className="mb-8 grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-[220px_1fr]">
+              <div className="relative h-[190px] sm:h-full sm:min-h-[220px]">
+                <img
+                  src={company.image_url}
+                  alt={company.title}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex flex-col justify-center p-5 md:p-7">
+                <div className="mb-3">{profileBadges}</div>
+                <h1 className="mb-1 text-2xl font-bold text-foreground md:text-3xl">
+                  {company.title}
+                </h1>
+                <p className="text-sm text-muted-foreground">{company.subtitle}</p>
+              </div>
+            </section>
+          ) : (
+            <div className="relative mb-8 h-[300px] overflow-hidden rounded-xl md:h-[400px]">
+              <img
+                src={company.image_url}
+                alt={company.title}
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6">
+                <div className="mb-3">{profileBadges}</div>
+                <h1 className="mb-2 text-3xl font-bold text-white md:text-4xl">{company.title}</h1>
+                <p className="text-white/90">{company.subtitle}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Info Section */}
           <div className="grid md:grid-cols-3 gap-6 mb-8">

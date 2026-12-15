@@ -13,11 +13,14 @@ export const PROFILE_SECTION_IDS = [
 export type ProfileSectionId = (typeof PROFILE_SECTION_IDS)[number];
 export const COMPANY_PROFILE_THEME_IDS = ['site', 'light', 'warm', 'dark'] as const;
 export type CompanyProfileTheme = (typeof COMPANY_PROFILE_THEME_IDS)[number];
+export const PROFILE_HERO_LAYOUT_IDS = ['cover', 'editorial', 'compact'] as const;
+export type ProfileHeroLayout = (typeof PROFILE_HERO_LAYOUT_IDS)[number];
 
 const profileSectionSchema = z.enum(PROFILE_SECTION_IDS);
 
 export const companyProfileSettingsSchema = z
   .object({
+    heroLayout: z.enum(PROFILE_HERO_LAYOUT_IDS).default('cover'),
     theme: z.enum(COMPANY_PROFILE_THEME_IDS),
     primaryColor: z
       .string()
@@ -42,6 +45,7 @@ export const companyProfileSettingsSchema = z
 export type CompanyProfileSettings = z.infer<typeof companyProfileSettingsSchema>;
 
 export const DEFAULT_COMPANY_PROFILE_SETTINGS: CompanyProfileSettings = {
+  heroLayout: 'cover',
   theme: 'site',
   primaryColor: null,
   accentColor: null,
@@ -56,6 +60,42 @@ export const PROFILE_SECTION_LABELS: Record<ProfileSectionId, string> = {
   products: 'Produtos',
   location: 'Localização',
   contact: 'Contato',
+};
+
+interface PresentationPreset {
+  label: string;
+  description: string;
+  heroLayout: ProfileHeroLayout;
+  theme: CompanyProfileTheme;
+  primaryColor: string;
+  accentColor: string;
+}
+
+export const PROFILE_PRESENTATION_PRESETS: Record<string, PresentationPreset> = {
+  immersive: {
+    label: 'Impacto',
+    description: 'Foto em destaque e uma capa marcante.',
+    heroLayout: 'cover',
+    theme: 'dark',
+    primaryColor: '#eab308',
+    accentColor: '#34343a',
+  },
+  editorial: {
+    label: 'Editorial',
+    description: 'Visual elegante com texto ao lado da foto.',
+    heroLayout: 'editorial',
+    theme: 'light',
+    primaryColor: '#315b4b',
+    accentColor: '#e5efe9',
+  },
+  compact: {
+    label: 'Essencial',
+    description: 'Apresentação compacta que prioriza as informações.',
+    heroLayout: 'compact',
+    theme: 'warm',
+    primaryColor: '#a64b2a',
+    accentColor: '#f2dfd5',
+  },
 };
 
 interface ProfileStyle extends CSSProperties {

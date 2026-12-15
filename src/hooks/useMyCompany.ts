@@ -129,6 +129,9 @@ export function useUpdateMyCompany() {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
       toast.success('Dados atualizados!');
     },
-    onError: () => toast.error('Erro ao atualizar os dados'),
+    onError: (error: unknown) => {
+      const message = error instanceof Error ? error.message : 'Erro ao atualizar os dados.';
+      toast.error(message);
+    },
   });
 }
