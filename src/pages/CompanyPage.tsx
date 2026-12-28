@@ -25,6 +25,8 @@ import { FaWhatsapp, FaGoogle } from 'react-icons/fa';
 import { BusinessHoursModal } from '@/components/BusinessHoursModal';
 import { SocialMediaIcons } from '@/components/SocialMediaIcons';
 import { CompanyProductsDisplay } from '@/components/CompanyProductsDisplay';
+import { CompanyFaqSection } from '@/components/CompanyFaqSection';
+import { usePublicCompanyFaqs } from '@/hooks/useCompanyFaqs';
 import {
   getCompanyGalleryVideoEmbedUrl,
   getCompanyGalleryVideoThumbnailUrl,
@@ -217,6 +219,16 @@ const CompanyPage = () => {
 
   // Use the optimized useCompany hook that fetches by slug
   const { data: company, isLoading } = useCompany(slug);
+  const isIndexableCompany = Boolean(
+    company &&
+      company.is_active &&
+      company.review_status === 'approved' &&
+      company.plan_type !== 'demo',
+  );
+  const { data: companyFaqs = [] } = usePublicCompanyFaqs(
+    company?.id ?? '',
+    isIndexableCompany,
+  );
 
   useEffect(() => {
     if (company) {
@@ -545,7 +557,11 @@ const CompanyPage = () => {
         <meta name="description" content={pageDescription} />
         <meta
           name="robots"
-          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+          content={
+            isIndexableCompany
+              ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+              : 'noindex, nofollow'
+          }
         />
         <meta name="geo.region" content="BR" />
         <meta name="geo.placename" content={cityName} />
@@ -584,6 +600,19 @@ const CompanyPage = () => {
         <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(webPageSchema)}</script>
+        {companyFaqs.length > 0 && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: companyFaqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+              })),
+            })}
+          </script>
+        )}
       </Helmet>
 
       {/* Header */}
@@ -721,6 +750,10 @@ const CompanyPage = () => {
           </div>
 
           {visibleProfileSections}
+
+          {isIndexableCompany && (
+            <CompanyFaqSection companyId={company.id} companyName={company.title} />
+          )}
         </div>
       </main>
 

@@ -1,0 +1,17 @@
+# NoxaMag
+
+> Guia de empresas e serviços locais. Cada empresa publicada tem um perfil
+> próprio com categoria, cidade, serviços, produtos, perguntas frequentes
+> respondidas pela própria empresa e contato direto pelo WhatsApp.
+
+## Como o conteúdo é organizado
+
+- Página inicial: https://www.noxamag.com/
+- Empresas por categoria e cidade: https://www.noxamag.com/categoria/{categoria}/{cidade}
+- Perfil da empresa: https://www.noxamag.com/{slug-da-empresa}
+- Mapa completo de páginas publicadas: https://www.noxamag.com/sitemap.xml
+
+Somente empresas ativas e aprovadas aparecem nas páginas públicas.
+As informações de cada perfil (descrição, serviços, área de atendimento
+e perguntas frequentes) são cadastradas e mantidas pela própria empresa
+no painel dela.

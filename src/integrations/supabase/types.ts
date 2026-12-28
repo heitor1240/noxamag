@@ -166,6 +166,47 @@ export type Database = {
           },
         ];
       };
+      company_faqs: {
+        Row: {
+          answer: string;
+          company_id: string;
+          created_at: string;
+          display_order: number;
+          id: string;
+          is_active: boolean;
+          question: string;
+          updated_at: string;
+        };
+        Insert: {
+          answer: string;
+          company_id: string;
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          question: string;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: string;
+          company_id?: string;
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          question?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'company_faqs_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       company_products: {
         Row: {
           company_id: string;

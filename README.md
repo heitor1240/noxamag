@@ -43,6 +43,14 @@ A plataforma foi pensada para separar bem as responsabilidades:
 - Cadastro de produtos com nome, descrição, preço e foto
 - Catálogo público apenas com os produtos marcados para exibição em perfis publicados
 
+### Perguntas frequentes e busca por IA
+
+- A empresa cadastra, edita, ordena e oculta as próprias perguntas frequentes no painel
+- As perguntas aparecem no perfil público e nos dados estruturados (`FAQPage`)
+- Home, páginas de categoria/cidade e perfis são renderizados no servidor, com título, descrição, canonical e dados estruturados (`LocalBusiness`) lidos do banco
+- Somente empresas ativas, aprovadas e fora do plano demo são indexáveis; categoria sem empresa responde como não encontrada
+- `robots.txt`, `sitemap.xml` e `llms.txt` orientam buscadores e assistentes de IA com busca
+
 ### Conta e segurança
 
 - Login, cadastro, OAuth e recuperação de senha com Supabase Auth
@@ -57,11 +65,13 @@ A plataforma foi pensada para separar bem as responsabilidades:
 ```mermaid
 flowchart LR
     USUARIO["Usuário / Empresa"] --> FRONT["Front-end<br/>React + TypeScript + Vite"]
+    ROBO["Buscador / IA com busca"] --> PUBLICA["Páginas públicas no servidor<br/>api/public-page"]
     FRONT --> AUTH["Supabase Auth<br/>login, OAuth e recuperação de senha"]
     FRONT --> API["API serverless<br/>api/companies/me"]
     API --> RLS["Validação de token<br/>+ políticas RLS"]
     RLS --> BANCO["Supabase<br/>banco de dados"]
     FRONT --> BANCO
+    PUBLICA --> BANCO
 ```
 
 | Camada | Tecnologias | Responsabilidade |
@@ -69,6 +79,7 @@ flowchart LR
 | **Front-end** | React, TypeScript, Vite, Tailwind CSS | Interface da plataforma, perfis públicos, painel da empresa e catálogo de produtos. |
 | **Autenticação** | Supabase Auth | Login, cadastro, OAuth e recuperação de senha. |
 | **API** | Funções serverless na Vercel | Operações privadas de cadastro e edição da empresa, com validação de token no servidor. |
+| **Páginas públicas** | Função serverless + rewrites na Vercel | HTML inicial da home, categorias e perfis com conteúdo real do banco, para pessoas, buscadores e IAs lerem o mesmo texto. |
 | **Banco de dados** | Supabase + políticas RLS | Persistência dos dados e controle de acesso por usuário. |
 | **Deploy** | Vercel | Publicação do front-end e das funções da API. |
 
@@ -142,9 +153,12 @@ Execute na raiz do projeto para testar localmente as funções serverless junto 
 - As operações privadas de cadastro e edição da empresa passam por `api/companies/me`, que valida o token do Supabase no servidor e aplica as políticas RLS usando o token do próprio usuário.
 - A API não recebe senhas nem usa a chave `service_role`.
 - A aprovação e a ativação continuam controlando a publicação do perfil.
+- As páginas públicas são renderizadas por `api/public-page`, que lê empresas ativas e aprovadas (fora do plano demo) com a chave pública e injeta o conteúdo no shell da SPA. As variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` precisam estar configuradas na Vercel.
+- As perguntas frequentes vivem na tabela `company_faqs`, são editadas no painel da empresa via `api/companies/me/faqs` e apenas lidas pelo perfil público. A migração precisa ser aplicada no Supabase antes do deploy desta funcionalidade.
 - Migrations relacionadas:
   - `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql`
   - `supabase/migrations/20261118160500_company_products.sql`
+  - `supabase/migrations/20261228120000_company_faqs.sql`
 
 ---
 
