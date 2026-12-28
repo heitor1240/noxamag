@@ -1,11 +1,40 @@
-# Pixel Pulse Magazine
+# Noxamag
 
-## API e autenticação
+Plataforma web para cadastro e divulgação de empresas, com perfis públicos, painel de gestão e catálogo de produtos.
 
-O login, cadastro, OAuth e recuperação de senha continuam no Supabase Auth. As operações privadas de cadastro e edição da empresa passam por `api/companies/me`, que valida o token do Supabase no servidor e aplica as políticas RLS usando o token do próprio usuário. A API não recebe senhas nem usa a chave `service_role`.
+O projeto está em desenvolvimento. Também trabalho em uma versão mobile em React Native.
 
-Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nas variáveis de ambiente do projeto na Vercel. Para desenvolvimento local com as funções, use `npx vercel dev` na raiz do projeto; `npm run dev` inicia somente o Vite.
+## O que a plataforma faz
 
-Empresas nos planos `premium`, `pro` ou `enterprise` podem editar o perfil completo no painel, mesmo enquanto aguardam aprovação; a aprovação e a ativação continuam controlando a publicação do perfil. Ao implantar as mudanças desse acesso, aplique também a migration `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql` no Supabase.
+- Cadastro de empresas com perfil público após aprovação
+- Painel para a empresa editar suas informações
+- Planos premium, pro e enterprise, com edição completa do perfil enquanto aguarda aprovação
+- Cadastro de produtos com nome, descrição, preço e foto
+- Catálogo público apenas com os produtos marcados para exibição em perfis publicados
+- Login, cadastro, OAuth e recuperação de senha
 
-Empresas Premium, Pro e Enterprise podem cadastrar produtos sem limite de quantidade. Cada item pode ter nome, descrição, preço e foto; somente produtos marcados para exibição em perfis publicados aparecem publicamente. Aplique também a migration `supabase/migrations/20261118160500_company_products.sql` antes de liberar o catálogo.
+## Tecnologias
+
+- React e TypeScript, com Vite
+- Tailwind CSS
+- Supabase (autenticação, banco de dados e políticas RLS)
+- Funções serverless na Vercel para as operações privadas da empresa
+
+## Como rodar localmente
+
+1. Instale as dependências com `npm install`.
+2. Configure as variáveis de ambiente a partir do `.env.example`, incluindo `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
+3. Para rodar só o front-end, use `npm run dev`.
+4. Para rodar também as funções da API localmente, use `npx vercel dev` na raiz do projeto.
+
+## Notas de desenvolvimento
+
+- Autenticação, OAuth e recuperação de senha usam o Supabase Auth.
+- As operações privadas de cadastro e edição da empresa passam por `api/companies/me`, que valida o token do Supabase no servidor e aplica as políticas RLS com o token do próprio usuário. A API não recebe senhas nem usa a chave `service_role`.
+- A aprovação e a ativação controlam a publicação do perfil da empresa.
+- Empresas nos planos premium, pro e enterprise podem cadastrar produtos sem limite de quantidade.
+- Migrations relacionadas: `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql` e `supabase/migrations/20261118160500_company_products.sql`.
+
+## Autor
+
+Heitor Ferreira — [GitHub](https://github.com/heitor1240) · [LinkedIn](https://www.linkedin.com/in/heitorpessoaferreira)
