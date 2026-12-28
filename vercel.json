@@ -1,8 +1,1 @@
-{
-  "rewrites": [
-    {
-      "source": "/((?!api/.*|src/.*|node_modules/.*|@vite/.*|@react-refresh|.*\\.[a-zA-Z0-9]+$).*)",
-      "destination": "/index.html"
-    }
-  ]
-}
+{"rewrites":[{"destination":"/api/public-page?path=/categoria/$1/$2","source":"/categoria/([^/]+)/([^/]+)"},{"destination":"/api/public-page?path=/","source":"/"},{"destination":"/api/public-page?path=/$1","source":"/((?!auth$|auth/.*|contato$|sobre$|dashboard$|cadastro$|painel$|categoria/.*|api/.*|assets/.*|.*\\.[a-zA-Z0-9]+$)[^/]+)"},{"destination":"/index.html","source":"/((?!api/.*|src/.*|node_modules/.*|@vite/.*|@react-refresh|.*\\.[a-zA-Z0-9]+$).*)"}]}

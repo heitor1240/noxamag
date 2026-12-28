@@ -433,7 +433,9 @@ const Index = () => {
                 Sua próxima escolha certa está aqui.
               </p>
 
-              {/* Stats */}
+              {/* Stats: números reais do banco; sem empresas carregadas,
+                  os contadores não aparecem (nada de "0 Empresas"). */}
+              {!isLoading && companies.length > 0 && (
               <div className="flex flex-wrap items-center justify-center gap-6 md:gap-12">
                 <div className="text-center">
                   <p className="text-2xl md:text-4xl font-bold text-gradient">
@@ -452,6 +454,7 @@ const Index = () => {
                   <p className="text-xs md:text-sm text-muted-foreground mt-1">Categorias</p>
                 </div>
               </div>
+              )}
 
               {/* CTA Button */}
               <div className="mt-8 md:mt-10">

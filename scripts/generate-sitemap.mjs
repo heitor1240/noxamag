@@ -30,16 +30,25 @@ async function fetchCompanies() {
   }
   try {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Somente empresas publicáveis entram no sitemap: ativas, aprovadas
+    // e fora do plano demo. Categorias são derivadas dessas empresas,
+    // então categoria sem empresa real nunca é listada.
     const { data, error } = await supabase
       .from('companies')
-      .select('slug, updated_at, is_active, review_status, city, cities, segment')
+      .select('slug, updated_at, is_active, review_status, plan_type, city, cities, segment')
       .eq('is_active', true)
-      .eq('review_status', 'approved');
+      .eq('review_status', 'approved')
+      .neq('plan_type', 'demo');
     if (error) {
       console.warn('[sitemap] Supabase error:', error.message);
       return [];
     }
-    return (data || []).filter((c) => !!c.slug);
+    const seenSlugs = new Set();
+    return (data || []).filter((c) => {
+      if (!c.slug || seenSlugs.has(c.slug)) return false;
+      seenSlugs.add(c.slug);
+      return true;
+    });
   } catch (e) {
     console.warn('[sitemap] Unexpected error fetching companies:', e?.message || e);
     return [];
@@ -105,10 +114,18 @@ async function buildSitemap() {
 
   const allUrls = [...staticUrls, ...categoryUrls, ...companyUrls];
 
+  const escapeXml = (value) =>
+    String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+
   const urlset = allUrls
     .map((u) => {
       const parts = [
-        `<loc>${u.loc}</loc>`,
+        `<loc>${escapeXml(u.loc)}</loc>`,
         u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : '',
         `<changefreq>${u.changefreq}</changefreq>`,
         `<priority>${u.priority}</priority>`,

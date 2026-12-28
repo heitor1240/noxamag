@@ -27,6 +27,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useUpdateMyCompany } from '@/hooks/useMyCompany';
 import { PremiumCompanyEditor } from '@/components/dashboard/PremiumCompanyEditor';
 import { CompanyProductsManager } from '@/components/dashboard/CompanyProductsManager';
+import { CompanyFaqManager } from '@/components/dashboard/CompanyFaqManager';
 import { CompanyProfileCustomizer } from '@/components/dashboard/CompanyProfileCustomizer';
 import { CompanyGalleryManager } from '@/components/dashboard/CompanyGalleryManager';
 import { getUpgradeUrl } from '@/config/demo';
@@ -432,6 +433,8 @@ export default function PainelEmpresa() {
             onSave={(updates) => updateCompany.mutateAsync(updates).then(() => undefined)}
           />
         )}
+
+        <CompanyFaqManager companyId={company.id} />
 
         {isPremium && user && <CompanyProductsManager companyId={company.id} ownerId={user.id} />}
 

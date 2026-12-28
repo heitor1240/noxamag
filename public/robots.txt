@@ -1,5 +1,62 @@
+# NoxaMag — guia de empresas e serviços locais
+# Páginas públicas (home, categorias e perfis de empresas aprovadas)
+# são liberadas para buscadores e assistentes de IA com busca.
+# Áreas privadas ficam fora do índice.
+
 User-agent: *
-Disallow: /dashboard
 Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: Googlebot
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: Bingbot
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
+
+User-agent: Claude-User
+Allow: /
+Disallow: /dashboard
+Disallow: /painel
+Disallow: /cadastro
+Disallow: /auth
 
 Sitemap: https://www.noxamag.com/sitemap.xml
