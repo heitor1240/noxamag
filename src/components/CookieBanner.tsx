@@ -55,10 +55,10 @@ const CookieBanner = () => {
           {/* Close button */}
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-muted transition-colors"
+            className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted transition-colors"
             aria-label="Fechar"
           >
-            <X className="h-4 w-4 text-muted-foreground" />
+            <X className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
 
           <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">

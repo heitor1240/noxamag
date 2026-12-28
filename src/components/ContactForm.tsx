@@ -160,7 +160,7 @@ const ContactForm = ({ open, onOpenChange }: ContactFormProps) => {
           <Button
             onClick={form.handleSubmit(onSubmit)}
             disabled={isSubmitting}
-            className="w-full h-12 text-base font-semibold bg-green-600 hover:bg-green-700 text-white"
+            className="w-full h-12 text-base font-semibold bg-green-700 hover:bg-green-800 text-white"
           >
             {isSubmitting ? (
               <>

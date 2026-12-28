@@ -463,7 +463,7 @@ const CompanyPage = () => {
           {companyWhatsappUrl && (
             <Button
               onClick={handleWhatsAppClick}
-              className="flex-1 bg-green-600 text-white hover:bg-green-700"
+              className="flex-1 bg-green-700 text-white hover:bg-green-800"
             >
               <FaWhatsapp className="mr-2 h-5 w-5" />
               Entrar em contato via WhatsApp
@@ -697,6 +697,20 @@ const CompanyPage = () => {
                 <p className="text-white/90">{company.subtitle}</p>
               </div>
             </div>
+          )}
+
+          {/* CTA principal no topo: quem chega pela busca ou pela IA
+              chama no WhatsApp sem rolar o perfil inteiro. Só aparece
+              com número válido (whatsappUrl retorna null se inválido). */}
+          {companyWhatsappUrl && (
+            <Button
+              onClick={handleWhatsAppClick}
+              size="lg"
+              className="mb-8 w-full bg-green-700 text-base font-semibold text-white hover:bg-green-800 sm:w-auto sm:min-w-72"
+            >
+              <FaWhatsapp className="mr-2 h-6 w-6" />
+              Chamar no WhatsApp
+            </Button>
           )}
 
           {/* Info Section */}

@@ -8,6 +8,7 @@ import {
   renderCategoryPage,
   renderCompanyPage,
   renderHomePage,
+  renderPlansPage,
   renderNotFoundPage,
   renderStandaloneDocument,
   type PublicCompany,
@@ -34,6 +35,7 @@ const RESERVED_SLUGS = new Set([
   'sobre',
   'privacidade',
   'termos',
+  'planos',
   'dashboard',
   'cadastro',
   'painel',
@@ -75,6 +77,9 @@ async function fetchIndexableCompanies(
 }
 
 async function renderPath(path: string): Promise<RenderedPage> {
+  // Planos é conteúdo institucional: não depende do banco.
+  if (path === '/planos') return renderPlansPage();
+
   const supabase = createPublicSupabase();
   if (!supabase) {
     // Sem configuração do Supabase no servidor, a home continua de pé

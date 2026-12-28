@@ -374,7 +374,7 @@ export default function PainelEmpresa() {
                     <button
                       type="button"
                       onClick={removeImage}
-                      className="absolute top-1 right-1 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 transition-colors"
+                      className="absolute top-1 right-1 inline-flex h-7 w-7 items-center justify-center bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors"
                     >
                       <X className="h-3 w-3" />
                     </button>

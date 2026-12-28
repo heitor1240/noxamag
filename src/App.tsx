@@ -25,6 +25,7 @@ const CadastroEmpresa = lazy(() => import('./pages/CadastroEmpresa'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const PainelEmpresa = lazy(() => import('./pages/PainelEmpresa'));
+const Plans = lazy(() => import('./pages/Plans'));
 
 const PrivacyPolicyPopup = lazy(() => import('./pages/PrivacyPolicyPopup'));
 const TermsOfServicePopup = lazy(() => import('./pages/TermsOfServicePopup'));
@@ -56,6 +57,7 @@ const App = () => (
                 <Route path="/sobre" element={<About />} />
                 <Route path="/privacidade" element={<PrivacyPolicy />} />
                 <Route path="/termos" element={<TermsOfService />} />
+                <Route path="/planos" element={<Plans />} />
                 <Route
                   path="/dashboard"
                   element={

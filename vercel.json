@@ -10,12 +10,16 @@
   ],
   "rewrites": [
     {
+      "destination": "/api/public-page?path=/planos",
+      "source": "/planos"
+    },
+    {
       "destination": "/api/public-page?path=/categoria/$1/$2",
       "source": "/categoria/([^/]+)/([^/]+)"
     },
     {
       "destination": "/api/public-page?path=/$1",
-      "source": "/((?!auth$|auth/.*|contato$|sobre$|privacidade$|termos$|dashboard$|cadastro$|painel$|categoria/.*|api/.*|assets/.*|.*\\.[a-zA-Z0-9]+$)[^/]+)"
+      "source": "/((?!auth$|auth/.*|contato$|sobre$|privacidade$|termos$|planos$|dashboard$|cadastro$|painel$|categoria/.*|api/.*|assets/.*|.*\\.[a-zA-Z0-9]+$)[^/]+)"
     },
     {
       "destination": "/index.html",
