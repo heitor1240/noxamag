@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { companyGalleryItemsSchema } from '../../src/lib/companyGallery.js';
 import { companyProfileSettingsSchema } from '../../src/lib/companyProfileSettings.js';
+import { normalizeBrazilianWhatsApp } from '../../src/lib/whatsapp.js';
 
 const httpsUrl = z
   .string()
@@ -46,7 +47,18 @@ const baseCompanyUpdateFields = {
   whatsapp_number: z
     .string()
     .trim()
-    .regex(/^\d{10,13}$/),
+    .transform((value, ctx) => {
+      const normalized = normalizeBrazilianWhatsApp(value);
+      if (!normalized) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            'WhatsApp inválido: informe DDD + número (celular com 9 dígitos ou fixo com 8), com ou sem o 55.',
+        });
+        return z.NEVER;
+      }
+      return normalized;
+    }),
   city: optionalText(100),
   address: optionalText(300),
   website_url: optionalUrl,
@@ -61,9 +73,20 @@ export const createDemoCompanySchema = z
     title: z.string().trim().min(2).max(100),
     segment: z.string().trim().min(2).max(60),
     whatsapp_number: z
-      .string()
-      .trim()
-      .regex(/^\d{10,13}$/),
+    .string()
+    .trim()
+    .transform((value, ctx) => {
+      const normalized = normalizeBrazilianWhatsApp(value);
+      if (!normalized) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            'WhatsApp inválido: informe DDD + número (celular com 9 dígitos ou fixo com 8), com ou sem o 55.',
+        });
+        return z.NEVER;
+      }
+      return normalized;
+    }),
     image_url: optionalUrl,
     description: optionalText(5000),
     city: optionalText(100),

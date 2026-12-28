@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useCreateDemoCompany } from '@/hooks/useMyCompany';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
 import { toast } from 'sonner';
+import { normalizeBrazilianWhatsApp, WHATSAPP_INVALID_MESSAGE } from '@/lib/whatsapp';
 
 const schema = z.object({
   title: z.string().trim().min(2, 'Informe o nome da empresa').max(100),
@@ -20,7 +21,14 @@ const schema = z.object({
   whatsapp_number: z
     .string()
     .trim()
-    .regex(/^\d{10,13}$/, 'Informe o telefone com DDD (somente números)'),
+    .transform((value, ctx) => {
+      const normalized = normalizeBrazilianWhatsApp(value);
+      if (!normalized) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: WHATSAPP_INVALID_MESSAGE });
+        return z.NEVER;
+      }
+      return normalized;
+    }),
   instagram_url: z.string().trim().url('URL inválida').optional().or(z.literal('')),
   google_review_url: z.string().trim().url('URL inválida').optional().or(z.literal('')),
   website_url: z.string().trim().url('URL inválida').optional().or(z.literal('')),

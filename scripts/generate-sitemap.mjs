@@ -82,6 +82,8 @@ async function buildSitemap() {
     { loc: `${SITE_URL}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${SITE_URL}/sobre`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${SITE_URL}/contato`, changefreq: 'monthly', priority: '0.6' },
+    { loc: `${SITE_URL}/privacidade`, changefreq: 'yearly', priority: '0.3' },
+    { loc: `${SITE_URL}/termos`, changefreq: 'yearly', priority: '0.3' },
   ];
 
   const companyUrls = companies.map((c) => ({

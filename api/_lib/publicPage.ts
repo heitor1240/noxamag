@@ -1,6 +1,11 @@
 import type { Tables } from '../../src/integrations/supabase/types.js';
 import { publicCompanyFaqs, type CompanyFaq } from '../../src/lib/companyFaq.js';
 import { slugify } from '../../src/lib/slugify.js';
+import {
+  formatBrazilianWhatsApp,
+  normalizeBrazilianWhatsApp,
+  whatsappUrl,
+} from '../../src/lib/whatsapp.js';
 
 /**
  * Renderização no servidor das páginas públicas.
@@ -225,7 +230,13 @@ export function renderCompanyPage(
     ? products.filter((product) => product.is_active)
     : [];
   const categoryUrl = `${SITE_URL}/categoria/${slugify(segmentName)}/${slugify(cityName)}`;
-  const whatsappDigits = (company.whatsapp_number || '').replace(/\D/g, '');
+  // Número inválido no banco não vira link nem telephone: link wa.me
+  // quebrado em perfil pagante custa contato (auditoria 28/12/2026).
+  const whatsappDigits = normalizeBrazilianWhatsApp(company.whatsapp_number);
+  const whatsappLink = whatsappUrl(
+    company.whatsapp_number,
+    `Olá! Vi o perfil de vocês no NoxaMag e gostaria de mais informações.`,
+  );
 
   const localBusiness: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -235,7 +246,7 @@ export function renderCompanyPage(
     url: pageUrl,
     image: imageUrl,
     ...(company.description ? { description: truncate(company.description, 500) } : {}),
-    ...(whatsappDigits ? { telephone: whatsappDigits } : {}),
+    ...(whatsappDigits ? { telephone: `+${whatsappDigits}` } : {}),
     address: {
       '@type': 'PostalAddress',
       ...(company.address ? { streetAddress: company.address } : {}),
@@ -375,9 +386,9 @@ export function renderCompanyPage(
   }
 
   const contactItems: string[] = [];
-  if (whatsappDigits) {
+  if (whatsappLink) {
     contactItems.push(
-      `<li>WhatsApp: <a href="https://wa.me/${escapeHtml(whatsappDigits)}">${escapeHtml(company.whatsapp_number)}</a></li>`,
+      `<li>WhatsApp: <a href="${escapeHtml(whatsappLink)}" rel="noopener noreferrer">${escapeHtml(formatBrazilianWhatsApp(company.whatsapp_number) ?? '')}</a></li>`,
     );
   }
   if (company.address?.trim()) {

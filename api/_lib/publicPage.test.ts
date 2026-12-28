@@ -102,6 +102,27 @@ describe('renderCompanyPage', () => {
     expect(head).not.toContain('aggregateRating');
   });
 
+  it('não gera link wa.me nem telephone para WhatsApp inválido', () => {
+    // Caso Campo Toldos: fixo faltando um dígito (12 no total).
+    const page = renderCompanyPage(
+      makeCompany({ whatsapp_number: '554499956130' }),
+      [],
+      [],
+    );
+    expect(page.bodyHtml).not.toContain('wa.me');
+    expect(page.head.jsonLd.join(' ')).not.toContain('telephone');
+  });
+
+  it('normaliza WhatsApp sem DDI no link e no telephone', () => {
+    const page = renderCompanyPage(
+      makeCompany({ whatsapp_number: '44997436984' }),
+      [],
+      [],
+    );
+    expect(page.bodyHtml).toContain('https://wa.me/5544997436984');
+    expect(page.head.jsonLd.join(' ')).toContain('+5544997436984');
+  });
+
   it('escapa HTML vindo do banco', () => {
     const page = renderCompanyPage(
       makeCompany({ title: '<script>alert(1)</script>', description: 'a & b <b>x</b>' }),

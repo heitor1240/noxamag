@@ -97,28 +97,20 @@ const Footer = () => {
               </h4>
               <ul className="space-y-3">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      localStorage.removeItem('terms_of_service_consent');
-                      window.location.reload();
-                    }}
+                  <Link
+                    to="/termos"
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
                     Termos de Serviço
-                  </button>
+                  </Link>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      localStorage.removeItem('privacy_policy_consent');
-                      window.location.reload();
-                    }}
+                  <Link
+                    to="/privacidade"
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
                     Política de Privacidade
-                  </button>
+                  </Link>
                 </li>
               </ul>
             </div>

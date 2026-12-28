@@ -31,6 +31,7 @@ import { CompanyFaqManager } from '@/components/dashboard/CompanyFaqManager';
 import { CompanyProfileCustomizer } from '@/components/dashboard/CompanyProfileCustomizer';
 import { CompanyGalleryManager } from '@/components/dashboard/CompanyGalleryManager';
 import { getUpgradeUrl } from '@/config/demo';
+import { normalizeBrazilianWhatsApp, WHATSAPP_INVALID_MESSAGE } from '@/lib/whatsapp';
 import { generateCompanyUrl } from '@/lib/slugify';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
 import { normalizeCompanyGalleryItems } from '@/lib/companyGallery';
@@ -156,6 +157,12 @@ export default function PainelEmpresa() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const normalizedPhone = normalizeBrazilianWhatsApp(phone);
+    if (!normalizedPhone) {
+      toast.error(WHATSAPP_INVALID_MESSAGE);
+      return;
+    }
+
     setIsUploading(true);
     try {
       let image_url = company?.image_url || '';
@@ -170,7 +177,7 @@ export default function PainelEmpresa() {
       await updateCompany.mutateAsync({
         title: title.trim(),
         segment: segment.trim(),
-        whatsapp_number: phone.replace(/\D/g, ''),
+        whatsapp_number: normalizedPhone,
         city: city.trim(),
         address: address.trim(),
         website_url: websiteUrl.trim(),

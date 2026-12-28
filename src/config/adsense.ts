@@ -1,28 +1,36 @@
-// Google AdSense Configuration
-// Replace these values with your actual AdSense ad slot IDs
+// Google AdSense — desligado por padrão.
+//
+// Nada de placeholder em produção: sem publisher e slots reais
+// configurados via ambiente, nenhum script carrega e nenhuma caixa
+// "Espaço para anúncio" aparece. Para ativar:
+//   VITE_GOOGLE_ADSENSE_CLIENT=ca-pub-<id real>
+//   VITE_ADSENSE_SLOT_HOME_TOP_BANNER=<slot real> (e os demais abaixo)
+// O script só é injetado após consentimento de marketing no banner
+// de cookies (ver GoogleAd).
+
+const slot = (value: string | undefined) => (value && /^\d+$/.test(value) ? value : '');
 
 export const AD_SLOTS = {
-  // Top banner on homepage
-  HOME_TOP_BANNER: '1234567890',
-
-  // In-feed ads between company cards
-  HOME_IN_FEED: '9876543210',
-
-  // Bottom banner on homepage
-  HOME_BOTTOM_BANNER: '5678901234',
-
-  // Company detail page ads
-  COMPANY_SIDEBAR: '1111111111',
-  COMPANY_BOTTOM: '2222222222',
-
-  // Footer/site-wide ads
-  FOOTER_BANNER: '3333333333',
+  HOME_TOP_BANNER: slot(import.meta.env.VITE_ADSENSE_SLOT_HOME_TOP_BANNER),
+  HOME_IN_FEED: slot(import.meta.env.VITE_ADSENSE_SLOT_HOME_IN_FEED),
+  HOME_BOTTOM_BANNER: slot(import.meta.env.VITE_ADSENSE_SLOT_HOME_BOTTOM_BANNER),
+  COMPANY_SIDEBAR: slot(import.meta.env.VITE_ADSENSE_SLOT_COMPANY_SIDEBAR),
+  COMPANY_BOTTOM: slot(import.meta.env.VITE_ADSENSE_SLOT_COMPANY_BOTTOM),
+  FOOTER_BANNER: slot(import.meta.env.VITE_ADSENSE_SLOT_FOOTER_BANNER),
 } as const;
 
-// To enable Google AdSense:
-// 1. Sign up for Google AdSense at https://www.google.com/adsense
-// 2. Get your Publisher ID (ca-pub-XXXXXXXXXXXXXXXX)
-// 3. Replace the placeholder in index.html with your Publisher ID
-// 4. Create ad units in AdSense dashboard and get the ad slot IDs
-// 5. Replace the placeholder values above with your actual ad slot IDs
-// 6. Add your domain to AdSense for verification
+/** Publisher válido: ca-pub- seguido só de dígitos (rejeita placeholder). */
+export function validAdsenseClient(value: string | undefined): string {
+  return value && /^ca-pub-\d+$/.test(value) ? value : '';
+}
+
+/** Consentimento de marketing gravado pelo CookieBanner. */
+export function hasMarketingConsent(): boolean {
+  try {
+    const raw = localStorage.getItem('cookieConsent');
+    if (!raw) return false;
+    return JSON.parse(raw)?.marketing === true;
+  } catch {
+    return false;
+  }
+}
