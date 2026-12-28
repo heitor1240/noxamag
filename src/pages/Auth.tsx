@@ -307,7 +307,7 @@ export default function Auth() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seu@email.com"
-                  className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
+                  className="bg-[#111] border-white/20 text-white placeholder:text-white/60"
                   disabled={loading}
                 />
                 {errors.email && <p className="text-red-400 text-sm">{errors.email}</p>}
@@ -336,7 +336,7 @@ export default function Auth() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
+                  className="bg-[#111] border-white/20 text-white placeholder:text-white/60"
                   disabled={loading}
                 />
                 {errors.password && (
@@ -356,7 +356,7 @@ export default function Auth() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="bg-[#111] border-white/20 text-white placeholder:text-white/40"
+                  className="bg-[#111] border-white/20 text-white placeholder:text-white/60"
                   disabled={loading}
                 />
                 {errors.confirmPassword && (

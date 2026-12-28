@@ -79,9 +79,9 @@ function hasSocialMedia(socialMedia: Company['social_media']): boolean {
 }
 
 const qualityColors: Record<QualityLevel, string> = {
-  perfeito: 'bg-green-500 text-white hover:bg-green-600',
+  perfeito: 'bg-green-700 text-white hover:bg-green-800',
   bom: 'bg-blue-500 text-white hover:bg-blue-600',
-  médio: 'bg-yellow-500 text-white hover:bg-yellow-600',
+  médio: 'bg-yellow-400 text-yellow-950 hover:bg-yellow-500',
   'meia boca': 'bg-red-500 text-white hover:bg-red-600',
 };
 

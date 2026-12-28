@@ -405,7 +405,7 @@ const Index = () => {
           {/* Close Button */}
           <button
             onClick={handleCloseHero}
-            className="absolute top-4 right-4 md:top-6 md:right-6 z-20 p-2 rounded-full bg-muted/50 hover:bg-muted border border-border/50 transition-all duration-200 hover:scale-110 group"
+            className="absolute top-3 right-3 md:top-5 md:right-5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full bg-muted/50 hover:bg-muted border border-border/50 transition-all duration-200 hover:scale-110 group"
             aria-label="Fechar introdução"
           >
             <X className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />

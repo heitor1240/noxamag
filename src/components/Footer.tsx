@@ -58,6 +58,14 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  to="/planos"
+                  className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group"
+                >
+                  Planos e preço
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/contato"
                   className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group"
                 >

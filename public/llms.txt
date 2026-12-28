@@ -9,6 +9,7 @@
 - Página inicial: https://www.noxamag.com/
 - Empresas por categoria e cidade: https://www.noxamag.com/categoria/{categoria}/{cidade}
 - Perfil da empresa: https://www.noxamag.com/{slug-da-empresa}
+- Planos e preço para empresas: https://www.noxamag.com/planos
 - Mapa completo de páginas publicadas: https://www.noxamag.com/sitemap.xml
 
 Somente empresas ativas e aprovadas aparecem nas páginas públicas.

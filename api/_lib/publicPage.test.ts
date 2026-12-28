@@ -6,6 +6,7 @@ import {
   renderCategoryPage,
   renderCompanyPage,
   renderHomePage,
+  renderPlansPage,
   type PublicCompany,
 } from './publicPage';
 
@@ -102,6 +103,14 @@ describe('renderCompanyPage', () => {
     expect(head).not.toContain('aggregateRating');
   });
 
+  it('mostra CTA de WhatsApp no topo, antes da descrição', () => {
+    const page = renderCompanyPage(makeCompany(), [], []);
+    const cta = page.bodyHtml.indexOf('Chamar no WhatsApp');
+    expect(cta).toBeGreaterThan(-1);
+    expect(cta).toBeLessThan(page.bodyHtml.indexOf('Sobre a empresa'));
+    expect(page.bodyHtml).toContain('wa.me/5544997478142?text=');
+  });
+
   it('não gera link wa.me nem telephone para WhatsApp inválido', () => {
     // Caso Campo Toldos: fixo faltando um dígito (12 no total).
     const page = renderCompanyPage(
@@ -153,6 +162,20 @@ describe('renderCompanyPage', () => {
     expect(
       renderCompanyPage(makeCompany({ plan_type: 'free' }), [product], []).bodyHtml,
     ).not.toContain('Corte de grama');
+  });
+});
+
+describe('renderPlansPage', () => {
+  it('publica preço, o que inclui, FAQ e CTA de cadastro indexáveis', () => {
+    const page = renderPlansPage();
+    expect(page.status).toBe(200);
+    expect(page.head.title).toContain('Planos e preço');
+    expect(page.head.canonicalUrl).toBe('https://www.noxamag.com/planos');
+    expect(page.head.robots).toContain('index, follow');
+    expect(page.bodyHtml).toContain('R$ 100/mês');
+    expect(page.bodyHtml).toContain('href="/cadastro"');
+    expect(page.bodyHtml).toContain('Perguntas frequentes');
+    expect(page.head.jsonLd.join('\n')).toContain('FAQPage');
   });
 });
 

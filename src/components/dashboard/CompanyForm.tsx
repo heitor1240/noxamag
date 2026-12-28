@@ -412,7 +412,7 @@ export function CompanyForm({
                     <button
                       type="button"
                       onClick={() => handleRemoveCity(city)}
-                      className="hover:text-destructive"
+                      className="inline-flex items-center justify-center hover:text-destructive"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -462,7 +462,7 @@ export function CompanyForm({
                     <button
                       type="button"
                       onClick={() => handleRemoveSubcategory(sub)}
-                      className="hover:text-destructive"
+                      className="inline-flex items-center justify-center hover:text-destructive"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -797,7 +797,7 @@ export function CompanyForm({
                     <button
                       type="button"
                       onClick={() => handleRemoveKeyword(keyword)}
-                      className="hover:text-destructive"
+                      className="inline-flex items-center justify-center hover:text-destructive"
                     >
                       <X className="h-3 w-3" />
                     </button>

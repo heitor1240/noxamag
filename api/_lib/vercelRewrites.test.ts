@@ -33,5 +33,7 @@ describe('vercel.json routing', () => {
     )?.source;
     expect(profileSource).toContain('privacidade$');
     expect(profileSource).toContain('termos$');
+    expect(profileSource).toContain('planos$');
+    expect(destinations).toContain('/api/public-page?path=/planos');
   });
 });

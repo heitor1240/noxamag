@@ -116,7 +116,7 @@ function StringListEditor({ label, placeholder, values, onChange }: StringListEd
                 type="button"
                 onClick={() => onChange(values.filter((item) => item !== value))}
                 aria-label={`Remover ${value}`}
-                className="hover:text-destructive"
+                className="inline-flex items-center justify-center hover:text-destructive"
               >
                 <X className="h-3 w-3" />
               </button>

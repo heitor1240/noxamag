@@ -28,7 +28,7 @@ All colors MUST be HSL.
     --muted-foreground: 0 0% 65%;
 
     --accent: 45 93% 58%;
-    --accent-foreground: 0 0% 5%;
+    --accent-foreground: 0 0% 0%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
@@ -62,33 +62,36 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 10%;
 
-    --primary: 45 93% 48%;
-    --primary-foreground: 0 0% 100%;
+    /* Dourado mais fechado no claro: com texto escuro por cima passa
+       de 4.5:1 (WCAG AA) e como texto sobre branco fica legível.
+       Antes era amarelo 48% com texto branco (~1.9:1). */
+    --primary: 42 92% 31.5%;
+    --primary-foreground: 0 0% 0%;
 
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 10%;
 
     --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 45%;
+    --muted-foreground: 0 0% 38%;
 
-    --accent: 45 93% 48%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 42 92% 31.5%;
+    --accent-foreground: 0 0% 0%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 78% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 96%;
-    --ring: 45 93% 48%;
+    --border: 0 0% 82%;
+    --input: 0 0% 82%;
+    --ring: 42 92% 31.5%;
 
     /* Premium tokens - Light */
-    --glow-primary: 45 93% 48%;
-    --gradient-gold: linear-gradient(135deg, hsl(45 93% 48%) 0%, hsl(35 90% 40%) 100%);
+    --glow-primary: 42 92% 31.5%;
+    --gradient-gold: linear-gradient(135deg, hsl(42 92% 31.5%) 0%, hsl(35 90% 28%) 100%);
     --gradient-dark: linear-gradient(180deg, hsl(0 0% 98%) 0%, hsl(0 0% 96%) 100%);
     --gradient-radial: radial-gradient(ellipse at center, hsl(0 0% 100%) 0%, hsl(0 0% 98%) 70%);
-    --shadow-glow: 0 0 40px -10px hsl(45 93% 48% / 0.2);
+    --shadow-glow: 0 0 40px -10px hsl(42 92% 31.5% / 0.25);
     --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.1), 0 0 0 1px hsl(0 0% 0% / 0.05);
-    --shadow-card-hover: 0 8px 40px -8px hsl(0 0% 0% / 0.15), 0 0 0 1px hsl(45 93% 48% / 0.3);
+    --shadow-card-hover: 0 8px 40px -8px hsl(0 0% 0% / 0.15), 0 0 0 1px hsl(42 92% 31.5% / 0.35);
   }
 }
 

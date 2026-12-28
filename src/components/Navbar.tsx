@@ -104,6 +104,15 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
             </Link>
 
             <ThemeToggle />
+            <Link to="/planos">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+              >
+                Planos
+              </Button>
+            </Link>
             <Link to="/sobre">
               <Button
                 variant="ghost"

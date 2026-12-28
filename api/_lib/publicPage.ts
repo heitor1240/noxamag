@@ -182,7 +182,7 @@ export function renderStandaloneDocument(page: RenderedPage): string {
 }
 
 function pageShell(mainHtml: string): string {
-  return `<header><nav><a href="/">NoxaMag</a> · <a href="/sobre">Sobre</a> · <a href="/contato">Contato</a></nav></header>
+  return `<header><nav><a href="/">NoxaMag</a> · <a href="/planos">Planos</a> · <a href="/sobre">Sobre</a> · <a href="/contato">Contato</a></nav></header>
 <main>
 ${mainHtml}
 </main>
@@ -347,6 +347,14 @@ export function renderCompanyPage(
   sections.push(
     `<p>${escapeHtml(segmentName)} em ${escapeHtml(cityName)}${cities.length > 1 ? ` · Atende também: ${escapeHtml(cities.slice(1).join(', '))}` : ''}</p>`,
   );
+  // CTA de WhatsApp no topo do perfil (auditoria A6): quem chega pela
+  // busca ou pela IA chama a empresa sem rolar a página inteira. Só
+  // aparece com número válido; a mensagem identifica a origem.
+  if (whatsappLink) {
+    sections.push(
+      `<p><a href="${escapeHtml(whatsappLink)}" rel="noopener noreferrer">Chamar no WhatsApp</a></p>`,
+    );
+  }
   if (company.image_url && safeHttpUrl(company.image_url)) {
     sections.push(
       `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(company.title)}" />`,
@@ -388,7 +396,7 @@ export function renderCompanyPage(
   const contactItems: string[] = [];
   if (whatsappLink) {
     contactItems.push(
-      `<li>WhatsApp: <a href="${escapeHtml(whatsappLink)}" rel="noopener noreferrer">${escapeHtml(formatBrazilianWhatsApp(company.whatsapp_number) ?? '')}</a></li>`,
+      `<li><a href="${escapeHtml(whatsappLink)}" rel="noopener noreferrer">Chamar no WhatsApp (${escapeHtml(formatBrazilianWhatsApp(company.whatsapp_number) ?? '')})</a></li>`,
     );
   }
   if (company.address?.trim()) {
@@ -510,6 +518,102 @@ export function renderCategoryPage(
 <p>${indexable.length} ${indexable.length === 1 ? 'empresa encontrada' : 'empresas encontradas'}.</p>
 <ul>${list}</ul>`,
     ),
+  };
+}
+
+const PLANS_INCLUDED = [
+  'Perfil público da empresa, com página própria no NoxaMag',
+  'Página legível por buscadores e assistentes de IA, incluída no sitemap do site',
+  'Botão de WhatsApp no perfil, com mensagem já preenchida para o cliente',
+  'Serviços, área atendida, endereço, horário de funcionamento e redes sociais',
+  'Produtos e serviços com preço e foto, editáveis pelo painel',
+  'Perguntas frequentes (FAQ) editáveis pelo painel, exibidas no perfil',
+  'Galeria de fotos da empresa',
+  'Painel para a própria empresa atualizar as informações quando quiser',
+];
+
+const PLANS_FAQ = [
+  {
+    question: 'Para que tipo de empresa o NoxaMag serve?',
+    answer:
+      'Para qualquer categoria e tamanho: do vendedor autônomo que atende pelo WhatsApp à loja física. O perfil reúne o que o cliente precisa para encontrar e chamar a empresa.',
+  },
+  {
+    question: 'Como a empresa aparece nas buscas e nas IAs?',
+    answer:
+      'Cada perfil aprovado é publicado como página completa, com título, descrição, serviços e contato em texto que buscadores e assistentes de IA conseguem ler e citar, e entra no sitemap do NoxaMag. Isso não garante posição em nenhuma busca, mas é a base para a empresa ser encontrada.',
+  },
+  {
+    question: 'Preciso ter site próprio?',
+    answer:
+      'Não. O perfil no NoxaMag funciona como a página pública da empresa, com contato direto pelo WhatsApp. Se já tiver site e redes sociais, eles também podem ser exibidos no perfil.',
+  },
+  {
+    question: 'Quem atualiza as informações do perfil?',
+    answer:
+      'A própria empresa, pelo painel: descrição, serviços, produtos, fotos, horário e perguntas frequentes podem ser editados a qualquer momento.',
+  },
+];
+
+/**
+ * Página pública de planos (/planos), com o mesmo conteúdo da página
+ * React (src/pages/Plans.tsx): assinatura única de R$ 100/mês e só
+ * recursos que o produto já entrega.
+ */
+export function renderPlansPage(): RenderedPage {
+  const title = 'Planos e preço | NoxaMag';
+  const description =
+    'Assinatura do NoxaMag por R$ 100/mês: perfil público da sua empresa legível por buscadores e IAs, botão de WhatsApp, produtos e FAQ editável pelo painel.';
+  const canonicalUrl = `${SITE_URL}/planos`;
+
+  const jsonLd = [
+    jsonLdScript({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: canonicalUrl,
+      inLanguage: 'pt-BR',
+      isPartOf: { '@type': 'WebSite', name: 'NoxaMag', url: SITE_URL },
+    }),
+    jsonLdScript({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: PLANS_FAQ.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    }),
+  ];
+
+  const body = [
+    '<h1>Sua empresa aparecendo quando o cliente procura</h1>',
+    '<p>Quando alguém busca no Google ou pergunta para uma IA por uma empresa da sua categoria na sua cidade, o NoxaMag coloca o perfil do seu negócio nessa conversa, com contato direto pelo WhatsApp.</p>',
+    '<section><h2>Assinatura NoxaMag — R$ 100/mês</h2>',
+    '<p>Um único plano, para qualquer categoria e tamanho de empresa. O que está incluído:</p>',
+    `<ul>${PLANS_INCLUDED.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`,
+    '<p><a href="/cadastro">Cadastre sua empresa</a></p>',
+    '<p>O cadastro cria sua conta e o perfil da empresa para edição no painel. A publicação passa por aprovação.</p></section>',
+    '<section><h2>Perguntas frequentes</h2>',
+    ...PLANS_FAQ.map(
+      (item) =>
+        `<article><h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p></article>`,
+    ),
+    '</section>',
+  ].join('\n');
+
+  return {
+    status: 200,
+    head: {
+      title,
+      description,
+      canonicalUrl,
+      imageUrl: `${SITE_URL}/noxa-logo.svg`,
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      jsonLd,
+    },
+    bodyHtml: pageShell(body),
   };
 }
 
