@@ -1,39 +1,158 @@
-# Noxamag
+# Noxamag — Plataforma de Empresas e Catálogo de Produtos
 
-Plataforma web para cadastro e divulgação de empresas, com perfis públicos, painel de gestão e catálogo de produtos.
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+
+Plataforma web para cadastro e divulgação de empresas, com perfis públicos, painel de gestão, planos de assinatura e catálogo de produtos.
 
 O projeto está em desenvolvimento. Também trabalho em uma versão mobile em React Native.
 
-## O que a plataforma faz
+---
 
-- Cadastro de empresas com perfil público após aprovação
+## Visão Geral
+
+O Noxamag centraliza a presença digital de empresas em um único lugar: a empresa se cadastra, monta seu perfil, passa por aprovação e, depois de publicada, pode divulgar seus produtos em um catálogo público.
+
+A plataforma foi pensada para separar bem as responsabilidades:
+
+- **Visitante** navega pelos perfis publicados e pelos produtos em exibição.
+- **Empresa** gerencia seu perfil e seus produtos em um painel próprio.
+- **Aprovação e ativação** controlam quando um perfil passa a aparecer publicamente.
+
+---
+
+## Principais Funcionalidades
+
+### Empresas e perfis
+
+- Cadastro de empresa com perfil público após aprovação
 - Painel para a empresa editar suas informações
-- Planos premium, pro e enterprise, com edição completa do perfil enquanto aguarda aprovação
+- Publicação controlada por aprovação e ativação do perfil
+
+### Planos
+
+- Planos **premium**, **pro** e **enterprise**
+- Edição completa do perfil no painel, mesmo enquanto a empresa aguarda aprovação
+- Cadastro de produtos sem limite de quantidade nos planos premium, pro e enterprise
+
+### Produtos
+
 - Cadastro de produtos com nome, descrição, preço e foto
 - Catálogo público apenas com os produtos marcados para exibição em perfis publicados
-- Login, cadastro, OAuth e recuperação de senha
 
-## Tecnologias
+### Conta e segurança
 
-- React e TypeScript, com Vite
-- Tailwind CSS
-- Supabase (autenticação, banco de dados e políticas RLS)
-- Funções serverless na Vercel para as operações privadas da empresa
+- Login, cadastro, OAuth e recuperação de senha com Supabase Auth
+- Operações privadas da empresa validadas no servidor
+- Políticas RLS aplicadas com o token do próprio usuário
+- API sem recebimento de senhas e sem uso da chave `service_role`
 
-## Como rodar localmente
+---
 
-1. Instale as dependências com `npm install`.
-2. Configure as variáveis de ambiente a partir do `.env.example`, incluindo `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
-3. Para rodar só o front-end, use `npm run dev`.
-4. Para rodar também as funções da API localmente, use `npx vercel dev` na raiz do projeto.
+## Arquitetura e Tecnologias
 
-## Notas de desenvolvimento
+```mermaid
+flowchart LR
+    USUARIO["Usuário / Empresa"] --> FRONT["Front-end<br/>React + TypeScript + Vite"]
+    FRONT --> AUTH["Supabase Auth<br/>login, OAuth e recuperação de senha"]
+    FRONT --> API["API serverless<br/>api/companies/me"]
+    API --> RLS["Validação de token<br/>+ políticas RLS"]
+    RLS --> BANCO["Supabase<br/>banco de dados"]
+    FRONT --> BANCO
+```
 
-- Autenticação, OAuth e recuperação de senha usam o Supabase Auth.
-- As operações privadas de cadastro e edição da empresa passam por `api/companies/me`, que valida o token do Supabase no servidor e aplica as políticas RLS com o token do próprio usuário. A API não recebe senhas nem usa a chave `service_role`.
-- A aprovação e a ativação controlam a publicação do perfil da empresa.
-- Empresas nos planos premium, pro e enterprise podem cadastrar produtos sem limite de quantidade.
-- Migrations relacionadas: `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql` e `supabase/migrations/20261118160500_company_products.sql`.
+| Camada | Tecnologias | Responsabilidade |
+| --- | --- | --- |
+| **Front-end** | React, TypeScript, Vite, Tailwind CSS | Interface da plataforma, perfis públicos, painel da empresa e catálogo de produtos. |
+| **Autenticação** | Supabase Auth | Login, cadastro, OAuth e recuperação de senha. |
+| **API** | Funções serverless na Vercel | Operações privadas de cadastro e edição da empresa, com validação de token no servidor. |
+| **Banco de dados** | Supabase + políticas RLS | Persistência dos dados e controle de acesso por usuário. |
+| **Deploy** | Vercel | Publicação do front-end e das funções da API. |
+
+---
+
+## Fluxo Principal
+
+1. A empresa cria sua conta e cadastra suas informações.
+2. No painel, ela completa o perfil e cadastra produtos.
+3. O perfil passa por aprovação e ativação.
+4. Depois de publicado, o perfil aparece publicamente com os produtos marcados para exibição.
+5. Empresas nos planos premium, pro e enterprise mantêm edição completa do perfil e produtos sem limite de quantidade.
+
+---
+
+## Estrutura do Projeto
+
+```text
+noxamag/
+├── api/          # Funções serverless (operações privadas da empresa)
+├── public/       # Arquivos públicos
+├── scripts/      # Scripts auxiliares
+├── src/          # Código do front-end
+├── supabase/     # Migrations e configurações do Supabase
+├── index.html    # Entrada da aplicação
+├── package.json  # Dependências e scripts
+├── vercel.json   # Configuração de deploy na Vercel
+└── vite.config.ts
+```
+
+---
+
+## Como Rodar Localmente
+
+### 1. Instalar as dependências
+
+```bash
+npm install
+```
+
+### 2. Configurar as variáveis de ambiente
+
+Crie o arquivo de ambiente a partir do `.env.example` e configure, entre outras, as variáveis:
+
+| Variável | Uso |
+| --- | --- |
+| `SUPABASE_URL` | URL do projeto no Supabase |
+| `SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase |
+
+### 3. Iniciar o front-end
+
+```bash
+npm run dev
+```
+
+Esse comando inicia somente o Vite.
+
+### 4. Rodar também as funções da API
+
+```bash
+npx vercel dev
+```
+
+Execute na raiz do projeto para testar localmente as funções serverless junto com o front-end.
+
+---
+
+## Notas de Desenvolvimento
+
+- Autenticação, OAuth e recuperação de senha continuam no Supabase Auth.
+- As operações privadas de cadastro e edição da empresa passam por `api/companies/me`, que valida o token do Supabase no servidor e aplica as políticas RLS usando o token do próprio usuário.
+- A API não recebe senhas nem usa a chave `service_role`.
+- A aprovação e a ativação continuam controlando a publicação do perfil.
+- Migrations relacionadas:
+  - `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql`
+  - `supabase/migrations/20261118160500_company_products.sql`
+
+---
+
+## Status do Projeto
+
+Em desenvolvimento, com a plataforma web em evolução e uma versão mobile em React Native sendo trabalhada em paralelo.
+
+---
 
 ## Autor
 
