@@ -2,26 +2,30 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+type Route = { src?: string; dest?: string; handle?: string };
 type Rewrite = { source: string; destination: string };
 
 const vercel = JSON.parse(
   readFileSync(join(process.cwd(), 'vercel.json'), 'utf8'),
-) as { rewrites: { beforeFiles: Rewrite[]; afterFiles: Rewrite[] } };
+) as { routes: Route[]; rewrites: Rewrite[] };
 
-describe('vercel.json rewrites', () => {
-  it('serve home, categoria e perfil pela função pública antes dos arquivos', () => {
-    // Sem beforeFiles, o index.html estático tem precedência na rota "/"
-    // e robôs recebem a casca vazia da SPA em vez da home renderizada.
-    const sources = vercel.rewrites.beforeFiles.map((rewrite) => rewrite.source);
-    expect(sources).toContain('/');
-    for (const rewrite of vercel.rewrites.beforeFiles) {
-      expect(rewrite.destination).toContain('/api/public-page');
-    }
+describe('vercel.json routing', () => {
+  it('serve a home pela função pública antes do filesystem', () => {
+    // Rewrites rodam depois do filesystem: na rota "/", o index.html
+    // estático tem precedência e robôs recebem a casca vazia da SPA.
+    // A rota legada em `routes` é avaliada antes dos arquivos.
+    expect(vercel.routes[0]).toEqual({
+      src: '/',
+      dest: '/api/public-page?path=/',
+    });
+    expect(vercel.routes[1]).toEqual({ handle: 'filesystem' });
   });
 
-  it('mantém o fallback da SPA depois dos arquivos', () => {
-    expect(vercel.rewrites.afterFiles).toEqual([
-      expect.objectContaining({ destination: '/index.html' }),
-    ]);
+  it('mantém categoria, perfil e fallback da SPA nas rewrites', () => {
+    const destinations = vercel.rewrites.map((rewrite) => rewrite.destination);
+    expect(destinations).toContain('/api/public-page?path=/categoria/$1/$2');
+    expect(destinations).toContain('/api/public-page?path=/$1');
+    expect(destinations).toContain('/index.html');
+    expect(vercel.rewrites.map((rewrite) => rewrite.source)).not.toContain('/');
   });
 });
