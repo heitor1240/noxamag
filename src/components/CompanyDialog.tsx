@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Star, ExternalLink } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { trackEvent, generateCompanyId } from '@/hooks/useAnalytics';
+import { whatsappUrl } from '@/lib/whatsapp';
 
 interface CompanyDialogProps {
   open: boolean;
@@ -27,13 +28,14 @@ const CompanyDialog = ({
   whatsappNumber,
   websiteUrl,
 }: CompanyDialogProps) => {
-  const whatsappUrl = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}`;
+  const companyWhatsappUrl = whatsappUrl(whatsappNumber);
   const hasWebsite = websiteUrl && websiteUrl.trim() !== '';
   const companyId = generateCompanyId(title);
 
   const handleWhatsAppClick = () => {
+    if (!companyWhatsappUrl) return;
     trackEvent(companyId, 'whatsapp_click');
-    window.open(whatsappUrl, '_blank');
+    window.open(companyWhatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleWebsiteClick = () => {
@@ -85,6 +87,7 @@ const CompanyDialog = ({
             }
           >
             {/* WhatsApp - SEM NENHUMA BORDA BRANCA */}
+            {companyWhatsappUrl && (
             <Button
               onClick={handleWhatsAppClick}
               className={`
@@ -109,6 +112,7 @@ const CompanyDialog = ({
               <FaWhatsapp className="mr-2 h-6 w-6" />
               Falar no WhatsApp
             </Button>
+            )}
 
             {/* Botão Site - só aparece se existir */}
             {hasWebsite && (

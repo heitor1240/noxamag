@@ -27,5 +27,11 @@ describe('vercel.json routing', () => {
     expect(destinations).toContain('/api/public-page?path=/$1');
     expect(destinations).toContain('/index.html');
     expect(vercel.rewrites.map((rewrite) => rewrite.source)).not.toContain('/');
+    // Páginas institucionais não podem cair na rota de perfil de empresa.
+    const profileSource = vercel.rewrites.find(
+      (rewrite) => rewrite.destination === '/api/public-page?path=/$1',
+    )?.source;
+    expect(profileSource).toContain('privacidade$');
+    expect(profileSource).toContain('termos$');
   });
 });

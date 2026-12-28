@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCompany, useCompanies } from '@/hooks/useCompanies';
 import { slugify } from '@/lib/slugify';
+import { normalizeBrazilianWhatsApp, whatsappUrl } from '@/lib/whatsapp';
 import { trackEvent } from '@/hooks/useAnalytics';
 import Footer from '@/components/Footer';
 import CompanyCard from '@/components/CompanyCard';
@@ -236,13 +237,17 @@ const CompanyPage = () => {
     }
   }, [company]);
 
+  const companyWhatsappUrl = company
+    ? whatsappUrl(
+        company.whatsapp_number,
+        'Olá! Vi o perfil de vocês no NoxaMag e gostaria de mais informações.',
+      )
+    : null;
+
   const handleWhatsAppClick = async () => {
-    if (company) {
+    if (company && companyWhatsappUrl) {
       await trackEvent(company.id, 'whatsapp_click');
-      window.open(
-        `https://wa.me/${company.whatsapp_number}?text=Olá! Vi o perfil de vocês na revista e gostaria de mais informações.`,
-        '_blank',
-      );
+      window.open(companyWhatsappUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -455,13 +460,15 @@ const CompanyPage = () => {
     contact: (
       <section className="mb-8 flex flex-col gap-4" aria-label="Contato da empresa">
         <div className="flex flex-col gap-4 sm:flex-row">
-          <Button
-            onClick={handleWhatsAppClick}
-            className="flex-1 bg-green-600 text-white hover:bg-green-700"
-          >
-            <FaWhatsapp className="mr-2 h-5 w-5" />
-            Entrar em contato via WhatsApp
-          </Button>
+          {companyWhatsappUrl && (
+            <Button
+              onClick={handleWhatsAppClick}
+              className="flex-1 bg-green-600 text-white hover:bg-green-700"
+            >
+              <FaWhatsapp className="mr-2 h-5 w-5" />
+              Entrar em contato via WhatsApp
+            </Button>
+          )}
           {company.website_url && (
             <Button onClick={handleWebsiteClick} variant="outline" className="flex-1">
               <Globe className="mr-2 h-5 w-5" />
@@ -495,7 +502,9 @@ const CompanyPage = () => {
     url: company.website_url || pageUrl,
     image: imageUrl,
     ...(company.description ? { description: company.description } : {}),
-    ...(company.whatsapp_number ? { telephone: company.whatsapp_number } : {}),
+    ...(normalizeBrazilianWhatsApp(company.whatsapp_number)
+      ? { telephone: `+${normalizeBrazilianWhatsApp(company.whatsapp_number)}` }
+      : {}),
     address: {
       '@type': 'PostalAddress',
       ...(company.address ? { streetAddress: company.address } : {}),

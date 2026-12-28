@@ -19,6 +19,11 @@ import {
   DayHours,
 } from '@/hooks/useCompanies';
 import { slugify } from '@/lib/slugify';
+import {
+  isValidBrazilianWhatsApp,
+  normalizeBrazilianWhatsApp,
+  WHATSAPP_INVALID_MESSAGE,
+} from '@/lib/whatsapp';
 import { Badge } from '@/components/ui/badge';
 
 const synonymsMap: Record<string, string[]> = {
@@ -34,7 +39,7 @@ const companySchema = z.object({
   title: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres').max(100),
   subtitle: z.string().min(3, 'Subtítulo deve ter no mínimo 3 caracteres').max(200),
   description: z.string().min(10, 'Descrição deve ter no mínimo 10 caracteres').max(2000),
-  whatsapp_number: z.string().min(10, 'Número inválido').max(20),
+  whatsapp_number: z.string().refine(isValidBrazilianWhatsApp, WHATSAPP_INVALID_MESSAGE),
   city: z.string().min(2, 'Cidade é obrigatória').max(100),
   segment: z.string().min(2, 'Segmento é obrigatório').max(100),
   subcategory: z.string().max(100).optional().or(z.literal('')),
@@ -243,7 +248,7 @@ export function CompanyForm({
       title: data.title,
       subtitle: data.subtitle,
       description: data.description,
-      whatsapp_number: data.whatsapp_number,
+      whatsapp_number: normalizeBrazilianWhatsApp(data.whatsapp_number) ?? data.whatsapp_number,
       city: data.city,
       cities: cities.length > 0 ? cities : data.city ? [data.city] : [],
       segment: data.segment,

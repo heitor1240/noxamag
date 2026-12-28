@@ -22,6 +22,8 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const About = lazy(() => import('./pages/About'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 const CadastroEmpresa = lazy(() => import('./pages/CadastroEmpresa'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const PainelEmpresa = lazy(() => import('./pages/PainelEmpresa'));
 
 const PrivacyPolicyPopup = lazy(() => import('./pages/PrivacyPolicyPopup'));
@@ -52,6 +54,8 @@ const App = () => (
                 <Route path="/auth/callback" element={<AuthCallback />} />
                 <Route path="/contato" element={<Contact />} />
                 <Route path="/sobre" element={<About />} />
+                <Route path="/privacidade" element={<PrivacyPolicy />} />
+                <Route path="/termos" element={<TermsOfService />} />
                 <Route
                   path="/dashboard"
                   element={

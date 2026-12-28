@@ -32,6 +32,8 @@ const RESERVED_SLUGS = new Set([
   'auth',
   'contato',
   'sobre',
+  'privacidade',
+  'termos',
   'dashboard',
   'cadastro',
   'painel',

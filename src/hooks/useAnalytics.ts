@@ -20,7 +20,19 @@ const getDeviceType = (): DeviceType => {
   return isMobile ? 'mobile' : 'desktop';
 };
 
+/** Respeita o banner: quem escolheu "somente essenciais" não gera analytics. */
+const analyticsAllowed = (): boolean => {
+  try {
+    const raw = localStorage.getItem('cookieConsent');
+    if (!raw) return true;
+    return JSON.parse(raw)?.analytics !== false;
+  } catch {
+    return true;
+  }
+};
+
 export const trackEvent = async (companyId: string, eventType: EventType) => {
+  if (!analyticsAllowed()) return;
   try {
     const deviceType = getDeviceType();
     const { error } = await supabase
@@ -36,6 +48,7 @@ export const trackEvent = async (companyId: string, eventType: EventType) => {
 };
 
 export const trackPageView = async () => {
+  if (!analyticsAllowed()) return;
   try {
     const deviceType = getDeviceType();
     const { error } = await supabase
