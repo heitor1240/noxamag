@@ -89,6 +89,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
           409,
         );
       }
+      // Troca de forma de pagamento (ex.: cartão -> Pix): remove o
+      // link antigo no Asaas para ele não gerar uma segunda assinatura
+      // se o pagador voltar a ele. Melhor esforço: se a remoção
+      // falhar, o registro local expirado e a idempotência do webhook
+      // (event_id + valor exato + last_payment_id) impedem liberação
+      // duplicada do premium.
+      if (existing.asaas_payment_link_id) {
+        try {
+          await new AsaasClient(config).deletePaymentLink(existing.asaas_payment_link_id);
+        } catch {
+          console.error('Não foi possível remover o link de pagamento antigo no Asaas.');
+        }
+      }
       await store.updateSubscription(existing.id, { status: 'expired' });
     }
 

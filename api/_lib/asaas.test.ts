@@ -89,6 +89,27 @@ describe('criação do link recorrente', () => {
     expect(body).not.toHaveProperty('endDate');
   });
 
+  it('troca de forma de pagamento remove o link antigo no Asaas', async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ deleted: true }));
+    const client = new AsaasClient(
+      {
+        apiKey: 'chave-teste',
+        webhookToken: 'token-teste',
+        environment: 'sandbox',
+        baseUrl: 'https://api-sandbox.asaas.com/v3',
+      },
+      fetchImpl as typeof fetch,
+    );
+
+    await client.deletePaymentLink('link_cartao_antigo');
+
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(
+      'https://api-sandbox.asaas.com/v3/paymentLinks/link_cartao_antigo',
+    );
+    expect(init.method).toBe('DELETE');
+  });
+
   it('erro do Asaas registra status e code/description, sem a chave', async () => {
     const fetchImpl = vi.fn(async () =>
       Response.json(

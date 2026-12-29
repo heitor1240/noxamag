@@ -220,6 +220,12 @@ export async function processAsaasEvent(
   }
 
   if (CONFIRMED_EVENTS.has(eventType) && payment) {
+    // Checkout substituído (troca de forma de pagamento expira o
+    // registro antigo e remove o link no Asaas): pagamento que ainda
+    // chegue por ele não libera nem duplica a assinatura vigente.
+    if (local.status === 'expired' || local.status === 'inactive') {
+      return { ...base, ignored: 'checkout substituído/expirado' };
+    }
     // Anti-fraude: só libera com o valor exato do plano.
     if (typeof payment.value !== 'number' || Math.abs(payment.value - SUBSCRIPTION_VALUE) > 0.001) {
       return { ...base, ignored: 'valor do pagamento diferente do plano' };
