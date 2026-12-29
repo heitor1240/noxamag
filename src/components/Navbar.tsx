@@ -103,8 +103,8 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
               </Button>
             </Link>
 
-            <ThemeToggle className="order-6 sm:order-none" />
-            <Link className="order-3 sm:order-none" to="/planos">
+            <ThemeToggle className="order-3 shrink-0 rounded-full bg-secondary/50 hover:bg-secondary sm:order-none sm:bg-transparent" />
+            <Link className="order-7 sm:order-none" to="/planos">
               <Button
                 variant="ghost"
                 size="sm"
@@ -113,7 +113,9 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
                 Planos
               </Button>
             </Link>
-            <Link className="order-4 sm:order-none" to="/sobre">
+            {/* Quebra de fileira no mobile: cima = Minha empresa + conta + tema; baixo = Sobre, Contato, Planos */}
+            <div aria-hidden="true" className="order-4 h-0 w-full sm:hidden" />
+            <Link className="order-5 sm:order-none" to="/sobre">
               <Button
                 variant="ghost"
                 size="sm"
@@ -127,7 +129,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
               <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="order-5 rounded-full bg-secondary/50 hover:bg-secondary sm:order-none">
+                    <Button variant="ghost" size="icon" className="order-2 shrink-0 rounded-full bg-secondary/50 hover:bg-secondary sm:order-none">
                       <UserIcon className="h-5 w-5" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -178,17 +180,18 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
             )}
 
             {!user && (
-              <Link className="order-5 sm:order-none" to="/auth">
+              <Link className="order-2 shrink-0 sm:order-none" to="/auth" aria-label="Entrar">
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                  className="h-9 w-9 rounded-full bg-secondary/50 px-0 text-muted-foreground hover:bg-secondary hover:text-foreground sm:w-auto sm:rounded-md sm:bg-transparent sm:px-3 sm:hover:bg-secondary/50"
                 >
-                  Entrar
+                  <UserIcon className="h-5 w-5 sm:hidden" />
+                  <span className="hidden sm:inline">Entrar</span>
                 </Button>
               </Link>
             )}
-            <Link className="order-2 sm:order-none" to="/contato">
+            <Link className="order-6 sm:order-none" to="/contato">
               <Button
                 size="sm"
                 className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 glow-primary"
