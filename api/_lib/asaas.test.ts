@@ -21,7 +21,7 @@ describe('configuração do Asaas', () => {
 });
 
 describe('criação do link recorrente', () => {
-  it('cria link Pix mensal de R$ 100 com uso único e preço do servidor', async () => {
+  it('link Pix usa UNDEFINED (link não aceita PIX) com dueDateLimitDays', async () => {
     const fetchImpl = vi.fn(async () =>
       Response.json({ id: 'link_1', url: 'https://www.asaas.com/c/link_1' }),
     );
@@ -40,7 +40,6 @@ describe('criação do link recorrente', () => {
       method: 'pix',
       externalReference: 'noxamag-company-1-ref',
       successUrl: 'https://www.noxamag.com/painel?assinatura=retorno',
-      expiresAt: new Date('2027-01-05T12:00:00.000Z'),
     });
 
     expect(link.url).toContain('asaas.com');
@@ -49,7 +48,8 @@ describe('criação do link recorrente', () => {
     const body = JSON.parse(String(init.body));
     expect(body).toMatchObject({
       value: 100,
-      billingType: 'PIX',
+      billingType: 'UNDEFINED',
+      dueDateLimitDays: 3,
       chargeType: 'RECURRENT',
       subscriptionCycle: 'MONTHLY',
       limit: 1,
@@ -79,10 +79,47 @@ describe('criação do link recorrente', () => {
       method: 'card',
       externalReference: 'ref',
       successUrl: 'https://www.noxamag.com/painel',
-      expiresAt: new Date('2027-01-05T12:00:00.000Z'),
     });
 
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body)).billingType).toBe('CREDIT_CARD');
+    const body = JSON.parse(String(init.body));
+    expect(body.billingType).toBe('CREDIT_CARD');
+    // dueDateLimitDays/endDate no cartão faziam o Asaas recusar com 400.
+    expect(body).not.toHaveProperty('dueDateLimitDays');
+    expect(body).not.toHaveProperty('endDate');
+  });
+
+  it('erro do Asaas registra status e code/description, sem a chave', async () => {
+    const fetchImpl = vi.fn(async () =>
+      Response.json(
+        { errors: [{ code: 'invalid_billingType', description: 'Forma inválida' }] },
+        { status: 400 },
+      ),
+    );
+    const client = new AsaasClient(
+      {
+        apiKey: 'chave-teste',
+        webhookToken: 'token-teste',
+        environment: 'sandbox',
+        baseUrl: 'https://api-sandbox.asaas.com/v3',
+      },
+      fetchImpl as typeof fetch,
+    );
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(
+      client.createRecurringPaymentLink({
+        companyName: 'Empresa Teste',
+        method: 'card',
+        externalReference: 'ref',
+        successUrl: 'https://www.noxamag.com/painel',
+      }),
+    ).rejects.toThrow('Não foi possível falar com o provedor');
+
+    const logged = errorSpy.mock.calls.flat().join(' ');
+    expect(logged).toContain('400');
+    expect(logged).toContain('invalid_billingType');
+    expect(logged).not.toContain('chave-teste');
+    errorSpy.mockRestore();
   });
 });

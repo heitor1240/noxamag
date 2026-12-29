@@ -41,6 +41,15 @@ Regras aplicadas pelo servidor:
 O front-end nunca altera o plano: mexer no navegador (F12) não libera
 o premium. Só o webhook autenticado do Asaas faz isso.
 
+> **Pix no link:** o Link de Pagamento do Asaas não aceita
+> `billingType: PIX` (só `BOLETO`, `CREDIT_CARD` ou `UNDEFINED`).
+> O botão "Assinar no Pix" cria o link como `UNDEFINED`: na página
+> hospedada o pagador escolhe Pix (ou boleto/cartão) e paga cada
+> cobrança mensal gerada pela assinatura. Não é Pix Automático
+> (débito recorrente autorizado), que depende de elegibilidade da
+> conta; quando ele estiver disponível, dá para evoluir. O botão de
+> cartão usa `CREDIT_CARD`, com débito automático mensal.
+
 ---
 
 ## Passo a passo para ligar (Heitor)
