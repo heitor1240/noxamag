@@ -34,6 +34,7 @@ import {
   type CompanyGalleryItem,
 } from '@/lib/companyGallery';
 import {
+  PROFILE_COVER_FOCUS_POSITION,
   getCompanyProfileStyle,
   normalizeCompanyProfileSettings,
   type ProfileSectionId,
@@ -353,13 +354,19 @@ const CompanyPage = () => {
     : descriptionText;
   const pageTitle = `${companyName} | ${segmentName} em ${cityName} | NoxaMag`;
   const pageUrl = `${SITE_URL}/${company.slug}`;
-  const imageUrl = company.image_url && /^https?:\/\//i.test(company.image_url)
-    ? company.image_url
+  const shareImage = company.cover_url || company.image_url;
+  const imageUrl = shareImage && /^https?:\/\//i.test(shareImage)
+    ? shareImage
     : `${SITE_URL}/noxa-logo.svg`;
   const companySocialLinks = Object.values(company.social_media || {}).filter(
     (url): url is string => Boolean(url),
   );
   const profileSettings = normalizeCompanyProfileSettings(company.profile_settings);
+  // Capa e logo separadas (editáveis no painel); sem os campos novos,
+  // o perfil usa a imagem atual nos dois papéis, como antes.
+  const coverUrl = company.cover_url || company.image_url;
+  const logoUrl = company.logo_url || null;
+  const coverObjectPosition = PROFILE_COVER_FOCUS_POSITION[profileSettings.coverFocus];
   const hasPublicProducts =
     ['premium', 'pro', 'enterprise'].includes(company.plan_type) &&
     company.is_active &&
@@ -423,6 +430,26 @@ const CompanyPage = () => {
       <CompanyGallerySection items={company.gallery_items} companyName={company.title} />
     ) : null,
     products: hasPublicProducts ? <CompanyProductsDisplay companyId={company.id} /> : null,
+    services:
+      uniqueSubcategories.length > 0 ? (
+        <section className="mb-8" aria-labelledby="company-services-heading">
+          <h2 id="company-services-heading" className="mb-4 text-xl font-semibold text-foreground">
+            Serviços
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {uniqueSubcategories.map((service) => (
+              <li key={service}>
+                <Badge variant="secondary" className="px-3 py-1 text-sm">
+                  {service}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null,
+    faq: isIndexableCompany ? (
+      <CompanyFaqSection companyId={company.id} companyName={company.title} />
+    ) : null,
     location:
       hasCoordinates || company.address ? (
         <section className="mb-8" aria-labelledby="company-location-heading">
@@ -649,10 +676,18 @@ const CompanyPage = () => {
             <section className="mb-8 grid overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[1.1fr_0.9fr]">
               <div className="relative min-h-[240px] md:min-h-[400px]">
                 <img
-                  src={company.image_url}
+                  src={coverUrl}
                   alt={company.title}
                   className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: coverObjectPosition }}
                 />
+                {logoUrl && (
+                  <img
+                    src={logoUrl}
+                    alt={`Logo de ${company.title}`}
+                    className="absolute bottom-4 left-4 h-16 w-16 rounded-full border-2 border-white bg-white object-contain p-1 shadow-lg"
+                  />
+                )}
               </div>
               <div className="flex flex-col justify-center p-6 md:p-10">
                 <div className="mb-4">{profileBadges}</div>
@@ -670,10 +705,18 @@ const CompanyPage = () => {
             <section className="mb-8 grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-[220px_1fr]">
               <div className="relative h-[190px] sm:h-full sm:min-h-[220px]">
                 <img
-                  src={company.image_url}
+                  src={coverUrl}
                   alt={company.title}
                   className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: coverObjectPosition }}
                 />
+                {logoUrl && (
+                  <img
+                    src={logoUrl}
+                    alt={`Logo de ${company.title}`}
+                    className="absolute bottom-3 left-3 h-12 w-12 rounded-full border-2 border-white bg-white object-contain p-1 shadow-lg"
+                  />
+                )}
               </div>
               <div className="flex flex-col justify-center p-5 md:p-7">
                 <div className="mb-3">{profileBadges}</div>
@@ -686,10 +729,18 @@ const CompanyPage = () => {
           ) : (
             <div className="relative mb-8 h-[300px] overflow-hidden rounded-xl md:h-[400px]">
               <img
-                src={company.image_url}
+                src={coverUrl}
                 alt={company.title}
                 className="h-full w-full object-cover"
+                style={{ objectPosition: coverObjectPosition }}
               />
+              {logoUrl && (
+                <img
+                  src={logoUrl}
+                  alt={`Logo de ${company.title}`}
+                  className="absolute right-6 top-6 h-16 w-16 rounded-full border-2 border-white bg-white object-contain p-1 shadow-lg md:h-20 md:w-20"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6">
                 <div className="mb-3">{profileBadges}</div>
@@ -773,10 +824,6 @@ const CompanyPage = () => {
           </div>
 
           {visibleProfileSections}
-
-          {isIndexableCompany && (
-            <CompanyFaqSection companyId={company.id} companyName={company.title} />
-          )}
         </div>
       </main>
 
@@ -820,6 +867,16 @@ const CompanyPage = () => {
             </div>
           </div>
         </section>
+      )}
+
+      {profileSettings.floatingWhatsapp && companyWhatsappUrl && (
+        <Button
+          onClick={handleWhatsAppClick}
+          aria-label="Chamar no WhatsApp"
+          className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full bg-green-700 p-0 text-white shadow-xl hover:bg-green-800 md:hidden"
+        >
+          <FaWhatsapp className="h-7 w-7" />
+        </Button>
       )}
 
       <Footer />

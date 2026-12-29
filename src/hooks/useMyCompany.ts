@@ -42,6 +42,8 @@ export interface MyCompanyUpdate {
   google_review_url?: string;
   website_url?: string;
   image_url?: string;
+  cover_url?: string | null;
+  logo_url?: string | null;
   description?: string;
   social_media?: SocialMedia | null;
   profile_settings?: CompanyProfileSettings;

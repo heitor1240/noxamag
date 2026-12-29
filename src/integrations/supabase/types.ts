@@ -39,6 +39,7 @@ export type Database = {
           cities: string[] | null;
           city: string | null;
           contact_email: string | null;
+          cover_url: string | null;
           created_at: string;
           description: string | null;
           display_order: number | null;
@@ -50,6 +51,7 @@ export type Database = {
           is_active: boolean | null;
           keywords: string[] | null;
           latitude: number | null;
+          logo_url: string | null;
           longitude: number | null;
           owner_id: string | null;
           plan_type: string;
@@ -85,6 +87,7 @@ export type Database = {
           is_active?: boolean | null;
           keywords?: string[] | null;
           latitude?: number | null;
+          logo_url?: string | null;
           longitude?: number | null;
           owner_id?: string | null;
           plan_type?: string;
@@ -120,6 +123,7 @@ export type Database = {
           is_active?: boolean | null;
           keywords?: string[] | null;
           latitude?: number | null;
+          logo_url?: string | null;
           longitude?: number | null;
           owner_id?: string | null;
           plan_type?: string;

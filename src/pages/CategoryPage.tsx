@@ -265,9 +265,14 @@ const CategoryPage = () => {
               <p className="text-muted-foreground mb-6">
                 Não encontramos empresas de {segmentDisplay} em {cityDisplay}.
               </p>
-              <Link to="/">
-                <Button>Ver todas as empresas</Button>
-              </Link>
+              <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                <Link to="/">
+                  <Button variant="outline">Ver todas as empresas</Button>
+                </Link>
+                <Link to="/planos">
+                  <Button>Sua empresa é dessa categoria? Cadastre</Button>
+                </Link>
+              </div>
             </div>
           )}
         </main>

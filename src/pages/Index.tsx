@@ -18,6 +18,7 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { Search, X, MapPin, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -457,7 +458,7 @@ const Index = () => {
               )}
 
               {/* CTA Button */}
-              <div className="mt-8 md:mt-10">
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 sm:flex-row">
                 <Button
                   size="lg"
                   onClick={() => {
@@ -468,6 +469,11 @@ const Index = () => {
                 >
                   Explorar Empresas
                 </Button>
+                <Link to="/planos">
+                  <Button size="lg" variant="outline" className="px-8 text-base">
+                    Tenho uma empresa: quero aparecer
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
@@ -562,11 +568,16 @@ const Index = () => {
                 ? 'Tente ajustar os filtros ou buscar por outro termo'
                 : 'Ainda não há empresas cadastradas'}
             </p>
-            {hasActiveFilters && (
-              <Button variant="outline" onClick={handleClearFilters}>
-                Limpar filtros
-              </Button>
-            )}
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+              {hasActiveFilters && (
+                <Button variant="outline" onClick={handleClearFilters}>
+                  Limpar filtros
+                </Button>
+              )}
+              <Link to="/planos">
+                <Button>Cadastre sua empresa no NoxaMag</Button>
+              </Link>
+            </div>
           </div>
         ) : (
           <>

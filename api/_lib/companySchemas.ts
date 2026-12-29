@@ -64,6 +64,8 @@ const baseCompanyUpdateFields = {
   website_url: optionalUrl,
   google_review_url: optionalUrl,
   image_url: optionalUrl,
+  cover_url: optionalUrl.nullable(),
+  logo_url: optionalUrl.nullable(),
   description: optionalText(5000),
   profile_settings: companyProfileSettingsSchema,
 };

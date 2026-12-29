@@ -2,6 +2,12 @@ import type { Tables } from '../../src/integrations/supabase/types.js';
 import { publicCompanyFaqs, type CompanyFaq } from '../../src/lib/companyFaq.js';
 import { slugify } from '../../src/lib/slugify.js';
 import {
+  PROFILE_COVER_FOCUS_POSITION,
+  getCompanyProfileCssText,
+  normalizeCompanyProfileSettings,
+  type ProfileSectionId,
+} from '../../src/lib/companyProfileSettings.js';
+import {
   formatBrazilianWhatsApp,
   normalizeBrazilianWhatsApp,
   whatsappUrl,
@@ -218,7 +224,10 @@ export function renderCompanyPage(
   const segmentName = company.segment?.trim() || '';
   const cities = companyCities(company);
   const services = companyServices(company);
-  const imageUrl = safeHttpUrl(company.image_url) || `${SITE_URL}/noxa-logo.svg`;
+  const imageUrl =
+    safeHttpUrl(company.cover_url) || safeHttpUrl(company.image_url) || `${SITE_URL}/noxa-logo.svg`;
+  const logoUrl = safeHttpUrl(company.logo_url);
+  const profileSettings = normalizeCompanyProfileSettings(company.profile_settings);
   const summary = truncate(company.description || company.subtitle || '', 400);
   const title = `${company.title} | ${segmentName} em ${cityName} | NoxaMag`;
   const description = truncate(
@@ -355,42 +364,44 @@ export function renderCompanyPage(
       `<p><a href="${escapeHtml(whatsappLink)}" rel="noopener noreferrer">Chamar no WhatsApp</a></p>`,
     );
   }
-  if (company.image_url && safeHttpUrl(company.image_url)) {
+  if (safeHttpUrl(company.cover_url) || safeHttpUrl(company.image_url)) {
     sections.push(
-      `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(company.title)}" />`,
+      `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(company.title)}" style="object-position: ${PROFILE_COVER_FOCUS_POSITION[profileSettings.coverFocus]};" />`,
     );
+    if (logoUrl) {
+      sections.push(
+        `<img src="${escapeHtml(logoUrl)}" alt="Logo de ${escapeHtml(company.title)}" />`,
+      );
+    }
   }
+  // Seções na ordem/visibilidade escolhidas pelo dono no painel. Seção
+  // oculta ganha o atributo hidden (some do visual), mas o conteúdo
+  // continua no HTML: descrição, serviços e contato são o que faz a
+  // empresa ser encontrada pelo Google e pelas IAs.
+  const profileSections: Partial<Record<ProfileSectionId, string>> = {};
   if (company.description?.trim()) {
-    sections.push(
-      `<section><h2>Sobre a empresa</h2><p>${escapeHtml(company.description.trim())}</p></section>`,
-    );
+    profileSections.description = `<section><h2>Sobre a empresa</h2><p>${escapeHtml(company.description.trim())}</p></section>`;
   }
   if (services.length > 0) {
-    sections.push(
-      `<section><h2>Serviços</h2><ul>${services
-        .map((service) => `<li>${escapeHtml(service)}</li>`)
-        .join('')}</ul></section>`,
-    );
+    profileSections.services = `<section><h2>Serviços</h2><ul>${services
+      .map((service) => `<li>${escapeHtml(service)}</li>`)
+      .join('')}</ul></section>`;
   }
   if (visibleProducts.length > 0) {
-    sections.push(
-      `<section><h2>Produtos e serviços</h2><ul>${visibleProducts
-        .map(
-          (product) =>
-            `<li><strong>${escapeHtml(product.name)}</strong>${product.price != null ? ` — ${escapeHtml(formatPrice(Number(product.price)))}` : ''}${product.description?.trim() ? `<br />${escapeHtml(product.description.trim())}` : ''}</li>`,
-        )
-        .join('')}</ul></section>`,
-    );
+    profileSections.products = `<section><h2>Produtos e serviços</h2><ul>${visibleProducts
+      .map(
+        (product) =>
+          `<li><strong>${escapeHtml(product.name)}</strong>${product.price != null ? ` — ${escapeHtml(formatPrice(Number(product.price)))}` : ''}${product.description?.trim() ? `<br />${escapeHtml(product.description.trim())}` : ''}</li>`,
+      )
+      .join('')}</ul></section>`;
   }
   if (visibleFaqs.length > 0) {
-    sections.push(
-      `<section><h2>Perguntas frequentes sobre ${escapeHtml(company.title)}</h2>${visibleFaqs
-        .map(
-          (faq) =>
-            `<article><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></article>`,
-        )
-        .join('')}</section>`,
-    );
+    profileSections.faq = `<section><h2>Perguntas frequentes sobre ${escapeHtml(company.title)}</h2>${visibleFaqs
+      .map(
+        (faq) =>
+          `<article><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></article>`,
+      )
+      .join('')}</section>`;
   }
 
   const contactItems: string[] = [];
@@ -414,7 +425,16 @@ export function renderCompanyPage(
     );
   }
   if (contactItems.length > 0) {
-    sections.push(`<section><h2>Contato</h2><ul>${contactItems.join('')}</ul></section>`);
+    profileSections.contact = `<section><h2>Contato</h2><ul>${contactItems.join('')}</ul></section>`;
+  }
+  for (const sectionId of profileSettings.sectionOrder) {
+    const sectionHtml = profileSections[sectionId];
+    if (!sectionHtml) continue;
+    sections.push(
+      profileSettings.hiddenSections.includes(sectionId)
+        ? sectionHtml.replace('<section', '<section hidden')
+        : sectionHtml,
+    );
   }
   sections.push(
     `<p><a href="${escapeHtml(categoryUrl)}">Mais empresas de ${escapeHtml(segmentName)} em ${escapeHtml(cityName)}</a></p>`,
@@ -430,7 +450,9 @@ export function renderCompanyPage(
       robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       jsonLd,
     },
-    bodyHtml: pageShell(sections.join('\n')),
+    bodyHtml: pageShell(
+      `<div data-profile-theme="${profileSettings.theme}" data-profile-hero="${profileSettings.heroLayout}" style="${escapeHtml(getCompanyProfileCssText(profileSettings))}">\n${sections.join('\n')}\n</div>`,
+    ),
   };
 }
 

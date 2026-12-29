@@ -72,6 +72,14 @@ const Footer = () => {
                   Contato
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/cadastro"
+                  className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 group"
+                >
+                  Cadastre sua empresa
+                </Link>
+              </li>
             </ul>
           </div>
 
