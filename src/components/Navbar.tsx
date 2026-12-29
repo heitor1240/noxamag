@@ -91,9 +91,9 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
           </div>
 
           {/* LINKS */}
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:flex-nowrap">
 
-            <Link to={user ? (myCompany ? '/painel' : '/cadastro') : '/cadastro'}>
+            <Link className="order-1 sm:order-none" to={user ? (myCompany ? '/painel' : '/cadastro') : '/cadastro'}>
               <Button
                 variant="outline"
                 size="sm"
@@ -103,8 +103,8 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
               </Button>
             </Link>
 
-            <ThemeToggle />
-            <Link to="/planos">
+            <ThemeToggle className="order-6 sm:order-none" />
+            <Link className="order-3 sm:order-none" to="/planos">
               <Button
                 variant="ghost"
                 size="sm"
@@ -113,7 +113,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
                 Planos
               </Button>
             </Link>
-            <Link to="/sobre">
+            <Link className="order-4 sm:order-none" to="/sobre">
               <Button
                 variant="ghost"
                 size="sm"
@@ -127,7 +127,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
               <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="rounded-full bg-secondary/50 hover:bg-secondary">
+                    <Button variant="ghost" size="icon" className="order-5 rounded-full bg-secondary/50 hover:bg-secondary sm:order-none">
                       <UserIcon className="h-5 w-5" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -178,7 +178,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
             )}
 
             {!user && (
-              <Link to="/auth">
+              <Link className="order-5 sm:order-none" to="/auth">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -188,7 +188,7 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
                 </Button>
               </Link>
             )}
-            <Link to="/contato">
+            <Link className="order-2 sm:order-none" to="/contato">
               <Button
                 size="sm"
                 className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 glow-primary"

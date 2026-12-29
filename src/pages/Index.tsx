@@ -465,12 +465,12 @@ const Index = () => {
                     handleCloseHero();
                     document.querySelector('main')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/30 glow-primary px-8 text-base"
+                  className="h-auto min-h-11 w-full whitespace-normal px-6 py-2.5 text-center text-base bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/30 glow-primary sm:w-auto sm:px-8"
                 >
                   Explorar Empresas
                 </Button>
-                <Link to="/planos">
-                  <Button size="lg" variant="outline" className="px-8 text-base">
+                <Link to="/planos" className="w-full sm:w-auto">
+                  <Button size="lg" variant="outline" className="h-auto min-h-11 w-full whitespace-normal px-6 py-2.5 text-center text-base sm:w-auto sm:px-8">
                     Tenho uma empresa: quero aparecer
                   </Button>
                 </Link>
