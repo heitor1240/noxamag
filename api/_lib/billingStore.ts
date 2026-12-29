@@ -36,7 +36,7 @@ export function requireServiceSupabase(
 }
 
 const SUBSCRIPTION_COLUMNS =
-  'id, company_id, status, billing_type, value, external_reference, asaas_customer_id, asaas_subscription_id, asaas_payment_link_id, checkout_url, checkout_expires_at, current_period_start, current_period_end, next_due_date, grace_until, cancel_at_period_end, canceled_at, last_payment_id, last_payment_status, last_payment_at, created_at, updated_at';
+  'id, company_id, provider, status, billing_type, value, external_reference, asaas_customer_id, asaas_subscription_id, asaas_payment_link_id, checkout_url, checkout_expires_at, current_period_start, current_period_end, next_due_date, grace_until, cancel_at_period_end, canceled_at, last_payment_id, last_payment_status, last_payment_at, created_at, updated_at';
 
 function normalizeSubscription(row: Record<string, unknown>): CompanySubscription {
   return {
@@ -50,6 +50,7 @@ export class SupabaseBillingStore implements BillingStore {
 
   async recordEvent(input: Parameters<BillingStore['recordEvent']>[0]): Promise<boolean> {
     const { error } = await this.supabase.from('payment_events').insert({
+      provider: input.provider ?? 'asaas',
       event_id: input.eventId,
       event_type: input.eventType,
       company_id: input.companyId,
@@ -154,3 +155,4 @@ export class SupabaseBillingStore implements BillingStore {
     return (data ?? []).map((row) => normalizeSubscription(row as Record<string, unknown>));
   }
 }
+
