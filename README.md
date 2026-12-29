@@ -32,8 +32,12 @@ A plataforma foi pensada para separar bem as responsabilidades:
 - Painel para a empresa editar suas informações
 - Publicação controlada por aprovação e ativação do perfil
 
-### Planos
+### Planos e cobrança
 
+- Assinatura única de **R$ 100/mês** com Pix ou cartão de crédito via Asaas
+- Pagamento em página hospedada do Asaas: nenhum dado de cartão passa pelo NoxaMag
+- Premium liberado automaticamente pelo webhook de pagamento confirmado; vencimento tem 5 dias de tolerância, estorno revoga e cancelamento vale até o fim do período pago
+- Guia de ativação passo a passo em [`docs/cobranca-asaas.md`](docs/cobranca-asaas.md)
 - Planos **premium**, **pro** e **enterprise**
 - Edição completa do perfil no painel, mesmo enquanto a empresa aguarda aprovação
 - Cadastro de produtos sem limite de quantidade nos planos premium, pro e enterprise
@@ -56,7 +60,7 @@ A plataforma foi pensada para separar bem as responsabilidades:
 - Login, cadastro, OAuth e recuperação de senha com Supabase Auth
 - Operações privadas da empresa validadas no servidor
 - Políticas RLS aplicadas com o token do próprio usuário
-- API sem recebimento de senhas e sem uso da chave `service_role`
+- API sem recebimento de senhas; a chave `service_role` é usada somente no servidor, nas rotas de cobrança, e nunca vai para o front-end
 
 ---
 
@@ -128,6 +132,11 @@ Crie o arquivo de ambiente a partir do `.env.example` e configure, entre outras,
 | --- | --- |
 | `SUPABASE_URL` | URL do projeto no Supabase |
 | `SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase |
+| `ASAAS_ENV` | `sandbox` para testes ou `production` |
+| `ASAAS_API_KEY` | Chave de API do Asaas (somente servidor) |
+| `ASAAS_WEBHOOK_TOKEN` | Token de autenticação do webhook do Asaas |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave `service_role` do Supabase (somente servidor, cobrança) |
+| `CRON_SECRET` | Segredo do cron diário de reconciliação de assinaturas |
 
 ### 3. Iniciar o front-end
 
@@ -151,7 +160,7 @@ Execute na raiz do projeto para testar localmente as funções serverless junto 
 
 - Autenticação, OAuth e recuperação de senha continuam no Supabase Auth.
 - As operações privadas de cadastro e edição da empresa passam por `api/companies/me`, que valida o token do Supabase no servidor e aplica as políticas RLS usando o token do próprio usuário.
-- A API não recebe senhas nem usa a chave `service_role`.
+- A API não recebe senhas. A chave `service_role` é usada somente no servidor, nas rotas de cobrança (`api/billing`), para o webhook atualizar assinatura e plano; ela nunca vai para o front-end, para o Git ou para logs.
 - A aprovação e a ativação continuam controlando a publicação do perfil.
 - As páginas públicas são renderizadas por `api/public-page`, que lê empresas ativas e aprovadas (fora do plano demo) com a chave pública e injeta o conteúdo no shell da SPA. As variáveis `SUPABASE_URL` e `SUPABASE_ANON_KEY` precisam estar configuradas na Vercel.
 - As perguntas frequentes vivem na tabela `company_faqs`, são editadas no painel da empresa via `api/companies/me/faqs` e apenas lidas pelo perfil público. A migração precisa ser aplicada no Supabase antes do deploy desta funcionalidade.
@@ -159,6 +168,7 @@ Execute na raiz do projeto para testar localmente as funções serverless junto 
   - `supabase/migrations/20261118105000_premium_company_owner_dashboard.sql`
   - `supabase/migrations/20261118160500_company_products.sql`
   - `supabase/migrations/20261228120000_company_faqs.sql`
+  - `supabase/migrations/20261229180000_company_subscriptions_asaas.sql` (cobrança Asaas; aplicar antes do deploy e das variáveis `ASAAS_*`)
 
 ---
 

@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import Footer from '@/components/Footer';
 import { FaWhatsapp } from 'react-icons/fa';
 import { getUpgradeUrl } from '@/config/demo';
+import { SubscribeButtons } from '@/components/dashboard/SubscriptionCard';
 
 /**
  * Página pública de planos (/planos).
@@ -112,14 +113,10 @@ const Plans = () => (
             ))}
           </ul>
 
-          <Link to="/cadastro" className="block">
-            <Button size="lg" className="w-full">
-              Cadastre sua empresa
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
+          <SubscribeButtons />
           <p className="text-center text-sm text-muted-foreground">
-            O cadastro cria sua conta e o perfil da empresa para edição no painel. A publicação
+            Ainda não tem conta? O cadastro cria sua conta e o perfil da empresa para
+            edição no painel, e a assinatura é feita com Pix ou cartão. A publicação
             passa por aprovação.
           </p>
           <a href={getUpgradeUrl()} target="_blank" rel="noopener noreferrer" className="block">
@@ -148,13 +145,14 @@ const Plans = () => (
           Pronto para aparecer quando o cliente procurar?
         </h2>
         <p className="text-muted-foreground">
-          Cadastre sua empresa, monte o perfil no painel e fale com a gente no WhatsApp para
-          ativar a assinatura de R$ 100/mês.
+          Cadastre sua empresa, monte o perfil no painel e assine por R$ 100/mês com Pix
+          ou cartão. O plano completo libera automaticamente após a confirmação do
+          pagamento.
         </p>
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Link to="/cadastro">
             <Button size="lg">
-              Cadastre sua empresa
+              Assinar por R$ 100/mês
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>

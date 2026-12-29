@@ -255,6 +255,134 @@ export type Database = {
           },
         ];
       };
+      company_subscriptions: {
+        Row: {
+          asaas_customer_id: string | null;
+          asaas_payment_link_id: string | null;
+          asaas_subscription_id: string | null;
+          billing_type: string;
+          cancel_at_period_end: boolean;
+          canceled_at: string | null;
+          checkout_expires_at: string | null;
+          checkout_url: string | null;
+          company_id: string;
+          created_at: string;
+          current_period_end: string | null;
+          current_period_start: string | null;
+          external_reference: string;
+          grace_until: string | null;
+          id: string;
+          last_payment_at: string | null;
+          last_payment_id: string | null;
+          last_payment_status: string | null;
+          next_due_date: string | null;
+          provider: string;
+          status: string;
+          updated_at: string;
+          value: number;
+        };
+        Insert: {
+          asaas_customer_id?: string | null;
+          asaas_payment_link_id?: string | null;
+          asaas_subscription_id?: string | null;
+          billing_type?: string;
+          cancel_at_period_end?: boolean;
+          canceled_at?: string | null;
+          checkout_expires_at?: string | null;
+          checkout_url?: string | null;
+          company_id: string;
+          created_at?: string;
+          current_period_end?: string | null;
+          current_period_start?: string | null;
+          external_reference: string;
+          grace_until?: string | null;
+          id?: string;
+          last_payment_at?: string | null;
+          last_payment_id?: string | null;
+          last_payment_status?: string | null;
+          next_due_date?: string | null;
+          provider?: string;
+          status?: string;
+          updated_at?: string;
+          value?: number;
+        };
+        Update: {
+          asaas_customer_id?: string | null;
+          asaas_payment_link_id?: string | null;
+          asaas_subscription_id?: string | null;
+          billing_type?: string;
+          cancel_at_period_end?: boolean;
+          canceled_at?: string | null;
+          checkout_expires_at?: string | null;
+          checkout_url?: string | null;
+          company_id?: string;
+          created_at?: string;
+          current_period_end?: string | null;
+          current_period_start?: string | null;
+          external_reference?: string;
+          grace_until?: string | null;
+          id?: string;
+          last_payment_at?: string | null;
+          last_payment_id?: string | null;
+          last_payment_status?: string | null;
+          next_due_date?: string | null;
+          provider?: string;
+          status?: string;
+          updated_at?: string;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'company_subscriptions_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      payment_events: {
+        Row: {
+          asaas_payment_id: string | null;
+          asaas_subscription_id: string | null;
+          company_id: string | null;
+          company_subscription_id: string | null;
+          created_at: string;
+          event_id: string;
+          event_type: string;
+          id: string;
+          processed_at: string;
+          provider: string;
+          summary: Json;
+        };
+        Insert: {
+          asaas_payment_id?: string | null;
+          asaas_subscription_id?: string | null;
+          company_id?: string | null;
+          company_subscription_id?: string | null;
+          created_at?: string;
+          event_id: string;
+          event_type: string;
+          id?: string;
+          processed_at?: string;
+          provider?: string;
+          summary?: Json;
+        };
+        Update: {
+          asaas_payment_id?: string | null;
+          asaas_subscription_id?: string | null;
+          company_id?: string | null;
+          company_subscription_id?: string | null;
+          created_at?: string;
+          event_id?: string;
+          event_type?: string;
+          id?: string;
+          processed_at?: string;
+          provider?: string;
+          summary?: Json;
+        };
+        Relationships: [];
+      };
       favorites: {
         Row: {
           company_id: string;
