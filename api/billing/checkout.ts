@@ -107,7 +107,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       method,
       externalReference,
       successUrl: `${SITE_URL}/painel?assinatura=retorno`,
-      expiresAt,
     });
 
     await store.updateSubscription(subscription.id, {

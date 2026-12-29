@@ -90,9 +90,23 @@ export class AsaasClient {
     });
 
     if (!response.ok) {
-      // Não registramos corpo da resposta nem headers: podem conter
-      // dados do pagador. Só o status ajuda no diagnóstico.
-      console.error(`Asaas API request failed: ${init.method ?? 'GET'} ${path} -> ${response.status}`);
+      // Diagnóstico sem vazar dados: só status + code/description do
+      // array `errors` do Asaas (nunca headers, chave ou dados do pagador).
+      let detail = '';
+      try {
+        const payload = (await response.json()) as {
+          errors?: Array<{ code?: string; description?: string }>;
+        };
+        detail = (payload.errors ?? [])
+          .map((error) => [error.code, error.description].filter(Boolean).join(': '))
+          .filter(Boolean)
+          .join(' | ');
+      } catch {
+        detail = '';
+      }
+      console.error(
+        `Asaas API request failed: ${init.method ?? 'GET'} ${path} -> ${response.status}${detail ? ` (${detail})` : ''}`,
+      );
       throw new ApiError(
         'Não foi possível falar com o provedor de pagamento agora. Tente novamente em instantes.',
         502,
@@ -105,16 +119,26 @@ export class AsaasClient {
 
   /**
    * Cria um Link de Pagamento recorrente de uso único (limit: 1) para
-   * a empresa. O pagador preenche os próprios dados e paga Pix ou
-   * cartão na página hospedada do Asaas; a assinatura mensal é criada
-   * pelo Asaas e confirmada depois pelo webhook.
+   * a empresa. O pagador preenche os próprios dados na página hospedada
+   * do Asaas; a assinatura mensal é criada pelo Asaas e confirmada
+   * depois pelo webhook.
+   *
+   * Formas de pagamento (doc oficial de Link de Pagamento): o
+   * billingType do link aceita BOLETO, CREDIT_CARD ou UNDEFINED — não
+   * existe PIX no link. Por isso:
+   * - cartão: CREDIT_CARD (débito automático mensal);
+   * - Pix: UNDEFINED, em que o pagador escolhe a forma na página
+   *   hospedada (Pix, boleto ou cartão) e paga cada cobrança mensal
+   *   gerada pela assinatura. Não é Pix Automático (indisponível na
+   *   conta); é a assinatura comum com cobrança Pix a cada ciclo.
+   * dueDateLimitDays só vai no UNDEFINED, porque a doc exige o campo
+   * sempre que o link permite boleto; no cartão ele é recusado (400).
    */
   async createRecurringPaymentLink(input: {
     companyName: string;
     method: BillingMethod;
     externalReference: string;
     successUrl: string;
-    expiresAt: Date;
   }): Promise<AsaasPaymentLink> {
     const link = await this.request<AsaasPaymentLink>('/paymentLinks', {
       method: 'POST',
@@ -122,13 +146,12 @@ export class AsaasClient {
         name: 'Assinatura NoxaMag',
         description: `Assinatura mensal do NoxaMag para ${input.companyName} — R$ 100/mês, cancele quando quiser.`,
         value: SUBSCRIPTION_VALUE,
-        billingType: input.method === 'pix' ? 'PIX' : 'CREDIT_CARD',
+        billingType: input.method === 'pix' ? 'UNDEFINED' : 'CREDIT_CARD',
         chargeType: 'RECURRENT',
         subscriptionCycle: SUBSCRIPTION_CYCLE,
-        dueDateLimitDays: 3,
+        ...(input.method === 'pix' ? { dueDateLimitDays: 3 } : {}),
         limit: 1,
         externalReference: input.externalReference,
-        endDate: input.expiresAt.toISOString().slice(0, 10),
         notificationEnabled: true,
         callback: { successUrl: input.successUrl, autoRedirect: true },
       }),
