@@ -30,6 +30,7 @@ import { CompanyProductsManager } from '@/components/dashboard/CompanyProductsMa
 import { CompanyFaqManager } from '@/components/dashboard/CompanyFaqManager';
 import { CompanyProfileCustomizer } from '@/components/dashboard/CompanyProfileCustomizer';
 import { CompanyGalleryManager } from '@/components/dashboard/CompanyGalleryManager';
+import { SubscribeButtons, SubscriptionCard } from '@/components/dashboard/SubscriptionCard';
 import { getUpgradeUrl } from '@/config/demo';
 import { normalizeBrazilianWhatsApp, WHATSAPP_INVALID_MESSAGE } from '@/lib/whatsapp';
 import { generateCompanyUrl } from '@/lib/slugify';
@@ -287,6 +288,8 @@ export default function PainelEmpresa() {
           </p>
         </header>
 
+        <SubscriptionCard planType={company.plan_type} />
+
         {/* Dados básicos */}
         <section className="rounded-2xl border border-border p-6 space-y-4">
           <h2 className="text-lg font-semibold text-foreground">Dados básicos</h2>
@@ -478,14 +481,12 @@ export default function PainelEmpresa() {
                 Quer liberar tudo para sua empresa?
               </h3>
               <p className="text-sm text-muted-foreground">
-                Fale com um consultor da GV360 e ative o plano completo.
+                Assine com Pix ou cartão e o plano completo libera automaticamente
+                após a confirmação do pagamento.
               </p>
-              <Button asChild className="gap-2">
-                <a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle className="h-4 w-4" />
-                  Falar no WhatsApp
-                </a>
-              </Button>
+              <div className="mx-auto max-w-sm">
+                <SubscribeButtons />
+              </div>
             </div>
           </section>
         )}

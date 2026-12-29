@@ -25,5 +25,11 @@
       "destination": "/index.html",
       "source": "/((?!api/.*|src/.*|node_modules/.*|@vite/.*|@react-refresh|.*\\.[a-zA-Z0-9]+$).*)"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/billing/reconcile",
+      "schedule": "0 12 * * *"
+    }
   ]
 }
