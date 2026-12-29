@@ -83,8 +83,13 @@ const Contact = () => {
       {/* INFO GRID */}
       <section className="container mx-auto px-4 pb-20">
         <div className="grid md:grid-cols-4 gap-6">
-          <InfoCard icon={<Phone />} title="Telefone" content="+55 47 99209-4044" />
-          <InfoCard icon={<Mail />} title="E-mail" content={email} />
+          <InfoCard
+            icon={<Phone />}
+            title="Telefone / WhatsApp"
+            content="+55 47 99209-4044"
+            href={`https://wa.me/${whatsappNumber}?text=Olá! Gostaria de mais informações sobre o NoxaMag.`}
+          />
+          <InfoCard icon={<Mail />} title="E-mail" content={email} href={`mailto:${email}`} />
           <InfoCard icon={<MapPin />} title="Localização" content="Paraná, Brasil" />
           <InfoCard icon={<Clock />} title="Atendimento" content="Seg. a Sex. — 8h às 18h" />
         </div>
@@ -121,10 +126,12 @@ const InfoCard = ({
   icon,
   title,
   content,
+  href,
 }: {
   icon: React.ReactNode;
   title: string;
   content: string;
+  href?: string;
 }) => (
   <Card className="border-border">
     <CardContent className="p-6 space-y-3">
@@ -132,7 +139,18 @@ const InfoCard = ({
         {icon}
       </div>
       <h3 className="font-semibold">{title}</h3>
-      <p className="text-muted-foreground text-sm">{content}</p>
+      {href ? (
+        <a
+          href={href}
+          target={href.startsWith('http') ? '_blank' : undefined}
+          rel="noopener noreferrer"
+          className="block break-all text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+        >
+          {content}
+        </a>
+      ) : (
+        <p className="text-muted-foreground text-sm">{content}</p>
+      )}
     </CardContent>
   </Card>
 );

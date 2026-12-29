@@ -44,6 +44,8 @@ function makeCompany(overrides: Partial<PublicCompany> = {}): PublicCompany {
     review_status: 'approved',
     rejection_reason: null,
     contact_email: null,
+    cover_url: null,
+    logo_url: null,
     owner_id: null,
     ...overrides,
   } as PublicCompany;
@@ -176,6 +178,40 @@ describe('renderPlansPage', () => {
     expect(page.bodyHtml).toContain('href="/cadastro"');
     expect(page.bodyHtml).toContain('Perguntas frequentes');
     expect(page.head.jsonLd.join('\n')).toContain('FAQPage');
+  });
+  it('aplica tema/paleta e visibilidade visual sem remover conteúdo do HTML', () => {
+    const page = renderCompanyPage(
+      makeCompany({
+        cover_url: 'https://example.com/capa.jpg',
+        logo_url: 'https://example.com/logo.png',
+        profile_settings: {
+          heroLayout: 'editorial',
+          theme: 'light',
+          paletteId: 'verde',
+          primaryColor: '#2e7d32',
+          accentColor: '#dff2e3',
+          coverFocus: 'top',
+          floatingWhatsapp: true,
+          sectionOrder: ['faq', 'description', 'services', 'contact'],
+          hiddenSections: ['description'],
+        },
+      }),
+      [],
+      faqs,
+    );
+    expect(page.bodyHtml).toContain('data-profile-theme="light"');
+    expect(page.bodyHtml).toContain('--background: 0 0% 100%;');
+    expect(page.bodyHtml).toContain('https://example.com/capa.jpg');
+    expect(page.bodyHtml).toContain('Logo de GG Jardinagem');
+    expect(page.bodyHtml).toContain('object-position: top');
+    // Descrição oculta visualmente, mas presente para Google/IA.
+    expect(page.bodyHtml).toContain('<section hidden><h2>Sobre a empresa</h2>');
+    expect(page.bodyHtml).toContain('Manutenção de jardins');
+    expect(page.bodyHtml).toContain('Chamar no WhatsApp');
+    // FAQ vem antes da descrição, na ordem escolhida pelo dono.
+    expect(page.bodyHtml.indexOf('Perguntas frequentes')).toBeLessThan(
+      page.bodyHtml.indexOf('Sobre a empresa'),
+    );
   });
 });
 

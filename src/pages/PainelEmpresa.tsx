@@ -422,8 +422,9 @@ export default function PainelEmpresa() {
 
         <CompanyProfileCustomizer
           company={company}
+          userId={user?.id}
           isSaving={updateCompany.isPending}
-          onSave={(profile_settings) => updateCompany.mutate({ profile_settings })}
+          onSave={(customization) => updateCompany.mutate(customization)}
         />
 
         {isPremium && (

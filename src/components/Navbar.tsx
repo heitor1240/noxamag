@@ -177,6 +177,17 @@ const Navbar = ({ searchQuery, onSearchChange }: NavbarProps) => {
               </AlertDialog>
             )}
 
+            {!user && (
+              <Link to="/auth">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                >
+                  Entrar
+                </Button>
+              </Link>
+            )}
             <Link to="/contato">
               <Button
                 size="sm"

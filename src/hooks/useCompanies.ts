@@ -40,6 +40,8 @@ export interface Company {
   subtitle: string;
   description: string;
   image_url: string;
+  cover_url: string | null;
+  logo_url: string | null;
   rating: number;
   whatsapp_number: string;
   city: string;
@@ -108,6 +110,8 @@ const transformCompany = (data: CompanyRow): Company => ({
   review_status: (data.review_status ?? 'approved') as CompanyReviewStatus,
   rejection_reason: data.rejection_reason ?? null,
   contact_email: data.contact_email ?? null,
+  cover_url: data.cover_url ?? null,
+  logo_url: data.logo_url ?? null,
   profile_settings: normalizeCompanyProfileSettings(data.profile_settings),
   gallery_items: normalizeCompanyGalleryItems(data.gallery_items),
 });

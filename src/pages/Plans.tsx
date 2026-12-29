@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Footer from '@/components/Footer';
+import { FaWhatsapp } from 'react-icons/fa';
+import { getUpgradeUrl } from '@/config/demo';
 
 /**
  * Página pública de planos (/planos).
@@ -120,6 +122,12 @@ const Plans = () => (
             O cadastro cria sua conta e o perfil da empresa para edição no painel. A publicação
             passa por aprovação.
           </p>
+          <a href={getUpgradeUrl()} target="_blank" rel="noopener noreferrer" className="block">
+            <Button size="lg" variant="outline" className="w-full">
+              <FaWhatsapp className="mr-2 h-5 w-5 text-green-600" />
+              Falar no WhatsApp antes de assinar
+            </Button>
+          </a>
         </CardContent>
       </Card>
 
@@ -133,6 +141,30 @@ const Plans = () => (
             <p className="text-muted-foreground leading-relaxed">{item.answer}</p>
           </article>
         ))}
+      </section>
+
+      <section className="mx-auto mt-16 max-w-3xl text-center space-y-4">
+        <h2 className="text-3xl font-bold text-foreground">
+          Pronto para aparecer quando o cliente procurar?
+        </h2>
+        <p className="text-muted-foreground">
+          Cadastre sua empresa, monte o perfil no painel e fale com a gente no WhatsApp para
+          ativar a assinatura de R$ 100/mês.
+        </p>
+        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <Link to="/cadastro">
+            <Button size="lg">
+              Cadastre sua empresa
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </Link>
+          <a href={getUpgradeUrl()} target="_blank" rel="noopener noreferrer">
+            <Button size="lg" variant="outline">
+              <FaWhatsapp className="mr-2 h-5 w-5 text-green-600" />
+              Falar no WhatsApp
+            </Button>
+          </a>
+        </div>
       </section>
     </section>
 

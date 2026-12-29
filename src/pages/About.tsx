@@ -144,12 +144,19 @@ const About = () => {
           </p>
           <br />
           <br />
-          <Link to="/contato">
-            <Button size="lg" className="h-12 px-8">
-              Entrar em contato
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
+          <div className="flex flex-col justify-center gap-3 sm:flex-row">
+            <Link to="/planos">
+              <Button size="lg" className="h-12 px-8">
+                Ver planos e cadastrar
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+            <Link to="/contato">
+              <Button size="lg" variant="outline" className="h-12 px-8">
+                Entrar em contato
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
