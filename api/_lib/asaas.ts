@@ -163,6 +163,17 @@ export class AsaasClient {
     return link;
   }
 
+  /**
+   * Remove um Link de Pagamento pendente (troca de forma de pagamento):
+   * impede novos pagamentos pelo link antigo, evitando assinatura
+   * duplicada se o pagador voltar a ele. Doc: DELETE /paymentLinks/{id}.
+   */
+  async deletePaymentLink(paymentLinkId: string): Promise<void> {
+    await this.request(`/paymentLinks/${encodeURIComponent(paymentLinkId)}`, {
+      method: 'DELETE',
+    });
+  }
+
   /** Cancela a recorrência no Asaas (cobranças pagas permanecem). */
   async deleteSubscription(asaasSubscriptionId: string): Promise<void> {
     await this.request(`/subscriptions/${encodeURIComponent(asaasSubscriptionId)}`, {

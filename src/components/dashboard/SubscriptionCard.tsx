@@ -159,9 +159,12 @@ export function SubscriptionCard({ planType }: { planType: string }) {
             confirmar, a liberação é automática.
           </p>
           {subscription.checkoutUrl ? (
-            <Button asChild className="w-full sm:w-auto">
-              <a href={subscription.checkoutUrl}>Continuar pagamento</a>
-            </Button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild className="w-full sm:w-auto">
+                <a href={subscription.checkoutUrl}>Continuar pagamento</a>
+              </Button>
+              <SwitchMethodButton billingType={subscription.billingType} />
+            </div>
           ) : (
             <SubscribeButtons />
           )}
@@ -189,6 +192,34 @@ export function SubscriptionCard({ planType }: { planType: string }) {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Troca a forma de pagamento de um checkout pendente (ex.: cartão ->
+ * Pix). O servidor encerra o link antigo no Asaas e gera um novo na
+ * forma escolhida, mantendo uma única assinatura viva por empresa.
+ */
+function SwitchMethodButton({ billingType }: { billingType: string }) {
+  const startCheckout = useStartCheckout();
+  const target = billingType === 'CREDIT_CARD' ? 'pix' : 'card';
+
+  return (
+    <Button
+      variant="outline"
+      className="w-full sm:w-auto"
+      disabled={startCheckout.isPending}
+      onClick={() => startCheckout.mutate(target)}
+    >
+      {startCheckout.isPending ? (
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      ) : target === 'pix' ? (
+        <QrCode className="mr-2 h-4 w-4" />
+      ) : (
+        <CreditCard className="mr-2 h-4 w-4" />
+      )}
+      {target === 'pix' ? 'Trocar para Pix' : 'Trocar para cartão'}
+    </Button>
   );
 }
 

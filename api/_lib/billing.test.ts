@@ -120,6 +120,34 @@ describe('processAsaasEvent', () => {
     expect(store.subscription.current_period_end).toContain('2027-02-02');
   });
 
+  it('pagamento pelo checkout antigo (trocado cartão->Pix) não libera duplicado', async () => {
+    // Registro do checkout de cartão expirado pela troca para Pix.
+    const store = new FakeStore(
+      makeSubscription({ status: 'expired', billing_type: 'CREDIT_CARD' }),
+    );
+    const result = await processAsaasEvent(
+      store,
+      {
+        id: 'evt_antigo',
+        event: 'PAYMENT_CONFIRMED',
+        payment: {
+          id: 'pay_antigo',
+          subscription: 'sub_asaas_antiga',
+          paymentLink: 'link_123',
+          value: 100,
+          status: 'CONFIRMED',
+          billingType: 'CREDIT_CARD',
+          dueDate: '2027-01-02',
+        },
+      },
+      NOW,
+    );
+
+    expect(result.ignored).toBe('checkout substituído/expirado');
+    expect(store.plan).toBe('demo');
+    expect(store.subscription.status).toBe('expired');
+  });
+
   it('evento repetido é idempotente e não estende o período', async () => {
     const store = new FakeStore(makeSubscription());
     const event = {
