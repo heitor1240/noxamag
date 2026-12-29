@@ -64,6 +64,8 @@ import { Badge } from '@/components/ui/badge';
 import { ProfileQualityBadge } from './ProfileQualityBadge';
 import { sendCompanyReviewEmail } from '@/lib/companyReviewEmails';
 import { CompanyAccessDialog } from './CompanyAccessDialog';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface SortableRowProps {
   company: Company;
@@ -73,6 +75,7 @@ interface SortableRowProps {
   onToggleActive: (company: Company) => void;
   onPromoteToPremium: (company: Company) => Promise<void> | void;
   onRemovePremium: (company: Company) => Promise<void> | void;
+  onManualPayment: (company: Company) => void;
   isTogglingActive: boolean;
 }
 
@@ -84,6 +87,7 @@ function SortableRow({
   onToggleActive,
   onPromoteToPremium,
   onRemovePremium,
+  onManualPayment,
   isTogglingActive,
 }: SortableRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -169,6 +173,9 @@ function SortableRow({
               Remover Premium
             </Button>
           )}
+          <Button variant="outline" size="sm" onClick={() => onManualPayment(company)}>
+            Registrar pagamento manual
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -209,6 +216,8 @@ export function CompaniesTable() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [companyForManualPayment, setCompanyForManualPayment] = useState<Company | null>(null);
+  const [registeringManualPayment, setRegisteringManualPayment] = useState(false);
 
   const demoCompanies = useMemo(
     () => companies?.filter((company) => company.plan_type === 'demo' && company.review_status !== 'rejected') ?? [],
@@ -328,6 +337,34 @@ export function CompaniesTable() {
       is_active: true,
       subtitle: `${company.segment} — perfil em versão Demo`,
     });
+  };
+
+  const handleManualPaymentConfirm = async () => {
+    if (!companyForManualPayment) return;
+    setRegisteringManualPayment(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const response = await fetch('/api/billing/manual', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${data.session?.access_token ?? ''}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ companyId: companyForManualPayment.id }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        error?: string;
+      };
+      if (!response.ok) throw new Error(result.error || 'Não foi possível registrar.');
+      toast.success(result.message || 'Pagamento manual registrado.');
+      setCompanyForManualPayment(null);
+      window.location.reload();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível registrar.');
+    } finally {
+      setRegisteringManualPayment(false);
+    }
   };
 
   const handleRejectCompany = async (company: Company) => {
@@ -582,6 +619,7 @@ export function CompaniesTable() {
                       onToggleActive={handleToggleActive}
                       onPromoteToPremium={handlePromoteToPremium}
                       onRemovePremium={handleRemovePremium}
+                      onManualPayment={setCompanyForManualPayment}
                       isTogglingActive={toggleActive.isPending}
                     />
                   ))}
@@ -608,6 +646,35 @@ export function CompaniesTable() {
           if (!open) setCompanyForAccess(null);
         }}
       />
+
+      {/* Pagamento manual (dinheiro na hora) */}
+      <AlertDialog
+        open={companyForManualPayment !== null}
+        onOpenChange={(open) => {
+          if (!open) setCompanyForManualPayment(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Registrar pagamento manual?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Confirmar que {companyForManualPayment?.title} pagou R$ 100 em dinheiro.
+              O plano completo fica ativo por 1 mês a partir de hoje (ou estende 1 mês
+              se já estiver vigente) e o registro fica no histórico.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleManualPaymentConfirm}
+              disabled={registeringManualPayment}
+            >
+              {registeringManualPayment && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Registrar R$ 100
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

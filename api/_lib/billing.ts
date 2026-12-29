@@ -21,6 +21,7 @@ export type SubscriptionStatus =
 export interface CompanySubscription {
   id: string;
   company_id: string;
+  provider?: string;
   status: SubscriptionStatus;
   billing_type: string;
   value: number;
@@ -83,6 +84,7 @@ export interface AsaasWebhookEvent {
 export interface BillingStore {
   /** Registra o evento; retorna false se já tinha sido processado. */
   recordEvent(input: {
+    provider?: string;
     eventId: string;
     eventType: string;
     companyId: string | null;
@@ -356,8 +358,15 @@ export async function reconcileExpiredSubscriptions(
       subscription.status === 'past_due' &&
       graceUntil !== null &&
       graceUntil.getTime() < now.getTime();
+    // Pagamento manual (dinheiro) não gera evento de vencimento:
+    // após o período pago + tolerância, volta para demo igual ao Asaas.
+    const manualExpired =
+      subscription.provider === 'manual' &&
+      subscription.status === 'active' &&
+      periodEnd !== null &&
+      addDays(periodEnd, PAST_DUE_GRACE_DAYS).getTime() < now.getTime();
 
-    if (canceledAndExpired || pastDueBeyondGrace) {
+    if (canceledAndExpired || pastDueBeyondGrace || manualExpired) {
       await store.updateSubscription(subscription.id, {
         status: canceledAndExpired ? 'canceled' : 'inactive',
         cancel_at_period_end: false,
@@ -368,4 +377,94 @@ export async function reconcileExpiredSubscriptions(
   }
 
   return downgraded;
+}
+
+/** Loja mínima para registrar pagamento manual (facilita testes). */
+export interface ManualPaymentStore extends BillingStore {
+  findByCompany(companyId: string): Promise<CompanySubscription | null>;
+  createManualSubscription(input: {
+    companyId: string;
+    value: number;
+    externalReference: string;
+    periodStart: Date;
+    periodEnd: Date;
+  }): Promise<CompanySubscription>;
+}
+
+export class ManualPaymentConflict extends Error {}
+
+/**
+ * Registra pagamento manual (dinheiro na hora) feito pelo admin:
+ * premium por 1 mês a partir de hoje, ou estende 1 mês se já houver
+ * período manual vigente. Assinatura Asaas ativa/vencida bloqueia
+ * (sem cobrança duplicada); checkout pendente é expirado.
+ */
+export async function registerManualPayment(
+  store: ManualPaymentStore,
+  input: { companyId: string; registeredBy: string; eventId: string },
+  now: Date = new Date(),
+): Promise<{ subscription: CompanySubscription; periodEnd: Date; extended: boolean }> {
+  const existing = await store.findByCompany(input.companyId);
+
+  if (
+    existing &&
+    existing.provider !== 'manual' &&
+    (existing.status === 'active' || existing.status === 'past_due')
+  ) {
+    throw new ManualPaymentConflict(
+      'Esta empresa já tem assinatura ativa no Asaas. Não registre pagamento manual duplicado.',
+    );
+  }
+
+  let subscription: CompanySubscription;
+  let periodEnd: Date;
+  let extended = false;
+
+  if (existing?.provider === 'manual' && existing.status === 'active') {
+    const currentEnd = parseDate(existing.current_period_end);
+    const base = currentEnd && currentEnd.getTime() > now.getTime() ? currentEnd : now;
+    periodEnd = addMonths(base, 1);
+    extended = base !== now;
+    subscription = await store.updateSubscription(existing.id, {
+      status: 'active',
+      current_period_start: existing.current_period_start ?? now.toISOString(),
+      current_period_end: periodEnd.toISOString(),
+      next_due_date: periodEnd.toISOString().slice(0, 10),
+      grace_until: null,
+      cancel_at_period_end: false,
+      last_payment_status: 'MANUAL',
+      last_payment_at: now.toISOString(),
+    });
+  } else {
+    if (existing?.status === 'pending') {
+      await store.updateSubscription(existing.id, { status: 'expired' });
+    }
+    periodEnd = addMonths(now, 1);
+    subscription = await store.createManualSubscription({
+      companyId: input.companyId,
+      value: SUBSCRIPTION_VALUE,
+      externalReference: `manual-${input.companyId}-${input.eventId}`,
+      periodStart: now,
+      periodEnd,
+    });
+  }
+
+  await store.recordEvent({
+    provider: 'manual',
+    eventId: input.eventId,
+    eventType: 'MANUAL_PAYMENT',
+    companyId: input.companyId,
+    companySubscriptionId: subscription.id,
+    asaasSubscriptionId: null,
+    asaasPaymentId: null,
+    summary: {
+      provider: 'manual',
+      value: SUBSCRIPTION_VALUE,
+      registeredBy: input.registeredBy,
+      periodEnd: periodEnd.toISOString(),
+      extended,
+    },
+  });
+  await store.setCompanyPlan(input.companyId, 'premium');
+  return { subscription, periodEnd, extended };
 }

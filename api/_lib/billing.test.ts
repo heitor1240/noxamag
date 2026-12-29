@@ -3,6 +3,8 @@ import {
   isValidWebhookToken,
   processAsaasEvent,
   reconcileExpiredSubscriptions,
+  registerManualPayment,
+  ManualPaymentConflict,
   type BillingStore,
   type CompanySubscription,
 } from './billing.js';
@@ -73,6 +75,28 @@ class FakeStore implements BillingStore {
 
   async setCompanyPlan(_companyId: string, planType: 'premium' | 'demo') {
     this.plan = planType;
+  }
+
+  async findByCompany() {
+    return this.subscription;
+  }
+
+  async createManualSubscription(input: {
+    companyId: string;
+    value: number;
+    externalReference: string;
+    periodStart: Date;
+    periodEnd: Date;
+  }) {
+    this.subscription = makeSubscription({
+      provider: 'manual',
+      status: 'active',
+      billing_type: 'UNDEFINED',
+      external_reference: input.externalReference,
+      current_period_start: input.periodStart.toISOString(),
+      current_period_end: input.periodEnd.toISOString(),
+    });
+    return this.subscription;
   }
 
   async listLiveSubscriptions() {
@@ -296,5 +320,60 @@ describe('processAsaasEvent', () => {
     );
     expect(result.ignored).toContain('não encontrada');
     expect(store.plan).toBe('demo');
+  });
+});
+
+describe('pagamento manual (dinheiro)', () => {
+  it('registra premium por 1 mês e volta a demo após vencimento + tolerância', async () => {
+    const store = new FakeStore(makeSubscription({ status: 'expired' }));
+    const result = await registerManualPayment(
+      store,
+      { companyId: 'company-1', registeredBy: 'admin@teste', eventId: 'manual-1' },
+      NOW,
+    );
+    expect(store.plan).toBe('premium');
+    expect(store.subscription.provider).toBe('manual');
+    expect(result.periodEnd.toISOString()).toContain('2027-02-02');
+
+    // Dentro da tolerância (5 dias) mantém; depois, demo.
+    expect(
+      await reconcileExpiredSubscriptions(store, new Date('2027-02-05T12:00:00.000Z')),
+    ).toBe(0);
+    expect(store.plan).toBe('premium');
+    expect(
+      await reconcileExpiredSubscriptions(store, new Date('2027-02-10T12:00:00.000Z')),
+    ).toBe(1);
+    expect(store.plan).toBe('demo');
+  });
+
+  it('estende 1 mês quando já há período manual vigente', async () => {
+    const store = new FakeStore(
+      makeSubscription({
+        provider: 'manual',
+        status: 'active',
+        current_period_end: '2027-01-20T12:00:00.000Z',
+      }),
+    );
+    store.plan = 'premium';
+    const result = await registerManualPayment(
+      store,
+      { companyId: 'company-1', registeredBy: 'admin@teste', eventId: 'manual-2' },
+      NOW,
+    );
+    expect(result.extended).toBe(true);
+    expect(result.periodEnd.toISOString()).toContain('2027-02-20');
+  });
+
+  it('bloqueia duplicado quando há assinatura Asaas ativa', async () => {
+    const store = new FakeStore(
+      makeSubscription({ provider: 'asaas', status: 'active' }),
+    );
+    await expect(
+      registerManualPayment(
+        store,
+        { companyId: 'company-1', registeredBy: 'admin@teste', eventId: 'manual-3' },
+        NOW,
+      ),
+    ).rejects.toBeInstanceOf(ManualPaymentConflict);
   });
 });
