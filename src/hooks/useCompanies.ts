@@ -51,6 +51,9 @@ export interface Company {
   subcategories: string[];
   website_url: string | null;
   google_review_url: string | null;
+  google_rating: number | null;
+  google_review_count: number | null;
+  google_rating_updated_at: string | null;
   address: string | null;
   business_hours: BusinessHours;
   social_media: SocialMedia;
@@ -110,6 +113,9 @@ const transformCompany = (data: CompanyRow): Company => ({
   review_status: (data.review_status ?? 'approved') as CompanyReviewStatus,
   rejection_reason: data.rejection_reason ?? null,
   contact_email: data.contact_email ?? null,
+  google_rating: data.google_rating ?? null,
+  google_review_count: data.google_review_count ?? null,
+  google_rating_updated_at: data.google_rating_updated_at ?? null,
   cover_url: data.cover_url ?? null,
   logo_url: data.logo_url ?? null,
   profile_settings: normalizeCompanyProfileSettings(data.profile_settings),

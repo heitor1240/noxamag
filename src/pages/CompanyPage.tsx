@@ -204,7 +204,7 @@ function SimilarCompanies({
             city={company.city}
             cities={company.cities}
             segment={company.segment}
-            rating={company.rating}
+            rating={company.google_rating}
             slug={company.slug}
             businessHours={company.business_hours}
             is24h={company.is_24h}
@@ -800,15 +800,13 @@ const CompanyPage = () => {
                 </Dialog>
               )}
             </div>
-            <div className="flex items-center justify-between md:justify-start gap-4">
+            {company.google_rating !== null && (
               <div className="flex items-center gap-2">
                 <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                <span className="font-medium text-foreground">
-                  {Number(company.rating).toFixed(1)}
-                </span>
-                <span className="text-muted-foreground">/ 5.0</span>
+                <span className="font-medium text-foreground">{Number(company.google_rating).toFixed(1).replace('.', ',')} no Google</span>
+                {company.google_review_count !== null && <span className="text-muted-foreground">({company.google_review_count} {company.google_review_count === 1 ? 'avaliação' : 'avaliações'})</span>}
               </div>
-            </div>
+            )}
             <div className="flex items-center gap-2">
               <Badge variant="outline">{company.segment}</Badge>
               <Button

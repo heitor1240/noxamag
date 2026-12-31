@@ -118,6 +118,9 @@ export const updatePremiumCompanySchema = z
     business_hours: businessHoursSchema,
     social_media: socialMediaSchema,
     keywords: stringList(50),
+    google_rating: z.number().min(0).max(5).nullable(),
+    google_review_count: z.number().int().min(0).max(10000000).nullable(),
+    google_rating_updated_at: z.string().datetime().nullable(),
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
   })

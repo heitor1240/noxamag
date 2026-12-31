@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Upload, Loader2, Plus, X, MapPin, Search } from 'lucide-react';
@@ -24,6 +23,7 @@ import {
   normalizeBrazilianWhatsApp,
   WHATSAPP_INVALID_MESSAGE,
 } from '@/lib/whatsapp';
+import { CityAutocomplete } from './CityAutocomplete';
 import { Badge } from '@/components/ui/badge';
 
 const synonymsMap: Record<string, string[]> = {
@@ -47,6 +47,8 @@ const companySchema = z.object({
   google_review_url: z.string().url('URL inválida').optional().or(z.literal('')),
   address: z.string().max(300).optional().or(z.literal('')),
   rating: z.number().min(1).max(5),
+  google_rating: z.string().optional(),
+  google_review_count: z.string().optional(),
   facebook: z.string().url('URL inválida').optional().or(z.literal('')),
   instagram: z.string().url('URL inválida').optional().or(z.literal('')),
   linkedin: z.string().url('URL inválida').optional().or(z.literal('')),
@@ -125,6 +127,8 @@ export function CompanyForm({
         google_review_url: company?.google_review_url || '',
         address: company?.address || '',
         rating: company?.rating || 5,
+        google_rating: company?.google_rating?.toString() || '',
+        google_review_count: company?.google_review_count?.toString() || '',
         facebook: company?.social_media?.facebook || '',
         instagram: company?.social_media?.instagram || '',
         linkedin: company?.social_media?.linkedin || '',
@@ -142,8 +146,6 @@ export function CompanyForm({
       setLongitude(company?.longitude?.toString() || '');
     }
   }, [open, company, reset]);
-
-  const rating = watch('rating');
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -255,6 +257,13 @@ export function CompanyForm({
       subcategory: data.subcategory || null,
       subcategories,
       rating: data.rating,
+      google_rating: data.google_rating?.trim()
+        ? Number(data.google_rating.replace(',', '.'))
+        : null,
+      google_review_count: data.google_review_count?.trim()
+        ? Number(data.google_review_count)
+        : null,
+      google_rating_updated_at: data.google_rating?.trim() ? new Date().toISOString() : null,
       image_url: imageUrl,
       slug,
       website_url: data.website_url || null,
@@ -371,7 +380,12 @@ export function CompanyForm({
             {/* City */}
             <div className="space-y-2">
               <Label htmlFor="city">Cidade Principal</Label>
-              <Input id="city" {...register('city')} placeholder="Ex: São Paulo" />
+              <CityAutocomplete
+                id="city"
+                value={watch('city') || ''}
+                onChange={(value) => setValue('city', value, { shouldValidate: true })}
+                placeholder="Ex: Campo Mourão"
+              />
               {errors.city && <p className="text-xs text-destructive">{errors.city.message}</p>}
             </div>
 
@@ -389,17 +403,17 @@ export function CompanyForm({
           <div className="space-y-2">
             <Label>Cidades de Atuação (múltiplas)</Label>
             <div className="flex gap-2">
-              <Input
-                value={newCity}
-                onChange={(e) => setNewCity(e.target.value)}
-                placeholder="Ex: Guarulhos"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddCity();
-                  }
-                }}
-              />
+              <div className="flex-1">
+                <CityAutocomplete
+                  value={newCity}
+                  onChange={setNewCity}
+                  placeholder="Ex: Peabiru"
+                  onSelect={(city) => {
+                    if (!cities.includes(city.name)) setCities([...cities, city.name]);
+                    setNewCity('');
+                  }}
+                />
+              </div>
               <Button type="button" variant="outline" onClick={handleAddCity}>
                 <Plus className="h-4 w-4" />
               </Button>
@@ -852,17 +866,28 @@ export function CompanyForm({
             </div>
           </div>
 
-          {/* Rating */}
-          <div className="space-y-2">
-            <Label>Avaliação: {rating?.toFixed(1)}</Label>
-            <Slider
-              value={[rating || 5]}
-              onValueChange={([value]) => setValue('rating', value)}
-              min={1}
-              max={5}
-              step={0.1}
-              className="w-full"
-            />
+          {/* Avaliação real do Google: copiar do perfil, nunca inventar */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="google_rating">Nota real no Google (0 a 5)</Label>
+              <Input
+                id="google_rating"
+                inputMode="decimal"
+                {...register('google_rating')}
+                placeholder="Ex.: 4,8 — vazio se não tiver"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="google_review_count">Quantidade de avaliações no Google</Label>
+              <Input
+                id="google_review_count"
+                type="number"
+                min="0"
+                step="1"
+                {...register('google_review_count')}
+                placeholder="Ex.: 37"
+              />
+            </div>
           </div>
 
           {/* Actions */}

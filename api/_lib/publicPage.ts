@@ -153,10 +153,7 @@ export function injectIntoShell(shellHtml: string, page: RenderedPage): string {
     .replace(/<meta\s+property="og:[^"]*"[^>]*>/gi, '')
     .replace(/<meta\s+name="twitter:[^"]*"[^>]*>/gi, '');
 
-  const withHead = withoutGenericHead.replace(
-    /<\/head>/i,
-    `    ${headTags(page.head)}\n  </head>`,
-  );
+  const withHead = withoutGenericHead.replace(/<\/head>/i, `    ${headTags(page.head)}\n  </head>`);
 
   if (/<div id="root"><\/div>/.test(withHead)) {
     return withHead.replace(
@@ -300,6 +297,17 @@ export function renderCompanyPage(
           },
         }
       : {}),
+    ...(company.google_rating != null &&
+    company.google_review_count != null &&
+    company.google_review_count > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number(company.google_rating),
+            reviewCount: company.google_review_count,
+          },
+        }
+      : {}),
     ...(socialLinks(company).length > 0 ? { sameAs: socialLinks(company) } : {}),
   };
 
@@ -356,6 +364,15 @@ export function renderCompanyPage(
   sections.push(
     `<p>${escapeHtml(segmentName)} em ${escapeHtml(cityName)}${cities.length > 1 ? ` · Atende também: ${escapeHtml(cities.slice(1).join(', '))}` : ''}</p>`,
   );
+  if (company.google_rating != null) {
+    const count =
+      company.google_review_count != null
+        ? ` (${company.google_review_count} ${company.google_review_count === 1 ? 'avaliação' : 'avaliações'})`
+        : '';
+    sections.push(
+      `<p>Avaliação no Google: ${Number(company.google_rating).toFixed(1).replace('.', ',')}${count}</p>`,
+    );
+  }
   // CTA de WhatsApp no topo do perfil (auditoria A6): quem chega pela
   // busca ou pela IA chama a empresa sem rolar a página inteira. Só
   // aparece com número válido; a mensagem identifica a origem.
@@ -508,7 +525,12 @@ export function renderCategoryPage(
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: `${segmentName} em ${cityName}`, item: canonicalUrl },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: `${segmentName} em ${cityName}`,
+          item: canonicalUrl,
+        },
       ],
     }),
   ];
@@ -641,14 +663,14 @@ export function renderPlansPage(): RenderedPage {
 
 export function renderHomePage(companies: PublicCompany[]): RenderedPage {
   const indexable = companies.filter(isIndexableCompany);
-  const cities = [...new Set(indexable.flatMap((company) => companyCities(company)))].sort(
-    (a, b) => a.localeCompare(b, 'pt-BR'),
+  const cities = [...new Set(indexable.flatMap((company) => companyCities(company)))].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR'),
   );
   const segments = [
     ...new Set(
-      indexable.map((company) => company.segment?.trim()).filter((segment): segment is string =>
-        Boolean(segment),
-      ),
+      indexable
+        .map((company) => company.segment?.trim())
+        .filter((segment): segment is string => Boolean(segment)),
     ),
   ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 

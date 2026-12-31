@@ -18,7 +18,7 @@ interface CompanyCardProps {
   city: string;
   cities?: string[];
   segment: string;
-  rating: number;
+  rating: number | null;
   slug?: string;
   businessHours?: BusinessHours;
   is24h?: boolean;
@@ -150,10 +150,10 @@ const CompanyCard = memo(
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded-full">
+              {rating !== null && <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded-full" title="Avaliação no Google">
                 <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-                <span className="text-sm font-semibold text-white">{rating.toFixed(1)}</span>
-              </div>
+                <span className="text-sm font-semibold text-white">{rating.toFixed(1).replace('.', ',')}</span>
+              </div>}
             </div>
           </div>
         </div>

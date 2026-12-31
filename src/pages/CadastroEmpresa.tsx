@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyCompany, useCreateDemoCompany } from '@/hooks/useMyCompany';
 import { uploadCompanyImage } from '@/hooks/useCompanies';
+import { CityAutocomplete } from '@/components/dashboard/CityAutocomplete';
 import { toast } from 'sonner';
 import { normalizeBrazilianWhatsApp, WHATSAPP_INVALID_MESSAGE } from '@/lib/whatsapp';
 
@@ -242,12 +243,11 @@ export default function CadastroEmpresa() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="city">Cidade</Label>
-                <Input
+                <CityAutocomplete
                   id="city"
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Ex: Balneário Camboriú"
-                  disabled={createCompany.isPending || isUploading}
+                  onChange={setCity}
+                  placeholder="Ex: Campo Mourão"
                 />
                 {errors.city && <p className="text-destructive text-sm">{errors.city}</p>}
               </div>

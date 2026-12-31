@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CityAutocomplete } from './CityAutocomplete';
 import { Switch } from '@/components/ui/switch';
 import type { Tables } from '@/integrations/supabase/types';
 import type { BusinessHours, DayHours, SocialMedia } from '@/hooks/useCompanies';
@@ -67,13 +68,20 @@ function readBusinessHours(value: Tables<'companies'>['business_hours']): Busine
 }
 
 interface StringListEditorProps {
+  cityAutocomplete?: boolean;
   label: string;
   placeholder: string;
   values: string[];
   onChange: (values: string[]) => void;
 }
 
-function StringListEditor({ label, placeholder, values, onChange }: StringListEditorProps) {
+function StringListEditor({
+  cityAutocomplete,
+  label,
+  placeholder,
+  values,
+  onChange,
+}: StringListEditorProps) {
   const [input, setInput] = useState('');
 
   const addValue = () => {
@@ -86,18 +94,32 @@ function StringListEditor({ label, placeholder, values, onChange }: StringListEd
     <div className="space-y-2">
       <Label>{label}</Label>
       <div className="flex gap-2">
-        <Input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              addValue();
-            }
-          }}
-          placeholder={placeholder}
-          maxLength={100}
-        />
+        {cityAutocomplete ? (
+          <div className="flex-1">
+            <CityAutocomplete
+              value={input}
+              onChange={setInput}
+              placeholder={placeholder}
+              onSelect={(city) => {
+                if (!values.includes(city.name)) onChange([...values, city.name]);
+                setInput('');
+              }}
+            />
+          </div>
+        ) : (
+          <Input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                addValue();
+              }
+            }}
+            placeholder={placeholder}
+            maxLength={100}
+          />
+        )}
         <Button
           type="button"
           variant="outline"
@@ -136,6 +158,8 @@ export function PremiumCompanyEditor({ company, isSaving, onSave }: PremiumCompa
   const [businessHours, setBusinessHours] = useState<BusinessHours>({});
   const [socialMedia, setSocialMedia] = useState<SocialMedia>({});
   const [keywords, setKeywords] = useState<string[]>([]);
+  const [googleRating, setGoogleRating] = useState('');
+  const [googleReviewCount, setGoogleReviewCount] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
 
@@ -147,6 +171,8 @@ export function PremiumCompanyEditor({ company, isSaving, onSave }: PremiumCompa
     setBusinessHours(readBusinessHours(company.business_hours));
     setSocialMedia(readSocialMedia(company.social_media));
     setKeywords(company.keywords || []);
+    setGoogleRating(company.google_rating?.toString() || '');
+    setGoogleReviewCount(company.google_review_count?.toString() || '');
     setLatitude(company.latitude?.toString() || '');
     setLongitude(company.longitude?.toString() || '');
   }, [company]);
@@ -166,7 +192,23 @@ export function PremiumCompanyEditor({ company, isSaving, onSave }: PremiumCompa
       return;
     }
 
+    const parsedGoogleRating = googleRating.trim() ? Number(googleRating.replace(',', '.')) : null;
+    const parsedGoogleReviewCount = googleReviewCount.trim() ? Number(googleReviewCount) : null;
+    if (
+      (parsedGoogleRating !== null &&
+        (!Number.isFinite(parsedGoogleRating) ||
+          parsedGoogleRating < 0 ||
+          parsedGoogleRating > 5)) ||
+      (parsedGoogleReviewCount !== null &&
+        (!Number.isInteger(parsedGoogleReviewCount) || parsedGoogleReviewCount < 0))
+    ) {
+      toast.error('Confira a nota e a quantidade de avaliações do Google.');
+      return;
+    }
     await onSave({
+      google_rating: parsedGoogleRating,
+      google_review_count: parsedGoogleReviewCount,
+      google_rating_updated_at: parsedGoogleRating === null ? null : new Date().toISOString(),
       subtitle,
       cities,
       subcategory: subcategory.trim() || null,
@@ -210,6 +252,7 @@ export function PremiumCompanyEditor({ company, isSaving, onSave }: PremiumCompa
         </div>
 
         <StringListEditor
+          cityAutocomplete
           label="Cidades de atendimento"
           placeholder="Adicionar cidade"
           values={cities}
@@ -322,6 +365,38 @@ export function PremiumCompanyEditor({ company, isSaving, onSave }: PremiumCompa
                 />
               </div>
             ))}
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <Label>Avaliação real do Google</Label>
+          <p className="text-sm text-muted-foreground">
+            Copie a nota e a quantidade exatamente como aparecem no seu perfil do Google. Deixe
+            vazio se ainda não tiver avaliações.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="premium-google-rating">Nota (0 a 5)</Label>
+              <Input
+                id="premium-google-rating"
+                inputMode="decimal"
+                value={googleRating}
+                onChange={(e) => setGoogleRating(e.target.value)}
+                placeholder="Ex.: 4,8"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="premium-google-count">Quantidade de avaliações</Label>
+              <Input
+                id="premium-google-count"
+                type="number"
+                min="0"
+                step="1"
+                value={googleReviewCount}
+                onChange={(e) => setGoogleReviewCount(e.target.value)}
+                placeholder="Ex.: 37"
+              />
+            </div>
           </div>
         </div>
 
