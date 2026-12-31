@@ -55,6 +55,12 @@ A plataforma foi pensada para separar bem as responsabilidades:
 - Somente empresas ativas, aprovadas e fora do plano demo são indexáveis; categoria sem empresa responde como não encontrada
 - `robots.txt`, `sitemap.xml` e `llms.txt` orientam buscadores e assistentes de IA com busca
 
+### Relatório, cidades e avaliações
+
+- O cliente premium vê no próprio painel (`/painel`) o relatório do mês — visualizações, cliques no WhatsApp, card, site, como chegar e compartilhamentos — e baixa o CSV. A leitura é liberada por RLS somente para o dono da empresa (admin continua vendo todas no dashboard).
+- Cidade principal e cidades de atendimento usam autocomplete com a lista oficial de municípios do IBGE: escolher da lista grava a grafia oficial e evita divergência (ex.: “Campo Mourao” × “Campo Mourão”).
+- A avaliação do Google exibida no perfil é a real: nota e quantidade são copiadas do perfil da empresa no Google e salvas no banco pelo painel premium ou pelo admin. Sem cadastro, nenhuma nota aparece; com cadastro, o perfil e o SSR mostram nota/quantidade e o `aggregateRating` entra nos dados estruturados.
+
 ### Conta e segurança
 
 - Login, cadastro, OAuth e recuperação de senha com Supabase Auth
@@ -78,14 +84,14 @@ flowchart LR
     PUBLICA --> BANCO
 ```
 
-| Camada | Tecnologias | Responsabilidade |
-| --- | --- | --- |
-| **Front-end** | React, TypeScript, Vite, Tailwind CSS | Interface da plataforma, perfis públicos, painel da empresa e catálogo de produtos. |
-| **Autenticação** | Supabase Auth | Login, cadastro, OAuth e recuperação de senha. |
-| **API** | Funções serverless na Vercel | Operações privadas de cadastro e edição da empresa, com validação de token no servidor. |
+| Camada               | Tecnologias                            | Responsabilidade                                                                                                          |
+| -------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Front-end**        | React, TypeScript, Vite, Tailwind CSS  | Interface da plataforma, perfis públicos, painel da empresa e catálogo de produtos.                                       |
+| **Autenticação**     | Supabase Auth                          | Login, cadastro, OAuth e recuperação de senha.                                                                            |
+| **API**              | Funções serverless na Vercel           | Operações privadas de cadastro e edição da empresa, com validação de token no servidor.                                   |
 | **Páginas públicas** | Função serverless + rewrites na Vercel | HTML inicial da home, categorias e perfis com conteúdo real do banco, para pessoas, buscadores e IAs lerem o mesmo texto. |
-| **Banco de dados** | Supabase + políticas RLS | Persistência dos dados e controle de acesso por usuário. |
-| **Deploy** | Vercel | Publicação do front-end e das funções da API. |
+| **Banco de dados**   | Supabase + políticas RLS               | Persistência dos dados e controle de acesso por usuário.                                                                  |
+| **Deploy**           | Vercel                                 | Publicação do front-end e das funções da API.                                                                             |
 
 ---
 
@@ -128,15 +134,15 @@ npm install
 
 Crie o arquivo de ambiente a partir do `.env.example` e configure, entre outras, as variáveis:
 
-| Variável | Uso |
-| --- | --- |
-| `SUPABASE_URL` | URL do projeto no Supabase |
-| `SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase |
-| `ASAAS_ENV` | `sandbox` para testes ou `production` |
-| `ASAAS_API_KEY` | Chave de API do Asaas (somente servidor) |
-| `ASAAS_WEBHOOK_TOKEN` | Token de autenticação do webhook do Asaas |
+| Variável                    | Uso                                                           |
+| --------------------------- | ------------------------------------------------------------- |
+| `SUPABASE_URL`              | URL do projeto no Supabase                                    |
+| `SUPABASE_ANON_KEY`         | Chave pública (anon) do Supabase                              |
+| `ASAAS_ENV`                 | `sandbox` para testes ou `production`                         |
+| `ASAAS_API_KEY`             | Chave de API do Asaas (somente servidor)                      |
+| `ASAAS_WEBHOOK_TOKEN`       | Token de autenticação do webhook do Asaas                     |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave `service_role` do Supabase (somente servidor, cobrança) |
-| `CRON_SECRET` | Segredo do cron diário de reconciliação de assinaturas |
+| `CRON_SECRET`               | Segredo do cron diário de reconciliação de assinaturas        |
 
 ### 3. Iniciar o front-end
 
@@ -169,6 +175,7 @@ Execute na raiz do projeto para testar localmente as funções serverless junto 
   - `supabase/migrations/20261118160500_company_products.sql`
   - `supabase/migrations/20261228120000_company_faqs.sql`
   - `supabase/migrations/20261229180000_company_subscriptions_asaas.sql` (cobrança Asaas; aplicar antes do deploy e das variáveis `ASAAS_*`)
+  - `supabase/migrations/20261231120000_client_report_google_reviews.sql` (relatório do cliente via RLS + colunas da avaliação real do Google; aplicar antes do deploy)
 
 ---
 

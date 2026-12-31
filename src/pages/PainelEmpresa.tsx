@@ -29,6 +29,8 @@ import { PremiumCompanyEditor } from '@/components/dashboard/PremiumCompanyEdito
 import { CompanyProductsManager } from '@/components/dashboard/CompanyProductsManager';
 import { CompanyFaqManager } from '@/components/dashboard/CompanyFaqManager';
 import { CompanyProfileCustomizer } from '@/components/dashboard/CompanyProfileCustomizer';
+import { CityAutocomplete } from '@/components/dashboard/CityAutocomplete';
+import { CompanyMonthlyReport } from '@/components/dashboard/CompanyMonthlyReport';
 import { CompanyGalleryManager } from '@/components/dashboard/CompanyGalleryManager';
 import { SubscribeButtons, SubscriptionCard } from '@/components/dashboard/SubscriptionCard';
 import { getUpgradeUrl } from '@/config/demo';
@@ -68,14 +70,7 @@ const LOCKED_FEATURES = [
 export default function PainelEmpresa() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const {
-    data: company,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-    refetch,
-  } = useMyCompany();
+  const { data: company, isLoading, isFetching, isError, error, refetch } = useMyCompany();
   const updateCompany = useUpdateMyCompany();
 
   const [title, setTitle] = useState('');
@@ -290,6 +285,8 @@ export default function PainelEmpresa() {
 
         <SubscriptionCard planType={company.plan_type} />
 
+        {isPremium && <CompanyMonthlyReport companyId={company.id} companyName={company.title} />}
+
         {/* Dados básicos */}
         <section className="rounded-2xl border border-border p-6 space-y-4">
           <h2 className="text-lg font-semibold text-foreground">Dados básicos</h2>
@@ -305,11 +302,11 @@ export default function PainelEmpresa() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="city">Cidade</Label>
-                <Input
+                <CityAutocomplete
                   id="city"
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Ex: Balneário Camboriú"
+                  onChange={setCity}
+                  placeholder="Ex: Campo Mourão"
                 />
               </div>
             </div>
@@ -481,8 +478,8 @@ export default function PainelEmpresa() {
                 Quer liberar tudo para sua empresa?
               </h3>
               <p className="text-sm text-muted-foreground">
-                Assine com Pix ou cartão e o plano completo libera automaticamente
-                após a confirmação do pagamento.
+                Assine com Pix ou cartão e o plano completo libera automaticamente após a
+                confirmação do pagamento.
               </p>
               <div className="mx-auto max-w-sm">
                 <SubscribeButtons />

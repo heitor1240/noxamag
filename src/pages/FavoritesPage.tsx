@@ -148,7 +148,7 @@ const FavoritesPage = () => {
                   city={company.city}
                   cities={company.cities}
                   segment={company.segment}
-                  rating={company.rating}
+                  rating={company.google_rating}
                   slug={company.slug}
                   businessHours={company.business_hours}
                   is24h={company.is_24h}

@@ -26,6 +26,9 @@ function makeCompany(overrides: Partial<PublicCompany> = {}): PublicCompany {
     subcategories: ['Limpeza de terreno'],
     website_url: null,
     google_review_url: null,
+    google_rating: null,
+    google_review_count: null,
+    google_rating_updated_at: null,
     address: 'Rua das Flores, 123',
     business_hours: null,
     social_media: { instagram: 'https://instagram.com/jardinagemgg' },
@@ -103,6 +106,12 @@ describe('renderCompanyPage', () => {
     expect(head).toContain('"@type":"LocalBusiness"');
     expect(head).toContain('"@type":"FAQPage"');
     expect(head).not.toContain('aggregateRating');
+  });
+
+  it('mostra avaliação do Google somente quando cadastrada', () => {
+    const page = renderCompanyPage(makeCompany({ google_rating: 4.8, google_review_count: 37 }), [], []);
+    expect(page.bodyHtml).toContain('Avaliação no Google: 4,8 (37 avaliações)');
+    expect(page.head.jsonLd.join(' ')).toContain('aggregateRating');
   });
 
   it('mostra CTA de WhatsApp no topo, antes da descrição', () => {

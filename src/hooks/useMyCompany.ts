@@ -17,6 +17,9 @@ export interface DemoCompanyInput {
   address?: string;
   instagram_url?: string;
   google_review_url?: string;
+  google_rating?: number | null;
+  google_review_count?: number | null;
+  google_rating_updated_at?: string | null;
   website_url?: string;
 }
 
